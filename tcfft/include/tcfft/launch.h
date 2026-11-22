@@ -20,7 +20,7 @@ namespace detail {
 template <class FFT>
 __global__ void __launch_bounds__(FFT::block_threads)
 batched_kernel(const typename FFT::value_type* x, typename FFT::value_type* y, std::size_t batch) {
-    extern __shared__ unsigned char raw[];
+    extern __shared__ __attribute__((aligned(32))) unsigned char raw[];
     auto* lds = reinterpret_cast<typename FFT::value_type*>(raw);
     const std::size_t first = std::size_t(blockIdx.x) * FFT::ffts_per_block;
     const std::size_t left = batch - first;

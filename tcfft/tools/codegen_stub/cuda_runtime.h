@@ -22,5 +22,11 @@ extern "C" __device__ float __ocml_sincospi_f32(float, __attribute__((address_sp
 #else
 // __syncthreads is a clang builtin for NVPTX
 #endif
+#if defined(__HIP__)
+__device__ inline float __shfl_xor(float v, int m, int width = 64) {
+  const int lane = __builtin_amdgcn_mbcnt_hi(~0u, __builtin_amdgcn_mbcnt_lo(~0u, 0u));
+  return __builtin_bit_cast(float, __builtin_amdgcn_ds_bpermute((lane ^ m) << 2, __builtin_bit_cast(int, v)));
+}
+#endif
 extern "C" __device__ void sincospif(float, float*, float*);
 extern "C" __device__ void sincospi(double, double*, double*);

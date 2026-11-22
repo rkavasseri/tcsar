@@ -10,3 +10,11 @@ template __global__ void k<tcfft::Block<tcfft::Size<16>>>(const tcfft::complex<f
 template __global__ void k<tcfft::Block<tcfft::Size<1024>>>(const tcfft::complex<float>*, tcfft::complex<float>*);
 template __global__ void k<tcfft::Block<tcfft::Size<2048>, tcfft::Prec<tcfft::FP64>, tcfft::Dir<tcfft::Inverse>>>(const tcfft::complex<double>*, tcfft::complex<double>*);
 template __global__ void k<tcfft::Block<tcfft::Size<4096>, tcfft::Prec<tcfft::FP32>, tcfft::ElementsPerThread<16>>>(const tcfft::complex<float>*, tcfft::complex<float>*);
+
+#if defined(__HIP__) && !defined(TCFFT_NO_MATRIX)
+// Matrix path (MFMA): FP16x3 / BF16x3 / FP16.
+template __global__ void k<tcfft::Block<tcfft::Size<256>, tcfft::Prec<tcfft::FP16x3>>>(const tcfft::complex<float>*, tcfft::complex<float>*);
+template __global__ void k<tcfft::Block<tcfft::Size<2048>, tcfft::Prec<tcfft::FP16x3>, tcfft::Dir<tcfft::Inverse>>>(const tcfft::complex<float>*, tcfft::complex<float>*);
+template __global__ void k<tcfft::Block<tcfft::Size<4096>, tcfft::Prec<tcfft::BF16x3>>>(const tcfft::complex<float>*, tcfft::complex<float>*);
+template __global__ void k<tcfft::Block<tcfft::Size<1024>, tcfft::Prec<tcfft::FP16>>>(const tcfft::complex<float>*, tcfft::complex<float>*);
+#endif

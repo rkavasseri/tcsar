@@ -10,6 +10,7 @@
 #include <utility>
 
 #include "common.h"
+#include "guarantees.h"
 
 using namespace tcfft_test;
 
@@ -31,7 +32,9 @@ struct device_buffer {
     ~device_buffer() { (void)TCFFT_RT(Free)(p); }
 };
 
-template <class FFT>
+template <class P> const char* pname() { return std::is_same<P, tcfft::FP64>::value ? "fp64" : std::is_same<P, tcfft::FP32>::value ? "fp32" : std::is_same<P, tcfft::FP16x3>::value ? "fp16x3" : std::is_same<P, tcfft::BF16x3>::value ? "bf16x3" : std::is_same<P, tcfft::FP16>::value ? "fp16" : "bf16"; }
+
+template <class FFT, class P>
 void check_launch(input_kind kind) {
     using T = typename FFT::real_type;
     using V = typename FFT::value_type;
@@ -45,18 +48,19 @@ void check_launch(input_kind kind) {
     CHECK(TCFFT_RT(DeviceSynchronize)());
     CHECK(TCFFT_RT(Memcpy)(y.data(), dy.p, y.size() * sizeof(V), TCFFT_RT(MemcpyDeviceToHost)));
     const stats s = compare(x, y, n, batch, FFT::is_forward);
-    const bool ok = within_guarantee<T>(s, n);
+    const bool ok = guarantee<P>::holds(s, n);
     failures += !ok;
-    const double eps = std::numeric_limits<T>::epsilon(), lg = std::log2(double(n));
-    std::printf("%s %-5s %5u %-4s %-12s rel_l2=%.2e (%.3f eps*lgN) rel_max=%.2e (%.3f eps*lgN) phase_max=%.2e\n",
-                ok ? "ok  " : "FAIL", sizeof(T) == 4 ? "fp32" : "fp64", n, FFT::is_forward ? "fwd" : "inv",
-                name(kind), s.rel_l2, s.rel_l2 / (eps * lg), s.rel_max, s.rel_max / (eps * lg), s.phase_max);
+    const double u = guarantee<P>::unit, lg = std::log2(double(n));
+    std::printf("%s %-6s %5u %-4s %-12s %s rel_l2=%.2e (%.3f u*lgN) rel_max=%.2e (%.3f u*lgN) phase_max=%.2e\n",
+                ok ? "ok  " : "FAIL", pname<P>(), n, FFT::is_forward ? "fwd" : "inv", name(kind),
+                FFT::uses_matrix_cores ? "mma" : "vec", s.rel_l2, s.rel_l2 / (u * lg), s.rel_max, s.rel_max / (u * lg),
+                s.phase_max);
 }
 
 template <unsigned N, class P, class D>
 void check_size() {
     using FFT = tcfft::Block<tcfft::Size<N>, tcfft::Prec<P>, tcfft::Dir<D>>;
-    for (auto kind : {input_kind::random_unit, input_kind::log_uniform_120db, input_kind::chirp}) check_launch<FFT>(kind);
+    for (auto kind : {input_kind::random_unit, input_kind::log_uniform_120db, input_kind::chirp}) check_launch<FFT, P>(kind);
 }
 
 template <class P, class D, unsigned... L>
@@ -65,34 +69,34 @@ void sweep(std::integer_sequence<unsigned, L...>) {
 }
 
 // ---- user kernel: the device-callable use case ---------------------------------
-constexpr unsigned kConvN = 1024;
-using Fwd = tcfft::Block<tcfft::Size<kConvN>, tcfft::Prec<tcfft::FP32>, tcfft::Dir<tcfft::Forward>>;
-using Inv = tcfft::Block<tcfft::Size<kConvN>, tcfft::Prec<tcfft::FP32>, tcfft::Dir<tcfft::Inverse>>;
-static_assert(Fwd::block_threads == Inv::block_threads && Fwd::lds_bytes == Inv::lds_bytes, "shared layout");
-
+// Forward FFT -> spectral multiply -> inverse FFT in one kernel, written
+// against the layout-independent get/set accessors so it works for both paths.
+template <class Fwd, class Inv>
 __global__ void __launch_bounds__(Fwd::block_threads)
-fused_filter(const Fwd::value_type* x, const Fwd::value_type* h, Fwd::value_type* y, unsigned batch) {
-    extern __shared__ unsigned char raw[];
-    auto* lds = reinterpret_cast<Fwd::value_type*>(raw);
+fused_filter(const typename Fwd::value_type* x, const typename Fwd::value_type* h, typename Fwd::value_type* y,
+             unsigned batch) {
+    static_assert(Fwd::block_threads == Inv::block_threads && Fwd::lds_bytes == Inv::lds_bytes, "shared layout");
+    extern __shared__ __attribute__((aligned(32))) unsigned char lds[];
+    constexpr unsigned n = Fwd::size;
     const unsigned first = blockIdx.x * Fwd::ffts_per_block;
     const unsigned valid = min(Fwd::ffts_per_block, batch - first);
-    Fwd::load(x + std::size_t(first) * kConvN, lds, valid);
+    Fwd::load(x + std::size_t(first) * n, lds, valid);
     Fwd::execute(lds);
-    for (unsigned i = threadIdx.x; i < Fwd::ffts_per_block * kConvN; i += Fwd::block_threads) {
-        const auto H = h[i % kConvN];  // filter spectrum, already scaled by 1/N
-        lds[i] = lds[i] * H;
-    }
+    for (unsigned i = threadIdx.x; i < Fwd::ffts_per_block * n; i += Fwd::block_threads)
+        Fwd::set(lds, i / n, i % n, Fwd::get(lds, i / n, i % n) * h[i % n]);  // h already scaled by 1/N
     __syncthreads();
     Inv::execute(lds);
-    Inv::store(lds, y + std::size_t(first) * kConvN, valid);
+    Inv::store(lds, y + std::size_t(first) * n, valid);
 }
 
+template <class P>
 void check_fused() {
-    constexpr unsigned n = kConvN;
+    constexpr unsigned n = 1024;
+    using Fwd = tcfft::Block<tcfft::Size<n>, tcfft::Prec<P>, tcfft::Dir<tcfft::Forward>>;
+    using Inv = tcfft::Block<tcfft::Size<n>, tcfft::Prec<P>, tcfft::Dir<tcfft::Inverse>>;
     const unsigned batch = 5 * Fwd::ffts_per_block + 3;
     auto x = make_input<float>(input_kind::random_unit, n, batch, 4242);
     auto hsig = make_input<float>(input_kind::chirp, n, 1, 1);
-    // Reference: circular convolution via the long-double reference FFT.
     std::vector<ref_t> H(n);
     for (unsigned i = 0; i < n; ++i) H[i] = ref_t(hsig[i].real(), hsig[i].imag());
     reference_fft(H, true);
@@ -100,14 +104,18 @@ void check_fused() {
     for (unsigned i = 0; i < n; ++i) {
         H[i] /= static_cast<long double>(n);
         hspec[i] = {float(H[i].real()), float(H[i].imag())};
-        H[i] = ref_t(hspec[i].real(), hspec[i].imag());  // reference uses the rounded spectrum
+        H[i] = ref_t(hspec[i].real(), hspec[i].imag());
     }
     std::vector<std::complex<float>> y(x.size());
-    device_buffer<Fwd::value_type> dx(x.size()), dh(n), dy(x.size());
+    device_buffer<typename Fwd::value_type> dx(x.size()), dh(n), dy(x.size());
     CHECK(TCFFT_RT(Memcpy)(dx.p, x.data(), x.size() * 8, TCFFT_RT(MemcpyHostToDevice)));
     CHECK(TCFFT_RT(Memcpy)(dh.p, hspec.data(), n * 8, TCFFT_RT(MemcpyHostToDevice)));
+    auto kernel = fused_filter<Fwd, Inv>;
+    if (Fwd::lds_bytes > 48 * 1024)
+        CHECK(TCFFT_RT(FuncSetAttribute)(reinterpret_cast<const void*>(kernel),
+                                         TCFFT_RT(FuncAttributeMaxDynamicSharedMemorySize), int(Fwd::lds_bytes)));
     const unsigned blocks = (batch + Fwd::ffts_per_block - 1) / Fwd::ffts_per_block;
-    fused_filter<<<blocks, Fwd::block_threads, Fwd::lds_bytes>>>(dx.p, dh.p, dy.p, batch);
+    kernel<<<blocks, Fwd::block_threads, Fwd::lds_bytes>>>(dx.p, dh.p, dy.p, batch);
     CHECK(TCFFT_RT(GetLastError)());
     CHECK(TCFFT_RT(DeviceSynchronize)());
     CHECK(TCFFT_RT(Memcpy)(y.data(), dy.p, y.size() * 8, TCFFT_RT(MemcpyDeviceToHost)));
@@ -125,12 +133,12 @@ void check_fused() {
         }
         worst = std::max(worst, double(std::sqrt(e / d)));
     }
-    // Two transforms plus one multiply: twice the single-FFT bound plus 2 eps.
-    const double eps = std::numeric_limits<float>::epsilon();
-    const bool ok = worst <= 2 * 0.5 * eps * std::log2(double(n)) + 2 * eps;
+    // Two transforms plus one fp32 multiply.
+    const double bound = 2 * guarantee<P>::l2_c * guarantee<P>::unit * std::log2(double(n)) + 2 * 1.2e-7;
+    const bool ok = worst <= bound;
     failures += !ok;
-    std::printf("%s fused fwd->multiply->inv in one user kernel, N=%u batch=%u: rel_l2=%.2e\n", ok ? "ok  " : "FAIL",
-                n, batch, worst);
+    std::printf("%s %-6s fused fwd->multiply->inv in one user kernel (%s), N=%u batch=%u: rel_l2=%.2e (bound %.2e)\n",
+                ok ? "ok  " : "FAIL", pname<P>(), Fwd::uses_matrix_cores ? "mma" : "vec", n, batch, worst, bound);
 }
 
 int main() {
@@ -148,7 +156,18 @@ int main() {
     sweep<tcfft::FP32, tcfft::Inverse>(sizes{});
     sweep<tcfft::FP64, tcfft::Forward>(sizes{});
     sweep<tcfft::FP64, tcfft::Inverse>(sizes{});
-    check_fused();
+    using msizes = std::integer_sequence<unsigned, 8, 9, 10, 11, 12>;
+    sweep<tcfft::FP16x3, tcfft::Forward>(msizes{});
+    sweep<tcfft::FP16x3, tcfft::Inverse>(msizes{});
+    sweep<tcfft::FP16, tcfft::Forward>(msizes{});
+    sweep<tcfft::FP16, tcfft::Inverse>(msizes{});
+#if defined(TCFFT_TEST_BF16)  // needs bf16 matrix units (sm_80+, gfx90a+)
+    sweep<tcfft::BF16x3, tcfft::Forward>(msizes{});
+    sweep<tcfft::BF16x3, tcfft::Inverse>(msizes{});
+    sweep<tcfft::BF16, tcfft::Forward>(msizes{});
+#endif
+    check_fused<tcfft::FP32>();
+    check_fused<tcfft::FP16x3>();
     std::printf(failures ? "%d FAILURES\n" : "all device checks passed\n", failures);
     return failures ? 1 : 0;
 }

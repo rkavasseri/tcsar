@@ -1,4 +1,80 @@
-# tcfft accuracy (F1: vector-unit path)
+# tcfft accuracy
+
+## F2: matrix path (Tensor Cores / Matrix Cores), N = 256..4096
+
+Radix-16 stages run as complex 16×16×16 GEMMs with per-tile power-of-two
+block floating point (BFP). Bounds are normwise against the long-double
+reference, as `c · u · log2 N`, with u the FP32 unit (2^-23) for FP16x3 so
+the numbers compare directly with FP32:
+
+| Prec | u | rel L2 bound | rel max bound | Host emulation worst rel L2 | Tesla T4 worst rel L2 |
+|---|---|---|---|---|---|
+| FP32 (vector, reference) | 2^-23 | 0.5 | 1.0 | 1.2e-7 | 1.2e-7 |
+| **FP16x3** | 2^-23 | 0.5 | 0.75 | 2.2e-7 (0.20 u·lgN) | 3.0e-7 (0.26 u·lgN) |
+| BF16x3 | 2^-16 | 0.15 | 0.25 | 5.8e-6 (0.07 u·lgN) | not run (needs sm_80+) |
+| FP16 | 2^-11 | 0.25 | 0.35 | 4.1e-4 (0.12 u·lgN) | 4.1e-4 (0.09 u·lgN) |
+| BF16 | 2^-8 | 0.25 | 0.35 | 3.8e-3 (0.14 u·lgN) | not run (needs sm_80+) |
+
+Bounds are set to roughly 2× the measured worst case across all input
+families (random, 120 dB log-magnitude, tone, impulse, chirp), both
+directions, and every size.
+
+Findings:
+- **FP16x3 is 1.5–2.5× FP32 error** on the T4 (host emulation 1.6–1.8×).
+  The design's "within 2× FP32" target holds in emulation but not at every
+  size on hardware. The extra hardware error comes from the tensor cores'
+  fp32 accumulation, which does not round to nearest. It is still 2–3× more
+  accurate than the earlier `tensar` split-FP16 FFT (4.8–7e-7). The gain
+  comes from per-tile BFP, accurate `sincospi` twiddles (no fast-math), and
+  keeping both cross terms.
+- **BF16x3 cannot reach FP32 equivalence.** Two bf16 pieces carry about 16
+  significand bits, so the error is about 5e-6. FP32 equivalence with BF16
+  needs more pieces (a ×6/×9 scheme). This matters for CDNA4, which has no
+  TF32 path.
+- **Plain FP16 holds the 120 dB inputs only because of BFP.** Every tile is
+  scaled to max < 1 before rounding.
+- The fused forward→multiply→inverse kernel written outside the library
+  works on the matrix path through `get`/`set`. On the T4 it reaches rel L2
+  3.7e-7 for FP16x3, against 1.6e-7 for FP32.
+
+### Throughput on Tesla T4 (2^24 points per call, out of place, median of 25)
+
+| N | cuFFT FP32 | tcfft FP32 (vector) | tcfft FP16x3 | tcfft FP16 |
+|---|---|---|---|---|
+| 256 | 1.14 ms (235 GB/s) | **1.03×** | 0.82× | **1.04×** |
+| 512 | 1.14 ms | **1.03×** | 0.86× | 0.95× |
+| 1024 | 1.18 ms | **1.03×** | 0.82× | 0.94× |
+| 2048 | 1.17 ms | **1.06×** | 0.77× | 0.78× |
+| 4096 | 1.16 ms | 0.96× | 0.59× | 0.70× |
+
+The matrix-path columns use the tuned defaults now in the library (best of
+the occupancy sweep in `results/t4_tune_matrix.jsonl`). The correctness
+sweep ran with the earlier defaults; tile arithmetic does not depend on the
+wave layout, and host emulation covers the new layouts.
+
+**F2's speed criterion ("beats rocFFT on batched sizes ≤ 4096") is not met on
+the T4, and the reason is structural.** Batched standalone FFTs are
+memory-bound: cuFFT and the FP32 vector path both run at ~235–242 GB/s,
+near the T4's practical bandwidth. Matrix units only reduce arithmetic
+time. FP16x3 adds 12 MMAs per tile plus split and scale work, and its LDS
+footprint (16 bytes/point) limits occupancy, which hurts most at N = 4096.
+The matrix path can only pay off when the FFT is fused with enough
+arithmetic to make the kernel compute-bound (F3, and K3/K4 downstream), or
+on parts with a much higher matrix-to-bandwidth ratio (MI300X, H100). Both
+still need measuring.
+
+Raw data: `results/t4_bench_cufft.jsonl`, `results/t4_tune_matrix.jsonl`,
+`results/t4_device_test.txt` (170 device checks, all pass; 58 kernels,
+≤ 96 registers, no spills or local memory).
+
+**AMD:** the MFMA backend (`v_mfma_f32_16x16x16_{f16,bf16}`) compiles for
+gfx942/gfx950 (`tools/codegen_check.sh`) but has **not run**. Its lane
+layout follows the CDNA3 ISA's 16×16×16 description and must be confirmed
+on hardware.
+
+---
+
+## F1: vector path
 
 Guarantee for every size N = 2^4..2^12, FP32 and FP64, forward and inverse,
 measured against an independent long-double radix-2 reference (itself checked
