@@ -21,7 +21,7 @@ weakly determined.
 
 **Status:** host emulation runs the exact per-thread stage functions the
 device runs, with libm twiddles. The T4 column is the device test
-(, CUDA 13.0, driver 580.82.07, 2026-11-22): 108 checks
+(`tests/device_test.cu`, CUDA 13.0, driver 580.82.07, 2026-11-22): 108 checks
 (N = 2^4..2^12 × FP32/FP64 × fwd/inv × random, 120 dB log-magnitude and chirp
 inputs, ragged batches) plus the fused forward→multiply→inverse user kernel
 (N = 1024, rel L2 1.63e-7). All pass, all 37 kernels at ≤ 72 registers with
