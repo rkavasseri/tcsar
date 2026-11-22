@@ -1,0 +1,9 @@
+build/
+build-*/
+results/*.tmp
+.DS_Store
+__pycache__/
+*.py[cod]
+.venv/
+compile_commands.json
+.cache/
