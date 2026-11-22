@@ -57,7 +57,7 @@ enum class arch {
     unknown_nvidia, unknown_amd,
 };
 
-constexpr arch compiled_arch() {
+TCCORE_HD constexpr arch compiled_arch() {
 #if defined(__gfx942__)
     return arch::gfx942;
 #elif defined(__gfx950__)

@@ -4,10 +4,10 @@ Guarantee for every size N = 2^4..2^12, FP32 and FP64, forward and inverse,
 measured against an independent long-double radix-2 reference (itself checked
 against an O(N^2) DFT):
 
-| Metric | Bound | Worst measured (host emulation) |
-|---|---|---|
-| normwise relative L2 error | ≤ 0.5 · ε · log2 N | 0.28 · ε · log2 N |
-| max abs error / max abs output | ≤ 1.0 · ε · log2 N | 0.44 · ε · log2 N |
+| Metric | Bound | Worst, host emulation | Worst, Tesla T4 (sm_75) |
+|---|---|---|---|
+| normwise relative L2 error | ≤ 0.5 · ε · log2 N | 0.28 · ε · log2 N | 0.23 · ε · log2 N |
+| max abs error / max abs output | ≤ 1.0 · ε · log2 N | 0.44 · ε · log2 N | 0.37 · ε · log2 N |
 
 ε is the format's machine epsilon (FP32 1.19e-7, FP64 2.22e-16). The test
 fails if any case breaks a bound. Input families: uniform-phase random,
@@ -19,12 +19,130 @@ Phase error is reported over bins with |X| ≥ 1e-3 · max|X|. The largest value
 come from low-magnitude bins of the chirp and random inputs, where the phase is
 weakly determined.
 
-**Status of rows:** the numbers below come from host emulation, which runs
-the exact per-thread stage functions the device runs. Twiddles there come from
-libm instead of device `sincospi[f]`, so a device column is still required:
-run `tcfft/tools/colab_device_test.py` (CUDA) or the HIP CTest target on
-gfx942. Coherent vs. random error splitting and dynamic-range headroom
-arrive with the reduced-precision formats in F2, where they matter.
+**Status:** host emulation runs the exact per-thread stage functions the
+device runs, with libm twiddles. The T4 column is the device test
+(, CUDA 13.0, driver 580.82.07, 2026-11-22): 108 checks
+(N = 2^4..2^12 × FP32/FP64 × fwd/inv × random, 120 dB log-magnitude and chirp
+inputs, ragged batches) plus the fused forward→multiply→inverse user kernel
+(N = 1024, rel L2 1.63e-7). All pass, all 37 kernels at ≤ 72 registers with
+no spills. Still pending: gfx942 (wave64) and sm_90 on hardware. Splitting
+coherent from random error, and measuring dynamic-range headroom, come with
+the reduced-precision formats in F2, where they matter.
+
+## Tesla T4 device results
+
+```
+device: Tesla T4, warp/wave size 32
+ok   fp32     16 fwd  random       rel_l2=1.06e-07 (0.222 eps*lgN) rel_max=1.40e-07 (0.294 eps*lgN) phase_max=2.58e-06
+ok   fp32     16 fwd  logmag120dB  rel_l2=1.09e-07 (0.228 eps*lgN) rel_max=1.76e-07 (0.369 eps*lgN) phase_max=3.39e-06
+ok   fp32     16 fwd  chirp        rel_l2=5.89e-08 (0.124 eps*lgN) rel_max=4.87e-08 (0.102 eps*lgN) phase_max=2.60e-07
+ok   fp32     32 fwd  random       rel_l2=1.08e-07 (0.181 eps*lgN) rel_max=1.59e-07 (0.266 eps*lgN) phase_max=2.59e-06
+ok   fp32     32 fwd  logmag120dB  rel_l2=1.09e-07 (0.182 eps*lgN) rel_max=1.68e-07 (0.281 eps*lgN) phase_max=1.57e-06
+ok   fp32     32 fwd  chirp        rel_l2=6.91e-08 (0.116 eps*lgN) rel_max=8.39e-08 (0.141 eps*lgN) phase_max=8.62e-07
+ok   fp32     64 fwd  random       rel_l2=9.46e-08 (0.132 eps*lgN) rel_max=1.58e-07 (0.221 eps*lgN) phase_max=2.43e-06
+ok   fp32     64 fwd  logmag120dB  rel_l2=9.77e-08 (0.137 eps*lgN) rel_max=1.45e-07 (0.202 eps*lgN) phase_max=3.31e-06
+ok   fp32     64 fwd  chirp        rel_l2=7.66e-08 (0.107 eps*lgN) rel_max=1.01e-07 (0.141 eps*lgN) phase_max=9.62e-07
+ok   fp32    128 fwd  random       rel_l2=9.78e-08 (0.117 eps*lgN) rel_max=1.44e-07 (0.173 eps*lgN) phase_max=1.74e-06
+ok   fp32    128 fwd  logmag120dB  rel_l2=1.03e-07 (0.124 eps*lgN) rel_max=1.56e-07 (0.187 eps*lgN) phase_max=4.96e-06
+ok   fp32    128 fwd  chirp        rel_l2=8.54e-08 (0.102 eps*lgN) rel_max=1.15e-07 (0.138 eps*lgN) phase_max=1.41e-06
+ok   fp32    256 fwd  random       rel_l2=1.02e-07 (0.107 eps*lgN) rel_max=1.49e-07 (0.156 eps*lgN) phase_max=2.96e-06
+ok   fp32    256 fwd  logmag120dB  rel_l2=1.04e-07 (0.109 eps*lgN) rel_max=1.53e-07 (0.161 eps*lgN) phase_max=6.57e-06
+ok   fp32    256 fwd  chirp        rel_l2=8.70e-08 (0.091 eps*lgN) rel_max=1.19e-07 (0.125 eps*lgN) phase_max=2.58e-06
+ok   fp32    512 fwd  random       rel_l2=1.06e-07 (0.099 eps*lgN) rel_max=1.47e-07 (0.137 eps*lgN) phase_max=7.55e-06
+ok   fp32    512 fwd  logmag120dB  rel_l2=1.02e-07 (0.095 eps*lgN) rel_max=1.71e-07 (0.159 eps*lgN) phase_max=3.26e-05
+ok   fp32    512 fwd  chirp        rel_l2=1.05e-07 (0.098 eps*lgN) rel_max=1.53e-07 (0.143 eps*lgN) phase_max=5.72e-06
+ok   fp32   1024 fwd  random       rel_l2=1.10e-07 (0.092 eps*lgN) rel_max=1.36e-07 (0.114 eps*lgN) phase_max=1.60e-05
+ok   fp32   1024 fwd  logmag120dB  rel_l2=1.08e-07 (0.091 eps*lgN) rel_max=1.34e-07 (0.112 eps*lgN) phase_max=8.28e-06
+ok   fp32   1024 fwd  chirp        rel_l2=1.06e-07 (0.089 eps*lgN) rel_max=2.00e-07 (0.168 eps*lgN) phase_max=9.11e-06
+ok   fp32   2048 fwd  random       rel_l2=1.14e-07 (0.087 eps*lgN) rel_max=1.31e-07 (0.100 eps*lgN) phase_max=3.21e-06
+ok   fp32   2048 fwd  logmag120dB  rel_l2=1.14e-07 (0.087 eps*lgN) rel_max=1.32e-07 (0.101 eps*lgN) phase_max=1.23e-05
+ok   fp32   2048 fwd  chirp        rel_l2=1.13e-07 (0.086 eps*lgN) rel_max=1.78e-07 (0.136 eps*lgN) phase_max=1.39e-05
+ok   fp32   4096 fwd  random       rel_l2=1.21e-07 (0.084 eps*lgN) rel_max=1.59e-07 (0.111 eps*lgN) phase_max=2.01e-05
+ok   fp32   4096 fwd  logmag120dB  rel_l2=1.19e-07 (0.083 eps*lgN) rel_max=1.42e-07 (0.099 eps*lgN) phase_max=1.53e-05
+ok   fp32   4096 fwd  chirp        rel_l2=1.16e-07 (0.081 eps*lgN) rel_max=2.26e-07 (0.158 eps*lgN) phase_max=2.27e-05
+ok   fp32     16 inv  random       rel_l2=1.06e-07 (0.222 eps*lgN) rel_max=1.40e-07 (0.294 eps*lgN) phase_max=2.58e-06
+ok   fp32     16 inv  logmag120dB  rel_l2=1.09e-07 (0.228 eps*lgN) rel_max=1.76e-07 (0.369 eps*lgN) phase_max=3.39e-06
+ok   fp32     16 inv  chirp        rel_l2=5.89e-08 (0.124 eps*lgN) rel_max=4.87e-08 (0.102 eps*lgN) phase_max=2.60e-07
+ok   fp32     32 inv  random       rel_l2=1.08e-07 (0.181 eps*lgN) rel_max=1.59e-07 (0.266 eps*lgN) phase_max=2.59e-06
+ok   fp32     32 inv  logmag120dB  rel_l2=1.09e-07 (0.182 eps*lgN) rel_max=1.68e-07 (0.281 eps*lgN) phase_max=1.57e-06
+ok   fp32     32 inv  chirp        rel_l2=6.91e-08 (0.116 eps*lgN) rel_max=8.39e-08 (0.141 eps*lgN) phase_max=8.62e-07
+ok   fp32     64 inv  random       rel_l2=9.46e-08 (0.132 eps*lgN) rel_max=1.58e-07 (0.221 eps*lgN) phase_max=2.43e-06
+ok   fp32     64 inv  logmag120dB  rel_l2=9.77e-08 (0.137 eps*lgN) rel_max=1.45e-07 (0.202 eps*lgN) phase_max=3.31e-06
+ok   fp32     64 inv  chirp        rel_l2=7.66e-08 (0.107 eps*lgN) rel_max=1.01e-07 (0.141 eps*lgN) phase_max=9.62e-07
+ok   fp32    128 inv  random       rel_l2=9.78e-08 (0.117 eps*lgN) rel_max=1.44e-07 (0.173 eps*lgN) phase_max=1.74e-06
+ok   fp32    128 inv  logmag120dB  rel_l2=1.03e-07 (0.124 eps*lgN) rel_max=1.56e-07 (0.187 eps*lgN) phase_max=4.96e-06
+ok   fp32    128 inv  chirp        rel_l2=8.54e-08 (0.102 eps*lgN) rel_max=1.15e-07 (0.138 eps*lgN) phase_max=1.41e-06
+ok   fp32    256 inv  random       rel_l2=1.02e-07 (0.107 eps*lgN) rel_max=1.49e-07 (0.156 eps*lgN) phase_max=2.96e-06
+ok   fp32    256 inv  logmag120dB  rel_l2=1.04e-07 (0.109 eps*lgN) rel_max=1.53e-07 (0.161 eps*lgN) phase_max=6.57e-06
+ok   fp32    256 inv  chirp        rel_l2=8.70e-08 (0.091 eps*lgN) rel_max=1.19e-07 (0.125 eps*lgN) phase_max=2.58e-06
+ok   fp32    512 inv  random       rel_l2=1.06e-07 (0.099 eps*lgN) rel_max=1.47e-07 (0.137 eps*lgN) phase_max=7.55e-06
+ok   fp32    512 inv  logmag120dB  rel_l2=1.02e-07 (0.095 eps*lgN) rel_max=1.71e-07 (0.159 eps*lgN) phase_max=3.26e-05
+ok   fp32    512 inv  chirp        rel_l2=1.05e-07 (0.098 eps*lgN) rel_max=1.53e-07 (0.143 eps*lgN) phase_max=5.72e-06
+ok   fp32   1024 inv  random       rel_l2=1.10e-07 (0.092 eps*lgN) rel_max=1.36e-07 (0.114 eps*lgN) phase_max=1.60e-05
+ok   fp32   1024 inv  logmag120dB  rel_l2=1.08e-07 (0.091 eps*lgN) rel_max=1.34e-07 (0.112 eps*lgN) phase_max=8.28e-06
+ok   fp32   1024 inv  chirp        rel_l2=1.06e-07 (0.089 eps*lgN) rel_max=2.00e-07 (0.168 eps*lgN) phase_max=9.11e-06
+ok   fp32   2048 inv  random       rel_l2=1.14e-07 (0.087 eps*lgN) rel_max=1.31e-07 (0.100 eps*lgN) phase_max=3.21e-06
+ok   fp32   2048 inv  logmag120dB  rel_l2=1.14e-07 (0.087 eps*lgN) rel_max=1.32e-07 (0.101 eps*lgN) phase_max=1.23e-05
+ok   fp32   2048 inv  chirp        rel_l2=1.13e-07 (0.086 eps*lgN) rel_max=1.78e-07 (0.136 eps*lgN) phase_max=1.39e-05
+ok   fp32   4096 inv  random       rel_l2=1.21e-07 (0.084 eps*lgN) rel_max=1.59e-07 (0.111 eps*lgN) phase_max=2.01e-05
+ok   fp32   4096 inv  logmag120dB  rel_l2=1.19e-07 (0.083 eps*lgN) rel_max=1.42e-07 (0.099 eps*lgN) phase_max=1.53e-05
+ok   fp32   4096 inv  chirp        rel_l2=1.16e-07 (0.081 eps*lgN) rel_max=2.26e-07 (0.158 eps*lgN) phase_max=2.27e-05
+ok   fp64     16 fwd  random       rel_l2=1.90e-16 (0.214 eps*lgN) rel_max=3.07e-16 (0.346 eps*lgN) phase_max=5.72e-15
+ok   fp64     16 fwd  logmag120dB  rel_l2=1.90e-16 (0.214 eps*lgN) rel_max=3.09e-16 (0.348 eps*lgN) phase_max=8.10e-15
+ok   fp64     16 fwd  chirp        rel_l2=9.28e-17 (0.105 eps*lgN) rel_max=7.26e-17 (0.082 eps*lgN) phase_max=3.88e-16
+ok   fp64     32 fwd  random       rel_l2=1.95e-16 (0.176 eps*lgN) rel_max=2.62e-16 (0.236 eps*lgN) phase_max=1.28e-14
+ok   fp64     32 fwd  logmag120dB  rel_l2=2.13e-16 (0.192 eps*lgN) rel_max=3.38e-16 (0.304 eps*lgN) phase_max=4.94e-15
+ok   fp64     32 fwd  chirp        rel_l2=1.18e-16 (0.106 eps*lgN) rel_max=1.30e-16 (0.117 eps*lgN) phase_max=8.61e-16
+ok   fp64     64 fwd  random       rel_l2=1.78e-16 (0.134 eps*lgN) rel_max=2.70e-16 (0.203 eps*lgN) phase_max=9.31e-15
+ok   fp64     64 fwd  logmag120dB  rel_l2=1.83e-16 (0.137 eps*lgN) rel_max=2.67e-16 (0.200 eps*lgN) phase_max=6.81e-15
+ok   fp64     64 fwd  chirp        rel_l2=1.31e-16 (0.098 eps*lgN) rel_max=1.61e-16 (0.121 eps*lgN) phase_max=1.94e-15
+ok   fp64    128 fwd  random       rel_l2=1.78e-16 (0.114 eps*lgN) rel_max=2.75e-16 (0.177 eps*lgN) phase_max=4.90e-15
+ok   fp64    128 fwd  logmag120dB  rel_l2=1.88e-16 (0.121 eps*lgN) rel_max=2.42e-16 (0.156 eps*lgN) phase_max=1.47e-14
+ok   fp64    128 fwd  chirp        rel_l2=1.60e-16 (0.103 eps*lgN) rel_max=2.07e-16 (0.133 eps*lgN) phase_max=4.29e-15
+ok   fp64    256 fwd  random       rel_l2=1.87e-16 (0.105 eps*lgN) rel_max=2.73e-16 (0.153 eps*lgN) phase_max=4.37e-15
+ok   fp64    256 fwd  logmag120dB  rel_l2=1.94e-16 (0.109 eps*lgN) rel_max=2.92e-16 (0.164 eps*lgN) phase_max=1.19e-14
+ok   fp64    256 fwd  chirp        rel_l2=1.74e-16 (0.098 eps*lgN) rel_max=2.28e-16 (0.129 eps*lgN) phase_max=6.09e-15
+ok   fp64    512 fwd  random       rel_l2=1.97e-16 (0.099 eps*lgN) rel_max=2.53e-16 (0.127 eps*lgN) phase_max=8.46e-15
+ok   fp64    512 fwd  logmag120dB  rel_l2=1.94e-16 (0.097 eps*lgN) rel_max=2.55e-16 (0.128 eps*lgN) phase_max=2.73e-14
+ok   fp64    512 fwd  chirp        rel_l2=1.84e-16 (0.092 eps*lgN) rel_max=2.74e-16 (0.137 eps*lgN) phase_max=8.92e-15
+ok   fp64   1024 fwd  random       rel_l2=2.02e-16 (0.091 eps*lgN) rel_max=2.75e-16 (0.124 eps*lgN) phase_max=6.07e-14
+ok   fp64   1024 fwd  logmag120dB  rel_l2=2.01e-16 (0.090 eps*lgN) rel_max=2.67e-16 (0.120 eps*lgN) phase_max=2.32e-14
+ok   fp64   1024 fwd  chirp        rel_l2=1.98e-16 (0.089 eps*lgN) rel_max=3.30e-16 (0.149 eps*lgN) phase_max=1.51e-14
+ok   fp64   2048 fwd  random       rel_l2=2.16e-16 (0.088 eps*lgN) rel_max=2.46e-16 (0.101 eps*lgN) phase_max=1.27e-14
+ok   fp64   2048 fwd  logmag120dB  rel_l2=2.11e-16 (0.086 eps*lgN) rel_max=2.39e-16 (0.098 eps*lgN) phase_max=2.68e-14
+ok   fp64   2048 fwd  chirp        rel_l2=2.09e-16 (0.086 eps*lgN) rel_max=3.54e-16 (0.145 eps*lgN) phase_max=2.58e-14
+ok   fp64   4096 fwd  random       rel_l2=2.24e-16 (0.084 eps*lgN) rel_max=2.65e-16 (0.099 eps*lgN) phase_max=1.98e-14
+ok   fp64   4096 fwd  logmag120dB  rel_l2=2.21e-16 (0.083 eps*lgN) rel_max=2.87e-16 (0.108 eps*lgN) phase_max=1.12e-14
+ok   fp64   4096 fwd  chirp        rel_l2=2.19e-16 (0.082 eps*lgN) rel_max=3.45e-16 (0.129 eps*lgN) phase_max=3.89e-14
+ok   fp64     16 inv  random       rel_l2=1.88e-16 (0.211 eps*lgN) rel_max=2.85e-16 (0.321 eps*lgN) phase_max=9.58e-15
+ok   fp64     16 inv  logmag120dB  rel_l2=1.72e-16 (0.194 eps*lgN) rel_max=3.09e-16 (0.348 eps*lgN) phase_max=8.10e-15
+ok   fp64     16 inv  chirp        rel_l2=8.04e-17 (0.091 eps*lgN) rel_max=7.26e-17 (0.082 eps*lgN) phase_max=2.90e-16
+ok   fp64     32 inv  random       rel_l2=1.84e-16 (0.166 eps*lgN) rel_max=2.45e-16 (0.221 eps*lgN) phase_max=1.10e-14
+ok   fp64     32 inv  logmag120dB  rel_l2=1.81e-16 (0.163 eps*lgN) rel_max=2.66e-16 (0.239 eps*lgN) phase_max=4.94e-15
+ok   fp64     32 inv  chirp        rel_l2=1.11e-16 (0.100 eps*lgN) rel_max=1.50e-16 (0.135 eps*lgN) phase_max=1.13e-15
+ok   fp64     64 inv  random       rel_l2=1.77e-16 (0.133 eps*lgN) rel_max=2.65e-16 (0.199 eps*lgN) phase_max=6.42e-15
+ok   fp64     64 inv  logmag120dB  rel_l2=1.86e-16 (0.140 eps*lgN) rel_max=2.65e-16 (0.199 eps*lgN) phase_max=4.99e-15
+ok   fp64     64 inv  chirp        rel_l2=1.33e-16 (0.100 eps*lgN) rel_max=1.61e-16 (0.121 eps*lgN) phase_max=2.39e-15
+ok   fp64    128 inv  random       rel_l2=1.91e-16 (0.123 eps*lgN) rel_max=2.62e-16 (0.169 eps*lgN) phase_max=4.43e-15
+ok   fp64    128 inv  logmag120dB  rel_l2=1.87e-16 (0.120 eps*lgN) rel_max=2.61e-16 (0.168 eps*lgN) phase_max=5.10e-15
+ok   fp64    128 inv  chirp        rel_l2=1.60e-16 (0.103 eps*lgN) rel_max=2.28e-16 (0.147 eps*lgN) phase_max=4.42e-15
+ok   fp64    256 inv  random       rel_l2=1.90e-16 (0.107 eps*lgN) rel_max=2.38e-16 (0.134 eps*lgN) phase_max=7.54e-15
+ok   fp64    256 inv  logmag120dB  rel_l2=1.94e-16 (0.109 eps*lgN) rel_max=2.98e-16 (0.168 eps*lgN) phase_max=2.97e-14
+ok   fp64    256 inv  chirp        rel_l2=1.73e-16 (0.097 eps*lgN) rel_max=2.38e-16 (0.134 eps*lgN) phase_max=5.99e-15
+ok   fp64    512 inv  random       rel_l2=1.97e-16 (0.099 eps*lgN) rel_max=2.49e-16 (0.125 eps*lgN) phase_max=4.23e-14
+ok   fp64    512 inv  logmag120dB  rel_l2=2.04e-16 (0.102 eps*lgN) rel_max=2.45e-16 (0.123 eps*lgN) phase_max=6.53e-14
+ok   fp64    512 inv  chirp        rel_l2=1.86e-16 (0.093 eps*lgN) rel_max=2.88e-16 (0.144 eps*lgN) phase_max=1.11e-14
+ok   fp64   1024 inv  random       rel_l2=2.07e-16 (0.093 eps*lgN) rel_max=2.49e-16 (0.112 eps*lgN) phase_max=1.36e-14
+ok   fp64   1024 inv  logmag120dB  rel_l2=2.03e-16 (0.091 eps*lgN) rel_max=2.53e-16 (0.114 eps*lgN) phase_max=2.24e-14
+ok   fp64   1024 inv  chirp        rel_l2=1.94e-16 (0.087 eps*lgN) rel_max=2.94e-16 (0.132 eps*lgN) phase_max=2.15e-14
+ok   fp64   2048 inv  random       rel_l2=2.15e-16 (0.088 eps*lgN) rel_max=2.25e-16 (0.092 eps*lgN) phase_max=8.90e-15
+ok   fp64   2048 inv  logmag120dB  rel_l2=2.12e-16 (0.087 eps*lgN) rel_max=2.71e-16 (0.111 eps*lgN) phase_max=1.46e-14
+ok   fp64   2048 inv  chirp        rel_l2=2.06e-16 (0.085 eps*lgN) rel_max=3.52e-16 (0.144 eps*lgN) phase_max=2.44e-14
+ok   fp64   4096 inv  random       rel_l2=2.26e-16 (0.085 eps*lgN) rel_max=2.88e-16 (0.108 eps*lgN) phase_max=3.10e-14
+ok   fp64   4096 inv  logmag120dB  rel_l2=2.24e-16 (0.084 eps*lgN) rel_max=2.68e-16 (0.101 eps*lgN) phase_max=1.67e-14
+ok   fp64   4096 inv  chirp        rel_l2=2.18e-16 (0.082 eps*lgN) rel_max=4.06e-16 (0.152 eps*lgN) phase_max=3.48e-14
+ok   fused fwd->multiply->inv in one user kernel, N=1024 batch=13: rel_l2=1.63e-07
+```
 
 ## Host-emulation results (default layout, ElementsPerThread = 8)
 
