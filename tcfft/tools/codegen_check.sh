@@ -19,15 +19,24 @@ for arch in gfx942 gfx950; do
   echo "$arch: K3 ok, MFMA ops: $(grep -cE 'v_mfma' "$out/k3_$arch.s")"
   "$clang" -x hip --offload-arch=$arch --cuda-device-only -nogpulib -nogpuinc "${common[@]}" "${inc[@]}" \
     "$here/codegen_stub/kernels.cpp" -o "$out/$arch.s"
+  "$clang" -x hip --offload-arch=$arch --cuda-device-only -nogpulib -nogpuinc "${common[@]}" "${inc[@]}" \
+    -I"$root/tceig/include" "$here/codegen_stub/tceig_kernels.cpp" -o "$out/tceig_$arch.s"
+  echo "$arch: tceig ok, LDS/VGPR: $(grep -E '\.group_segment_fixed_size|\.vgpr_count' "$out/tceig_$arch.s" | awk '{print $2}' | paste -sd' ' -)"
   echo "$arch: ok, wave sizes: $(grep -E 'wavefront_size:' "$out/$arch.s" | awk '{print $2}' | sort -u | tr '\n' ' ')"
 done
 # RDNA (wave32) has no MFMA: vector path only.
+"$clang" -x hip --offload-arch=gfx1100 --cuda-device-only -nogpulib -nogpuinc "${common[@]}" "${inc[@]}" \
+  -I"$root/tceig/include" "$here/codegen_stub/tceig_kernels.cpp" -o "$out/tceig_gfx1100.s"
+echo "gfx1100: tceig ok"
 "$clang" -x hip --offload-arch=gfx1100 --cuda-device-only -nogpulib -nogpuinc -DTCFFT_NO_MATRIX "${common[@]}" "${inc[@]}" \
   "$here/codegen_stub/kernels.cpp" -o "$out/gfx1100.s"
 echo "gfx1100: ok (vector path), wave sizes: $(grep -E 'wavefront_size:' "$out/gfx1100.s" | awk '{print $2}' | sort -u | tr '\n' ' ')"
 for arch in sm_75 sm_90; do
   "$clang" -x cuda -D__CUDACC__ --cuda-gpu-arch=$arch --cuda-device-only -nocudainc -nocudalib \
     -Xclang -target-feature -Xclang +ptx80 "${common[@]}" "${inc[@]}" -DTCFFT_NO_MATRIX "$here/codegen_stub/kernels.cpp" -o "$out/$arch.ptx"
+  "$clang" -x cuda -D__CUDACC__ --cuda-gpu-arch=$arch --cuda-device-only -nocudainc -nocudalib \
+    -Xclang -target-feature -Xclang +ptx80 "${common[@]}" "${inc[@]}" -I"$root/tceig/include" "$here/codegen_stub/tceig_kernels.cpp" -o "$out/tceig_$arch.ptx"
+  echo "$arch: tceig ok, entries: $(grep -cE '\.entry' "$out/tceig_$arch.ptx")"
   echo "$arch: ok, entries: $(grep -cE '\.entry' "$out/$arch.ptx")"
 done
 echo "assembly in $out"

@@ -8,6 +8,8 @@
 > 1. K3 fused range compression (built; see `src/k3_fastconv`).
 > 2. Fused RDA azimuth path.
 > 3. `tceig` fused covariance and leading eigenvector (phase linking).
+>    E1 built (FP32; see `tceig/README.md`). T4 vs cuBLAS + cuSOLVER
+>    heevjBatched: 2.7–6.5× at N = 32; 0.8–1.3× at N = 16.
 > 4. Back-projection: K8, then K4.
 >
 > F2 showed that standalone batched FFTs are memory-bound. Matrix cores pay

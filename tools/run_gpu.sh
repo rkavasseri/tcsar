@@ -9,7 +9,7 @@
 set -uo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
 mode="${1:-}"
-inc=(-I"$root/tccore/include" -I"$root/tcfft/include" -I"$root/tcfft/tests" -I"$root/src/k3_fastconv/include")
+inc=(-I"$root/tccore/include" -I"$root/tcfft/include" -I"$root/tcfft/tests" -I"$root/src/k3_fastconv/include" -I"$root/tceig/include" -I"$root/tceig/tests")
 
 if command -v hipcc >/dev/null 2>&1 && { command -v rocminfo >/dev/null 2>&1 || [ -d /opt/rocm ]; }; then
   backend=amd
@@ -17,6 +17,7 @@ if command -v hipcc >/dev/null 2>&1 && { command -v rocminfo >/dev/null 2>&1 || 
   arch="$(echo "$arch" | head -1)"
   cxx=(hipcc -std=c++17 -O3 --offload-arch="$arch" -Rpass-analysis=kernel-resource-usage)
   fftlib=-lhipfft
+  eiglibs=(-lhipblas -lhipsolver)
   bf16=-DTCFFT_TEST_BF16   # MFMA bf16 on gfx90a/gfx942/gfx950
   case "$arch" in gfx90a|gfx942|gfx950) ;; *) echo "warning: $arch has no MFMA; matrix path will not compile"; bf16="";; esac
 elif command -v nvcc >/dev/null 2>&1; then
@@ -25,6 +26,7 @@ elif command -v nvcc >/dev/null 2>&1; then
   arch="sm_$cc"
   cxx=(nvcc -std=c++17 -O3 -arch=native -Xptxas=-v)
   fftlib=-lcufft
+  eiglibs=(-lcublas -lcusolver)
   bf16=""; [ "$cc" -ge 80 ] && bf16=-DTCFFT_TEST_BF16
 else
   echo "no hipcc or nvcc found"; exit 2
@@ -57,9 +59,12 @@ status=0
 build tcfft_device_test "$root/tcfft/tests/device_test.cu" $bf16 || status=1
 build k3_device_test "$root/src/k3_fastconv/tests/device_test.cu" $bf16 || status=1
 build k3_bench "$root/src/k3_fastconv/bench/bench_rangecomp.cu" $fftlib || status=1
+build tceig_device_test "$root/tceig/tests/device_test.cu" || status=1
+build tceig_bench "$root/tceig/bench/bench_phase_link.cu" "${eiglibs[@]}" || status=1
+build tceig_profile "$root/tceig/bench/profile_phases.cu" || status=1
 [ $status -ne 0 ] && { echo "build failures; see $out"; exit 1; }
 
-for t in tcfft_device_test k3_device_test; do
+for t in tcfft_device_test k3_device_test tceig_device_test; do
   echo "== run $t"
   "$out/$t" > "$out/$t.txt" 2>&1; rc=$?
   grep -vE "^ok " "$out/$t.txt"; echo "   ok lines: $(grep -c '^ok ' "$out/$t.txt"), rc=$rc"
@@ -70,4 +75,8 @@ if [ $status -ne 0 ]; then
 fi
 echo "== benchmark K3 (fused range compression vs vendor FFT pipelines)"
 "$out/k3_bench" $mode | tee "$out/k3_bench.jsonl"
+echo "== benchmark tceig (fused phase linking vs BLAS + batched heevj)"
+"$out/tceig_bench" $mode | tee "$out/tceig_bench.jsonl"
+echo "== tceig per-phase cycle profile"
+"$out/tceig_profile" | tee "$out/tceig_profile.txt"
 echo "results: $out"

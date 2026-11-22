@@ -6,7 +6,11 @@
 #define __global__ __attribute__((global))
 #define __shared__ __attribute__((shared))
 #define __forceinline__ inline __attribute__((always_inline))
+#if defined(__HIP__)
+#define __launch_bounds__(x) __attribute__((amdgpu_flat_work_group_size(1, x)))
+#else
 #define __launch_bounds__(x) __attribute__((launch_bounds(x)))
+#endif
 struct tid_t {
 #if defined(__HIP__)
   __device__ unsigned get_x() const { return __builtin_amdgcn_workitem_id_x(); }
@@ -39,3 +43,4 @@ __device__ inline float __shfl_xor(float v, int m, int width = 64) {
 #endif
 extern "C" __device__ void sincospif(float, float*, float*);
 extern "C" __device__ void sincospi(double, double*, double*);
+extern "C" __device__ float sqrtf(float);

@@ -39,3 +39,6 @@ __device__ inline float __shfl_xor(float v, int m, int width = 64) {
 #endif
 extern "C" __device__ void sincospif(float, float*, float*);
 extern "C" __device__ void sincospi(double, double*, double*);
+extern "C" __device__ float sqrtf(float);
+extern "C" __device__ float rsqrtf(float);
+__device__ inline float __fdividef(float a, float b) { return __nvvm_div_approx_f(a, b); }

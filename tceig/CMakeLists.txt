@@ -1,0 +1,22 @@
+# tceig: fused covariance + leading-eigenpair solver (header-only).
+add_library(tceig INTERFACE)
+set(TCCORE_INCLUDE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../tccore/include" CACHE PATH "tccore headers")
+target_include_directories(tceig INTERFACE include ${TCCORE_INCLUDE_DIR})
+target_compile_features(tceig INTERFACE cxx_std_17)
+
+add_executable(tceig_host_test tests/host_test.cpp)
+target_link_libraries(tceig_host_test PRIVATE tceig)
+target_compile_options(tceig_host_test PRIVATE -Wall -Wextra)
+add_test(NAME tceig_host_accuracy COMMAND tceig_host_test)
+
+if(TCFFT_CUDA)
+  add_executable(tceig_device_test_cuda tests/device_test.cu)
+  target_link_libraries(tceig_device_test_cuda PRIVATE tceig)
+  add_test(NAME tceig_device_cuda COMMAND tceig_device_test_cuda)
+endif()
+if(TCFFT_HIP)
+  add_executable(tceig_device_test_hip tests/device_test.cu)
+  set_source_files_properties(tests/device_test.cu PROPERTIES LANGUAGE HIP)
+  target_link_libraries(tceig_device_test_hip PRIVATE tceig)
+  add_test(NAME tceig_device_hip COMMAND tceig_device_test_hip)
+endif()

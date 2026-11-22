@@ -1,0 +1,48 @@
+N=16 g0=0.8 no error ms=10.57 iters=7.0  cycles/pixel=201251
+   solve init       13078 cyc/px    6.5%
+   W=CV             12737 cyc/px    6.3%
+   H=V^HW            4455 cyc/px    2.2%
+   heev             64640 cyc/px   32.1%
+   Y,Z,res           2736 cyc/px    1.4%
+   G+conv            5101 cyc/px    2.5%
+   CholQR2          23585 cyc/px   11.7%
+   plain step       34184 cyc/px   17.0%
+   herk chunks      38464 cyc/px   19.1%
+   herk final        2271 cyc/px    1.1%
+   (cholesky)       35842 cyc/px   17.8%
+N=32 g0=0.8 no error ms=11.99 iters=7.4  cycles/pixel=166626
+   solve init        8472 cyc/px    5.1%
+   W=CV             16944 cyc/px   10.2%
+   H=V^HW            4855 cyc/px    2.9%
+   heev             42158 cyc/px   25.3%
+   Y,Z,res           1993 cyc/px    1.2%
+   G+conv            5091 cyc/px    3.1%
+   CholQR2          17145 cyc/px   10.3%
+   plain step       26934 cyc/px   16.2%
+   herk chunks      40646 cyc/px   24.4%
+   herk final        2388 cyc/px    1.4%
+   (cholesky)       21891 cyc/px   13.1%
+N=64 g0=0.8 no error ms=52.16 iters=8.4  cycles/pixel=246634
+   solve init        7688 cyc/px    3.1%
+   W=CV             36548 cyc/px   14.8%
+   H=V^HW            7008 cyc/px    2.8%
+   heev             34379 cyc/px   13.9%
+   Y,Z,res           2203 cyc/px    0.9%
+   G+conv            7124 cyc/px    2.9%
+   CholQR2          17324 cyc/px    7.0%
+   plain step       29081 cyc/px   11.8%
+   herk chunks     100574 cyc/px   40.8%
+   herk final        4704 cyc/px    1.9%
+   (cholesky)       16590 cyc/px    6.7%
+N=64 g0=0.5 no error ms=139.07 iters=35.9  cycles/pixel=666680
+   solve init        8095 cyc/px    1.2%
+   W=CV            160021 cyc/px   24.0%
+   H=V^HW           29778 cyc/px    4.5%
+   heev            113601 cyc/px   17.0%
+   Y,Z,res           9249 cyc/px    1.4%
+   G+conv           30237 cyc/px    4.5%
+   CholQR2          88111 cyc/px   13.2%
+   plain step      121919 cyc/px   18.3%
+   herk chunks     101324 cyc/px   15.2%
+   herk final        4345 cyc/px    0.7%
+   (cholesky)       66546 cyc/px   10.0%
