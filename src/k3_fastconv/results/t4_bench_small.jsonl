@@ -1,0 +1,11 @@
+{"gpu":"Tesla T4","workload":"short_pulse","rows":1024,"nx":4096,"taps":512,"impl":"cufft_full_nfft8192","median_ms":2.4641,"Msamples_per_s":1702.1,"speedup_vs_best_vendor":0.799,"rel_l2_vs_fused_fp32":4.21e-07}
+{"gpu":"Tesla T4","workload":"short_pulse","rows":1024,"nx":4096,"taps":512,"impl":"cufft_ols_N2048","median_ms":1.9697,"Msamples_per_s":2129.4,"speedup_vs_best_vendor":1.000,"rel_l2_vs_fused_fp32":3.62e-07}
+{"gpu":"Tesla T4","workload":"short_pulse","rows":1024,"nx":4096,"taps":512,"impl":"fused_fp32_N4096","median_ms":1.6383,"Msamples_per_s":2560.1,"speedup_vs_best_vendor":1.202,"rel_l2_vs_fused_fp32":0.00e+00}
+{"gpu":"Tesla T4","workload":"short_pulse","rows":1024,"nx":4096,"taps":512,"impl":"fused_fp32_N2048","median_ms":1.0964,"Msamples_per_s":3825.7,"speedup_vs_best_vendor":1.797,"rel_l2_vs_fused_fp32":2.46e-07}
+{"gpu":"Tesla T4","workload":"short_pulse","rows":1024,"nx":4096,"taps":512,"impl":"fused_fp32_N1024","median_ms":1.2470,"Msamples_per_s":3363.5,"speedup_vs_best_vendor":1.580,"rel_l2_vs_fused_fp32":2.55e-07}
+{"gpu":"Tesla T4","workload":"short_pulse","rows":1024,"nx":4096,"taps":512,"impl":"fused_fp16x3_N4096","median_ms":2.8158,"Msamples_per_s":1489.5,"speedup_vs_best_vendor":0.700,"rel_l2_vs_fused_fp32":4.54e-07}
+{"gpu":"Tesla T4","workload":"short_pulse","rows":1024,"nx":4096,"taps":512,"impl":"fused_fp16x3_N2048","median_ms":1.6551,"Msamples_per_s":2534.2,"speedup_vs_best_vendor":1.190,"rel_l2_vs_fused_fp32":3.69e-07}
+{"gpu":"Tesla T4","workload":"long_pulse","rows":256,"nx":16384,"taps":2048,"impl":"cufft_full_nfft32768","median_ms":3.8359,"Msamples_per_s":1093.4,"speedup_vs_best_vendor":0.637,"rel_l2_vs_fused_fp32":4.13e-07}
+{"gpu":"Tesla T4","workload":"long_pulse","rows":256,"nx":16384,"taps":2048,"impl":"cufft_ols_N4096","median_ms":2.4443,"Msamples_per_s":1715.9,"speedup_vs_best_vendor":1.000,"rel_l2_vs_fused_fp32":3.71e-07}
+{"gpu":"Tesla T4","workload":"long_pulse","rows":256,"nx":16384,"taps":2048,"impl":"fused_fp32_N4096","median_ms":0.9317,"Msamples_per_s":4501.9,"speedup_vs_best_vendor":2.624,"rel_l2_vs_fused_fp32":0.00e+00}
+{"gpu":"Tesla T4","workload":"long_pulse","rows":256,"nx":16384,"taps":2048,"impl":"fused_fp16x3_N4096","median_ms":2.5003,"Msamples_per_s":1677.5,"speedup_vs_best_vendor":0.978,"rel_l2_vs_fused_fp32":4.59e-07}

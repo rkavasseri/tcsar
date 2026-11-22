@@ -15,6 +15,9 @@ inc=(-I"$root/tccore/include" -I"$root/tcfft/include" -I"$here/codegen_stub")
 common=(-fms-extensions -std=c++17 -O3 -S)
 for arch in gfx942 gfx950; do
   "$clang" -x hip --offload-arch=$arch --cuda-device-only -nogpulib -nogpuinc "${common[@]}" "${inc[@]}" \
+    -I"$root/src/k3_fastconv/include" "$here/codegen_stub/k3_kernels.cpp" -o "$out/k3_$arch.s"
+  echo "$arch: K3 ok, MFMA ops: $(grep -cE 'v_mfma' "$out/k3_$arch.s")"
+  "$clang" -x hip --offload-arch=$arch --cuda-device-only -nogpulib -nogpuinc "${common[@]}" "${inc[@]}" \
     "$here/codegen_stub/kernels.cpp" -o "$out/$arch.s"
   echo "$arch: ok, wave sizes: $(grep -E 'wavefront_size:' "$out/$arch.s" | awk '{print $2}' | sort -u | tr '\n' ' ')"
 done

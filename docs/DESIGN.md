@@ -1,5 +1,21 @@
 # tcsar: Cross-Vendor Matrix-Core Kernels for Radar Signal Processing
 
+> **Direction (2026-11-22).** The gap we target is **fused radar kernels on AMD**.
+> AMD's FFT and solver libraries are host-launched only, so radar pipelines
+> make repeated HBM round trips. We measure against rocFFT/hipFFT,
+> rocSOLVER and MAGMA on MI300X/MI350, not against cuFFT. NVIDIA GPUs serve
+> as correctness CI. Build order:
+> 1. K3 fused range compression (built; see `src/k3_fastconv`).
+> 2. Fused RDA azimuth path.
+> 3. `tceig` fused covariance and leading eigenvector (phase linking).
+> 4. Back-projection: K8, then K4.
+>
+> F2 showed that standalone batched FFTs are memory-bound. Matrix cores pay
+> off inside fused or compute-bound kernels, so F2's speed criterion now
+> applies to fused use. BF16x3 carries about 16 bits; FP32 equivalence on
+> BF16-only parts (CDNA4) needs a ×6/×9 split. Running on AMD:
+> `docs/AMD_RUN.md`.
+
 **What this repo is:** an open-source library of the *hardest* kernels in SAR and radar processing, rebuilt for matrix units (NVIDIA Tensor Cores, AMD Matrix Cores), with a defined accuracy guarantee for each precision format and tuned paths on both vendors.
 
 **What this repo is not (yet):** an end-to-end SAR processor. Measuring application-level gains (focusing quality, InSAR accuracy) is deferred to a **separate, second paper** built on top of this library.

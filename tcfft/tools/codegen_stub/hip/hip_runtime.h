@@ -16,6 +16,15 @@ struct tid_t {
   __declspec(property(get = get_x)) unsigned x;
 };
 extern const __device__ tid_t threadIdx;
+struct bid_t {
+#if defined(__HIP__)
+  __device__ unsigned get_x() const { return __builtin_amdgcn_workgroup_id_x(); }
+#else
+  __device__ unsigned get_x() const { return __nvvm_read_ptx_sreg_ctaid_x(); }
+#endif
+  __declspec(property(get = get_x)) unsigned x;
+};
+extern const __device__ bid_t blockIdx;
 #if defined(__HIP__)
 __device__ inline void __syncthreads() { __builtin_amdgcn_fence(__ATOMIC_RELEASE, "workgroup"); __builtin_amdgcn_s_barrier(); __builtin_amdgcn_fence(__ATOMIC_ACQUIRE, "workgroup"); }
 extern "C" __device__ float __ocml_sincospi_f32(float, __attribute__((address_space(5))) float*);

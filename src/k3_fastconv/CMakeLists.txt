@@ -1,0 +1,21 @@
+# K3 fused fast convolution / range compression.
+add_library(tcsar_k3 INTERFACE)
+target_include_directories(tcsar_k3 INTERFACE include)
+target_link_libraries(tcsar_k3 INTERFACE tcfft)
+
+add_executable(k3_host_test tests/host_test.cpp)
+target_link_libraries(k3_host_test PRIVATE tcsar_k3)
+target_compile_options(k3_host_test PRIVATE -Wall -Wextra)
+add_test(NAME k3_host_accuracy COMMAND k3_host_test)
+
+if(TCFFT_CUDA)
+  add_executable(k3_device_test_cuda tests/device_test.cu)
+  target_link_libraries(k3_device_test_cuda PRIVATE tcsar_k3)
+  add_test(NAME k3_device_cuda COMMAND k3_device_test_cuda)
+endif()
+if(TCFFT_HIP)
+  add_executable(k3_device_test_hip tests/device_test.cu)
+  set_source_files_properties(tests/device_test.cu PROPERTIES LANGUAGE HIP)
+  target_link_libraries(k3_device_test_hip PRIVATE tcsar_k3)
+  add_test(NAME k3_device_hip COMMAND k3_device_test_hip)
+endif()
