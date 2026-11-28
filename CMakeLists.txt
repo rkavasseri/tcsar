@@ -11,7 +11,7 @@ endif()
 #   cmake -S . -B build -DTCFFT_CUDA=ON -DCMAKE_CUDA_ARCHITECTURES=75
 #   cmake -S . -B build -DTCFFT_HIP=ON  -DCMAKE_HIP_ARCHITECTURES=gfx942
 enable_testing()
-foreach(lib tcfft tceig src/k3_fastconv)
+foreach(lib tcfft tceig src/k3_fastconv src/rda_azimuth)
   if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/${lib}/CMakeLists.txt")
     add_subdirectory(${lib})
   endif()

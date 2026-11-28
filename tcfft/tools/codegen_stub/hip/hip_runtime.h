@@ -56,3 +56,5 @@ extern "C" __device__ void sincospi(double, double*, double*);
 extern "C" __device__ float sqrtf(float);
 #endif
 __device__ inline unsigned atomicMax(unsigned* p, unsigned v) { return __atomic_fetch_max(p, v, __ATOMIC_RELAXED); }
+__device__ inline double sqrt(double x) { return __builtin_sqrt(x); }
+__device__ inline double floor(double x) { return __builtin_floor(x); }
