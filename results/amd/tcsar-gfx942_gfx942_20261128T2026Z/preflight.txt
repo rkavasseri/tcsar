@@ -1,0 +1,22 @@
+== host
+Linux tcsar-gfx942 6.8.0-106-generic #106-Ubuntu SMP PREEMPT_DYNAMIC Fri Mar  6 07:58:08 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
+7.2.0
+== gpu
+GPU: 0
+    ASIC:
+        MARKET_NAME: AMD Instinct Mi325X VF
+        VENDOR_ID: 0x1002
+        VENDOR_NAME: Advanced Micro Devices Inc. [AMD/ATI]
+        SUBVENDOR_ID: 0x1002
+        DEVICE_ID: 0x74b9
+        SUBSYSTEM_ID: 0x74a5
+        REV_ID: 0x00
+        ASIC_SERIAL: 0x14CB072FAF58074E
+        OAM_ID: 4
+        NUM_COMPUTE_UNITS: 304
+        TARGET_GRAPHICS_VERSION: gfx942
+
+== libs
+libhipblas.so
+libhipfft.so
+libhipsolver.so

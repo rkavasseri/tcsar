@@ -43,10 +43,30 @@ tcsar::rda::azimuth_kernel<Inv><<<n_rg, Inv::block_threads, Inv::lds_bytes>>>(d_
 - T4 device (`tests/device_test.cu`, before the coefficient precompute): 4 of
   4 pass, FP32 and FP16x3, relative L2 1.3–2.5e-7, all targets focused.
 
-## Benchmark
-`bench/bench_azimuth.cu` (in `tools/run_gpu.sh`). Status at parking time:
-- **First T4 run, per-sample FP64 geometry:** the stage-B speedup was 1.04–1.08×
-  with FP32 and up to 1.99× with FP16x3. Both pipelines were dominated by
-  FP64 `sqrt`/div, which runs at 1/32 rate on the T4.
-- **The per-bin coefficient precompute** removes that from both pipelines. Its
-  T4 numbers were pending when the session was parked. AMD is not run yet.
+## Results (AMD, 2026-11-28)
+- **Correctness:**
+  - gfx950 (MI355X): 4 of 4 device checks pass, FP32 and FP16x3, relative L2
+    1.2–1.9e-7, all targets focused.
+  - gfx942 (MI325X): the run used the earlier FP32 migration shift, which
+    flipped 1/64-pixel interpolation bins (relative L2 1e-5). That is fixed
+    (`434d846`), and the device scenario is now also in the host test. gfx942
+    has not been re-run since the fix.
+- **Speed on MI355X** (`bench/bench_azimuth.cu`, 8192 range bins). Raw data:
+  `../../results/amd/tcsar-gfx950_gfx950_20261128T2130Z/rda_bench.jsonl`.
+
+| n_az | stage A (shared FFT) | vendor stage B: RCMC + IFFT | fused FP32 | fused FP16x3 |
+|---|---|---|---|---|
+| 2048 | 0.234 ms | 0.285 ms (0.207 + 0.050) | 0.256 ms (**1.11×**) | 0.325 ms (0.88×) |
+| 4096 | 0.465 ms | 0.568 ms (0.439 + 0.129) | 0.563 ms (1.01×) | 0.853 ms (0.67×) |
+
+**Finding:** fusing the IFFT into the RCMC kernel saves little on MI355X.
+The vendor IFFT pass is cheap (HBM about 8 TB/s), and the RCMC gather with
+its per-sample geometry dominates both pipelines. FP16x3 does not help here,
+just as standalone FFTs did not in F2.
+
+**Where the real gain must come from:**
+1. Fuse the forward azimuth FFT as well, which needs a transpose-aware tiling.
+2. Or make the RCMC gather itself cheaper: shared-memory staging of the 8-tap
+   neighbourhood, and fewer FP64 operations.
+
+v1 is correct, but it does not yet show a fusion win on AMD.

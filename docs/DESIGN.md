@@ -7,10 +7,14 @@
 > as correctness CI. Build order:
 > 1. K3 fused range compression (built; see `src/k3_fastconv`). MI355X:
 >    1.5–1.8× faster than the best hipFFT pipeline.
-> 2. Fused RDA azimuth path.
+> 2. Fused RDA azimuth path. v1 built (RCMC + filter + IFFT in one kernel),
+>    correct on gfx950, but only 1.01–1.11× vs the vendor pipeline: the RCMC
+>    gather dominates. A real win needs the forward FFT fused too.
 > 3. `tceig` fused covariance and leading eigenvector (phase linking).
 >    E1 built (FP32; see `tceig/README.md`). MI355X vs hipBLAS + hipSOLVER
 >    heevjBatched: 4.5–44× (moderate coherence), 2.2–15.6× (low), N = 16–64.
+>    Against the best rocSOLVER solver (heevj or heevx): 2.0–14.4× on gfx942
+>    and gfx950.
 >    E2 (FP16x3 HERK on matrix cores) built: T4 1.06–1.79× over FP32 at equal
 >    accuracy; on MI355X 1.02–1.08×. Packing was measured and is off by
 >    default. Registers: the register-resident Ritz Jacobi plus a 4-waves/EU

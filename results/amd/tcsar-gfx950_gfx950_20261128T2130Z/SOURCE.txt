@@ -1,0 +1,2 @@
+source: 434d846
+host: DigitalOcean AMD Developer Cloud, gpu-mi355x1-288gb-spot, mem1, ROCm 7.2 image

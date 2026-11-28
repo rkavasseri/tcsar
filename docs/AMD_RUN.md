@@ -87,3 +87,12 @@ alongside the code.
   - MI325X capacity appears and disappears within minutes. Retrying the
     create call every 2 minutes got one 40 minutes after it was first seen. No single-GPU capacity was
   available on 2026-11-27/28.
+- **2026-11-28 20:26Z MI325X (gfx942) + 21:30Z MI355X (gfx950)**, automated
+  (poll, create, run, collect, destroy).
+  - All tcfft, K3 and tceig checks pass on both. RDA azimuth failed on gfx942
+    with an FP32 migration-shift bug; fixed, and it passes 4/4 on gfx950.
+  - K3: 1.53–1.80× vs hipFFT.
+  - tceig vs the best rocSOLVER solver (heevj or heevx): 2.0–14.4×.
+  - RDA azimuth fused vs vendor: 1.01–1.11× (FP32).
+  - Results: `results/amd/tcsar-gfx942_gfx942_20261128T2026Z/`,
+    `results/amd/tcsar-gfx950_gfx950_20261128T2130Z/`.

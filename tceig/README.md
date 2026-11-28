@@ -273,13 +273,37 @@ small.
   idle.
 - At N = 64, HERK takes about 41% and is the natural target for matrix cores.
 
+## Against the best vendor solver: heevj or heevx, whichever is faster (2026-11-28)
+rocSOLVER `cheevx_strided_batched` computes only the leading eigenpair. It is
+much faster than full-spectrum `heevj` at N ≥ 32 (MI325X N = 64: 529 ms vs
+2,893 ms) and slower at N = 16. Speedups below are the fused kernel (defaults
++ FP16x3 HERK) against **the faster of the two** for each case, with
+formation (gather + CGEMM + normalize) included on both sides. heevx
+reported no failures (info = 0, nev = 1 everywhere). Phase agreement with
+the fused kernel: 1e-5 to 1e-3 rad.
+
+| N | MI325X moderate | MI325X low | MI355X moderate | MI355X low |
+|---|---|---|---|---|
+| 16 | 7.8× | 3.5× | 4.5× | 2.0× |
+| 32 | 10.3× | 3.8× | 12.5× | 4.8× |
+| 48 | 7.1× | 2.3× | 14.4× | 4.7× |
+| 64 | 7.4× | 2.2× | 10.4× | 3.0× |
+
+Raw data: `../results/amd/tcsar-gfx942_gfx942_20261128T2026Z/` and
+`../results/amd/tcsar-gfx950_gfx950_20261128T2130Z/`.
+- FP16x3 HERK on top of the register-Jacobi defaults: 1.04–1.16×.
+- The E2 target is ≥2× over MAGMA. Against rocSOLVER's best solver it holds
+  everywhere (2.0–14.4×). MAGMA is still not installed on the image.
+
 ## Status against the milestones (docs/DESIGN.md §7)
 - **E1** (fused HERK + subspace iteration, leading K vectors, N = 16–128):
   met for **N = 16–64**. N = 128 is open: C alone takes 128 KiB at FP32, so
   it needs packed or register-distributed storage (gfx950 has 160 KiB LDS).
-- **E2** (≥2× over MAGMA batched full `heevj` on the phase-linking shape): the
-  covariance build on matrix cores is done, and the kernel is 3–37× faster
-  than hipSOLVER `heevjBatched`. **MAGMA itself has not been measured.**
+- **E2** (≥2× over MAGMA batched full `heevj` on the phase-linking shape):
+  the covariance build on matrix cores is done. The kernel is 2.0–14.4× faster
+  than the best rocSOLVER solver (heevj or heevx) on gfx942 and gfx950.
+  **MAGMA itself has not been measured:** it is not on the DigitalOcean ROCm
+  image.
   - The bench now also times rocSOLVER `cheevx_strided_batched` for the
     leading pair only (`-DTCEIG_BENCH_ROCSOLVER`, on by default in
     `tools/run_gpu.sh` for AMD). This is the fairest vendor comparison,

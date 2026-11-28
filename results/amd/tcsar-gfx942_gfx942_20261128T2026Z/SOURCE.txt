@@ -1,0 +1,2 @@
+source: 2bb4627 (RDA shift still FP32 -> rda_device_test failed; fixed in 434d846)
+host: DigitalOcean AMD Developer Cloud, gpu-mi325x1-256gb, nyc2, ROCm 7.2 image

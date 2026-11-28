@@ -6,23 +6,23 @@ Build order: K3, RDA azimuth, tceig, back-projection.
 
 | Item | State |
 |---|---|
-| K3 fused range compression | Done. MI355X 1.5–1.8×, MI325X 1.55–1.84× vs best hipFFT pipeline |
-| RDA azimuth (src/rda_azimuth) | v1 built; host 3/3, T4 device 4/4. Benchmark pending (T4 rerun after coefficient precompute; AMD not run) |
+| K3 fused range compression | **Done, criterion met** (≥1.5×): 1.53–1.84× vs best hipFFT pipeline on gfx942 and gfx950 |
+| RDA azimuth (src/rda_azimuth) | v1 correct (gfx950 4/4; gfx942 re-run pending after the FP64-shift fix). **Speed: 1.01–1.11× only.** RCMC gather dominates; fusing the IFFT alone is not enough. Next: fuse the forward FFT too, or a cheaper RCMC |
 | tceig E1 | Met for N = 16–64. N = 128 open (storage layout) |
-| tceig E2 | Matrix-core HERK done, 3–37× vs hipSOLVER heevjBatched. MAGMA not measured. rocSOLVER heevx partial-spectrum baseline wired in the bench (next AMD run) |
+| tceig E2 | 2.0–14.4× vs the best rocSOLVER solver (heevj or heevx) on gfx942 and gfx950. MAGMA not on the image, so not measured |
 | Back-projection K8 / K4 | Not started (next after RDA) |
 | MFMA verification | gfx942 (MI325X) and gfx950 (MI355X): all tcfft matrix rows pass |
 
 **Next steps:**
-1. Record the RDA T4 bench numbers (rerun if the results are missing:
-   `src/rda_azimuth/bench`).
-2. On the next AMD slot, run `tools/run_gpu.sh`. It covers K3, tceig (incl.
-   the heevx baseline and FP16x3 with the register Jacobi) and RDA azimuth.
-   - Capacity on DigitalOcean appears and disappears within minutes: poll
-     `/v2/sizes`, then create.
-   - The image needs `export PATH=/opt/rocm/bin:$PATH`; `remote_run.sh` does
-     this.
-3. Then back-projection (K8 baseline, then K4).
+1. Decide on RDA azimuth v2, i.e. whether to make it a real fusion win:
+   - fuse the forward azimuth FFT too, with transpose-aware tiling;
+   - or stage the RCMC neighbourhood in LDS;
+   - plus a gfx942 correctness re-run.
+2. Back-projection (K8 baseline, then K4).
+3. MAGMA baseline when a host has it installed.
+
+**AMD runs:** automated orchestrator (poll `/v2/sizes`, create, run
+`tools/run_gpu.sh`, collect, destroy). See docs/AMD_RUN.md.
 
 **Deferred on purpose (tuning, not milestones):**
 - tceig convergence acceleration,

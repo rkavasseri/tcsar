@@ -1,0 +1,5 @@
+FAIL rda_azimuth n_az=2048 fp32    threads=256 ffts/block=1 rel_l2=9.99e-06 (<= 1.0e-06) peaks [40,1024] [70,900] [121,1150]
+FAIL rda_azimuth n_az=4096 fp32    threads=512 ffts/block=1 rel_l2=7.13e-06 (<= 1.0e-06) peaks [40,1024] [70,900] [121,1150]
+FAIL rda_azimuth n_az=2048 fp16x3  threads=256 ffts/block=1 rel_l2=9.99e-06 (<= 1.0e-06) peaks [40,1024] [70,900] [121,1150]
+FAIL rda_azimuth n_az=4096 fp16x3  threads=1024 ffts/block=1 rel_l2=7.13e-06 (<= 1.0e-06) peaks [40,1024] [70,900] [121,1150]
+0 / 4 passed
