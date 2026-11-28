@@ -32,6 +32,11 @@
 
 #include <tccore/complex.h>
 #include <tccore/config.h>
+// -DTCEIG_NO_MATRIX: vector path only (no 16-bit / MMA headers needed).
+#if !defined(TCEIG_NO_MATRIX)
+#include <tccore/half.h>
+#include <tccore/mma.h>
+#endif
 
 #include <type_traits>
 
@@ -424,105 +429,509 @@ struct result {
     bool converged;
 };
 
+// HERK precision: FP32 on vector units (default), or matrix cores with
+// hi/lo split operands (FP16x3, BF16x3: ~FP32 / ~16-bit products) or plain
+// 16-bit operands (FP16, BF16).
+struct FP16x3 {};
+struct BF16x3 {};
+struct FP16 {};
+struct BF16 {};
+struct herk_prec_tag {};
+template <class P> struct HerkPrec { using tag = herk_prec_tag; using type = P; };
+struct problems_tag {};
+struct lds_budget_tag {};
+// LDS bytes per block used to choose the default ProblemsPerBlock (48 KiB is
+// portable without opt-in; MI300X has 64 KiB, gfx950 160 KiB).
+template <unsigned Bytes> struct LdsBudget { using tag = lds_budget_tag; static constexpr unsigned value = Bytes; };
+// Problems solved concurrently by one thread block (one thread group each).
+// Default 1; larger values are supported and tested but did not pay off on T4.
+template <unsigned P> struct ProblemsPerBlock { using tag = problems_tag; static constexpr unsigned value = P; };
+
+namespace detail {
+template <class P> struct herk_traits { static constexpr bool matrix = false; using in = void; static constexpr bool split = false; };
+#if !defined(TCEIG_NO_MATRIX)
+template <> struct herk_traits<FP16x3> { static constexpr bool matrix = true; using in = tccore::f16; static constexpr bool split = true; };
+template <> struct herk_traits<BF16x3> { static constexpr bool matrix = true; using in = tccore::bf16; static constexpr bool split = true; };
+template <> struct herk_traits<FP16> { static constexpr bool matrix = true; using in = tccore::f16; static constexpr bool split = false; };
+template <> struct herk_traits<BF16> { static constexpr bool matrix = true; using in = tccore::bf16; static constexpr bool split = false; };
+#endif
+
+constexpr unsigned align32(unsigned bytes) { return (bytes + 31u) & ~31u; }
+constexpr unsigned umax(unsigned a, unsigned b) { return a > b ? a : b; }
+constexpr unsigned umin(unsigned a, unsigned b) { return a < b ? a : b; }
+
+// Packed phase: body(p, t) for problem p and its thread t (P groups of TG
+// threads), then a block-wide barrier.
+#if defined(__CUDACC__)
+#pragma nv_exec_check_disable
+#endif
+template <unsigned TG, unsigned P, class Body>
+TCCORE_HD TCCORE_FORCEINLINE void group_phase(Body&& body) {
+#if defined(TCCORE_DEVICE_PASS)
+    body(unsigned(threadIdx.x) / TG, unsigned(threadIdx.x) % TG);
+    __syncthreads();
+#else
+    for (unsigned p = 0; p < P; ++p)
+        for (unsigned t = 0; t < TG; ++t) body(p, t);
+#endif
+}
+
+#if !defined(TCEIG_NO_MATRIX)
+// Host/device wrappers over tccore::mma so the (host+device) phase lambdas can
+// call the device-only MMA primitives. In a GPU build the host-pass bodies are
+// empty: phases only execute on the device there.
+namespace mmaw {
+#if defined(__CUDACC__)
+#pragma nv_exec_check_disable
+#endif
+template <class Acc>
+TCCORE_HD TCCORE_FORCEINLINE void zero(Acc& c) {
+#if defined(TCCORE_DEVICE_PASS) || !defined(TCCORE_GPU)
+    tccore::mma::zero(c);
+#endif
+}
+#if defined(__CUDACC__)
+#pragma nv_exec_check_disable
+#endif
+template <class Acc>
+TCCORE_HD TCCORE_FORCEINLINE void sub(Acc& c, const Acc& a) {
+#if defined(TCCORE_DEVICE_PASS) || !defined(TCCORE_GPU)
+    tccore::mma::add_scaled(c, a, -1.0f);
+#endif
+}
+#if defined(__CUDACC__)
+#pragma nv_exec_check_disable
+#endif
+template <class Acc>
+TCCORE_HD TCCORE_FORCEINLINE void store_rm(float* p, const Acc& c) {
+#if defined(TCCORE_DEVICE_PASS) || !defined(TCCORE_GPU)
+    tccore::mma::store(p, c, 16, tccore::mma::layout::row_major);
+#endif
+}
+#if defined(__CUDACC__)
+#pragma nv_exec_check_disable
+#endif
+template <class A, class In>
+TCCORE_HD TCCORE_FORCEINLINE void load_a_col(A& a, const In* p, unsigned ld) {
+#if defined(TCCORE_DEVICE_PASS) || !defined(TCCORE_GPU)
+    tccore::mma::load_a_col(a, p, ld);
+#endif
+}
+#if defined(__CUDACC__)
+#pragma nv_exec_check_disable
+#endif
+template <class Bf, class In>
+TCCORE_HD TCCORE_FORCEINLINE void load_b(Bf& b, const In* p, unsigned ld) {
+#if defined(TCCORE_DEVICE_PASS) || !defined(TCCORE_GPU)
+    tccore::mma::load_b(b, p, ld);
+#endif
+}
+#if defined(__CUDACC__)
+#pragma nv_exec_check_disable
+#endif
+template <class Acc, class A, class Bf>
+TCCORE_HD TCCORE_FORCEINLINE void mma(Acc& c, const A& a, const Bf& b) {
+#if defined(TCCORE_DEVICE_PASS) || !defined(TCCORE_GPU)
+    tccore::mma::mma(c, a, b);
+#endif
+}
+}  // namespace mmaw
+#endif
+
+TCCORE_HD TCCORE_FORCEINLINE void atomic_max_bits(unsigned* slot, unsigned bits) {
+#if defined(TCCORE_DEVICE_PASS)
+    atomicMax(slot, bits);
+#else
+    if (bits > *slot) *slot = bits;
+#endif
+}
+}  // namespace detail
+
 template <class... Opts>
 struct Block {
+    // ---- configuration ---------------------------------------------------------
     static constexpr unsigned size = detail::find<size_tag, void, Opts...>::type::value;
     static constexpr unsigned vectors = detail::find<vectors_tag, Vectors<1>, Opts...>::type::value;
     static constexpr unsigned oversample = detail::find<over_tag, Oversample<3>, Opts...>::type::value;
     static constexpr unsigned basis = vectors + oversample < size ? vectors + oversample : size;
-    static constexpr unsigned block_threads =
+    // Threads per problem (one group).
+    static constexpr unsigned group_threads =
         detail::find<threads_tag, Threads<(size * basis >= 256 ? 256 : (size * basis >= 128 ? 128 : 64))>,
                      Opts...>::type::value;
     static constexpr unsigned herk_chunk = detail::find<chunk_tag, HerkChunk<(size <= 32 ? 32 : 8)>, Opts...>::type::value;
     static constexpr unsigned ritz_every = detail::find<ritz_tag, RitzEvery<2>, Opts...>::type::value;
     using precision = typename detail::find<prec_tag, Prec<FP32>, Opts...>::type::type;
+    using herk_precision = typename detail::find<herk_prec_tag, HerkPrec<FP32>, Opts...>::type::type;
     using value_type = cf;
-    static_assert(ritz_every >= 1, "RitzEvery must be >= 1");
+    using htraits = detail::herk_traits<herk_precision>;
+    static constexpr bool herk_matrix = htraits::matrix;
 
     static_assert(size >= 2 && size <= 64, "E1 supports 2 <= N <= 64 (LDS-resident FP32 matrix)");
     static_assert(vectors >= 1 && vectors <= size, "need 1 <= K <= N");
     static_assert(basis <= 16, "basis (K + oversample) must be <= 16");
-    static_assert(std::is_same<precision, FP32>::value, "E1 implements FP32 only");
+    static_assert(ritz_every >= 1, "RitzEvery must be >= 1");
+    static_assert(std::is_same<precision, FP32>::value, "solver precision is FP32");
+    static_assert(group_threads % 64 == 0, "threads per problem must be a multiple of 64 (wave64)");
+    static_assert(std::is_same<herk_precision, FP32>::value || herk_matrix,
+                  "matrix HERK precision requested but TCEIG_NO_MATRIX is defined");
 
-    // ---- LDS layout (complex elements) --------------------------------------
-    static constexpr unsigned N = size, B = basis, K = vectors;
-    static constexpr unsigned off_C = 0;
-    static constexpr unsigned off_V = off_C + N * N;
-    static constexpr unsigned off_W = off_V + N * B;
-    static constexpr unsigned off_Y = off_W + N * B;
-    static constexpr unsigned off_Z = off_Y + N * B;
-    static constexpr unsigned off_H = off_Z + N * B;
-    static constexpr unsigned off_U = off_H + B * B;          // U (+ B*B scratch for large-B fallback)
-    static constexpr unsigned off_stage = off_U + 2 * B * B;
-    static constexpr unsigned off_real = off_stage + herk_chunk * N;  // float region
-    // float region: lam[B], sc[N] (row scales), cs[B] (column scales),
-    // dead[B], res[N*K] (residual partials); ints: flags[4]
+    static constexpr unsigned N = size, B = basis, K = vectors, TG = group_threads;
+
+    // ---- matrix-core HERK geometry ------------------------------------------------
+    // Wave width of the MMA backend; the host emulator executes one call per wave.
+#if !defined(TCEIG_NO_MATRIX)
+    static constexpr unsigned wave = tccore::mma::lanes == 1 ? 64 : tccore::mma::lanes;
+#else
+    static constexpr unsigned wave = 64;
+#endif
+    static constexpr unsigned waves = TG / wave;
+    static constexpr unsigned Np = (N + 15) / 16 * 16;     // padded size (zero rows)
+    static constexpr unsigned NT = Np / 16;                 // tiles per side
+    static constexpr unsigned mma_tiles = NT * (NT + 1) / 2;  // upper-triangle tiles
+    static constexpr unsigned mma_tiles_per_wave = (mma_tiles + waves - 1) / waves;
+    static constexpr unsigned mma_ld = Np + 8;              // staging row stride (16-bit elements)
+    static constexpr unsigned mma_arrays = htraits::split ? 4 : 2;  // Zr_hi, Zi_hi (+ Zr_lo, Zi_lo)
+    static constexpr unsigned mma_stage_bytes = herk_matrix ? mma_arrays * 16 * mma_ld * 2 : 0;
+    static constexpr unsigned mma_scratch_bytes = herk_matrix ? waves * 2 * 256 * 4 : 0;
+
+    // ---- per-problem LDS layout (bytes, 32-byte aligned) ----------------------------
+    static constexpr unsigned b_C = 0;
+    static constexpr unsigned b_V = detail::align32(b_C + N * N * 8);
+    static constexpr unsigned b_W = b_V + detail::align32(N * B * 8);
+    static constexpr unsigned b_Y = b_W + detail::align32(N * B * 8);
+    static constexpr unsigned b_Z = b_Y + detail::align32(N * B * 8);
+    static constexpr unsigned b_H = b_Z + detail::align32(N * B * 8);
+    static constexpr unsigned b_U = b_H + detail::align32(B * B * 8);  // U (+ B*B scratch)
+    static constexpr unsigned b_stage = b_U + detail::align32(2 * B * B * 8);
+    // During HERK, V..stage is free: the MMA staging / output scratch alias it.
+    static constexpr unsigned herk_free_need = detail::umax(detail::umax(mma_stage_bytes, mma_scratch_bytes),
+                                                           herk_chunk * N * 8 + (b_stage - b_V));
+    static constexpr unsigned b_real = detail::align32(b_V + herk_free_need);
+    // float region: lam[B], sc[N], cs[B], dead[B], res[N*K]; uint rowmax/exp[Np]; ints flags[4]
     static constexpr unsigned off_lam = 0, off_sc = B, off_cs = off_sc + N, off_dead = off_cs + B,
-                              off_res = off_dead + B, n_real = off_res + N * K;
-    static constexpr unsigned lds_bytes = off_real * sizeof(cf) + n_real * sizeof(float) + 4 * sizeof(int);
+                              off_res = off_dead + B, off_rexp = off_res + N * K, n_real = off_rexp + Np;
+    static constexpr unsigned problem_bytes = detail::align32(b_real + n_real * 4 + 4 * 4);
 
-    // HERK register tiling: each thread owns R x R tiles of the upper triangle.
+    // ---- packing ------------------------------------------------------------------
+    static constexpr unsigned lds_budget = detail::find<lds_budget_tag, LdsBudget<48 * 1024>, Opts...>::type::value;
+    static constexpr unsigned auto_problems =
+        detail::umax(1u, detail::umin(detail::umin(256u / TG, lds_budget / problem_bytes), 8u));
+    // Default 1: measured on T4, packing lowers occupancy (one large block per
+    // SM instead of several small ones) and adds a slowest-problem wait per
+    // iteration, so it is opt-in. auto_problems is the largest P within the
+    // LDS budget, for ProblemsPerBlock<Block<...>::auto_problems>.
+    static constexpr unsigned problems = detail::find<problems_tag, ProblemsPerBlock<1>, Opts...>::type::value;
+    static constexpr unsigned block_threads = problems * TG;
+    static constexpr unsigned lds_bytes = problems * problem_bytes + 32;  // + block flags
+    static_assert(problems >= 1, "ProblemsPerBlock must be >= 1");
+
+    // Vector HERK register tiling: each thread owns R x R tiles of the upper triangle.
     static constexpr unsigned herk_tile = N % 4 == 0 ? 4 : (N % 2 == 0 ? 2 : 1);
     static constexpr unsigned herk_tiles_side = N / herk_tile;
     static constexpr unsigned herk_tiles = herk_tiles_side * (herk_tiles_side + 1) / 2;
-    static constexpr unsigned herk_tiles_per_thread = (herk_tiles + block_threads - 1) / block_threads;
+    static constexpr unsigned herk_tiles_per_thread = (herk_tiles + TG - 1) / TG;
 
     struct view {
         cf *C, *V, *W, *Y, *Z, *H, *U, *stage;
         float *lam, *sc, *cs, *dead, *res;
-        int* flag;  // [0] converged, [1] iterations
+        unsigned* rexp;  // row max bits, then row exponents (matrix HERK)
+        int* flag;       // [0] converged/done, [1] iterations
+        unsigned char* free_base;  // V..stage, free during HERK
     };
-    TCCORE_HD static view map(void* lds) {
-        cf* c = static_cast<cf*>(lds);
-        float* r = reinterpret_cast<float*>(c + off_real);
-        return {c + off_C, c + off_V, c + off_W, c + off_Y, c + off_Z, c + off_H, c + off_U, c + off_stage,
+    TCCORE_HD static view map(void* lds, unsigned p) {
+        unsigned char* b = static_cast<unsigned char*>(lds) + std::size_t(p) * problem_bytes;
+        float* r = reinterpret_cast<float*>(b + b_real);
+        return {reinterpret_cast<cf*>(b + b_C), reinterpret_cast<cf*>(b + b_V), reinterpret_cast<cf*>(b + b_W),
+                reinterpret_cast<cf*>(b + b_Y), reinterpret_cast<cf*>(b + b_Z), reinterpret_cast<cf*>(b + b_H),
+                reinterpret_cast<cf*>(b + b_U), reinterpret_cast<cf*>(b + b_stage),
                 r + off_lam, r + off_sc, r + off_cs, r + off_dead, r + off_res,
-                reinterpret_cast<int*>(r + n_real)};
+                reinterpret_cast<unsigned*>(r + off_rexp), reinterpret_cast<int*>(r + n_real), b + b_V};
+    }
+    TCCORE_HD static int* block_flags(void* lds) {
+        return reinterpret_cast<int*>(static_cast<unsigned char*>(lds) + std::size_t(problems) * problem_bytes);
     }
 
     // Default stopping rule: ||C v_k - lambda_k v_k|| <= tol * lambda_1 for all k < K.
     static constexpr float default_tol = 16.0f * 5.9604645e-8f * (N <= 16 ? 4.0f : N <= 36 ? 6.0f : 8.0f);
 
+    template <class Body>
+    TCCORE_HD TCCORE_FORCEINLINE static void phase(Body&& body) {
+        detail::group_phase<TG, problems>(static_cast<Body&&>(body));
+    }
+
     // ---- covariance ------------------------------------------------------------
-    // C = (1/samples) sum_w z_w z_w^H with z_w[i] = load(i, w).
+    // C_p = (1/samples) sum_w z_w z_w^H with z_w[i] = load(p, i, w), for problems
+    // p < valid (the rest get C = 0). Every problem uses the same sample count.
 #if defined(__CUDACC__)
 #pragma nv_exec_check_disable
 #endif
     template <class Load>
-    TCCORE_HD static void herk(void* lds, Load&& load, unsigned samples) {
-        view v = map(lds);
-        constexpr unsigned S = herk_chunk, T = block_threads, R = herk_tile, NT = herk_tiles_side;
-        constexpr unsigned TPT = herk_tiles_per_thread;
-        detail::per_thread<cf, TPT * R * R, T> acc;
+    TCCORE_HD static void herk(void* lds, Load&& load, unsigned samples, unsigned valid = problems) {
         TCEIG_MARK_INIT;
-        // tile index -> (ti, tj), ti <= tj
+        if constexpr (herk_matrix) herk_mma(lds, load, samples, valid);
+        else herk_vector(lds, load, samples, valid);
+        TCEIG_MARK(9);
+        phase([&](unsigned p, unsigned t) { mirror_body(map(lds, p), t); });
+    }
+
+    // Load explicit Hermitian matrices: problem p reads A + p * stride
+    // (row-major, leading dimension ld, upper triangle only).
+    TCCORE_HD static void load_matrix(void* lds, const cf* A, unsigned ld, std::size_t stride = std::size_t(N) * N,
+                                      unsigned valid = problems) {
+        phase([&](unsigned p, unsigned t) {
+            view v = map(lds, p);
+            const cf* a = A + p * stride;
+            TCEIG_UNROLL(1)
+            for (unsigned e = t; e < N * N; e += TG) {
+                const unsigned i = e / N, j = e % N;
+                if (i > j) continue;
+                cf c = p < valid ? a[i * ld + j] : cf{0.0f, 0.0f};
+                if (i == j) c.im = 0.0f;
+                v.C[e] = c;
+            }
+        });
+        phase([&](unsigned p, unsigned t) { mirror_body(map(lds, p), t); });
+    }
+
+    // Gamma_ij = C_ij / sqrt(C_ii C_jj); zero-power rows become zero.
+    TCCORE_HD static void normalize_coherence(void* lds) {
+        phase([&](unsigned p, unsigned t) {
+            view v = map(lds, p);
+            for (unsigned i = t; i < N; i += TG) {
+                const float d = v.C[i * N + i].re;
+                v.sc[i] = d > 0.0f ? 1.0f / detail::sqrt_(d) : 0.0f;
+            }
+        });
+        phase([&](unsigned p, unsigned t) {
+            view v = map(lds, p);
+            TCEIG_UNROLL(1)
+            for (unsigned e = t; e < N * N; e += TG) {
+                const unsigned i = e / N, j = e % N;
+                v.C[e] = detail::scale(v.C[e], v.sc[i] * v.sc[j]);
+                if (i == j) v.C[e].im = 0.0f;
+            }
+        });
+    }
+
+    // ---- eigensolver -----------------------------------------------------------
+    // All problems iterate in lockstep (block-wide barriers); a problem that
+    // converges freezes, so its result is identical to solving it alone.
+    // Problems p >= valid are skipped.
+    TCCORE_HD static void solve(void* lds, unsigned max_iter = 200, float tol = default_tol, unsigned valid = problems) {
+        TCEIG_MARK_INIT;
+        phase([&](unsigned p, unsigned t) {
+            view v = map(lds, p);
+            TCEIG_UNROLL(1)
+            for (unsigned e = t; e < N * B; e += TG) v.Y[e] = detail::pseudo_random(e / B, e % B, 0);
+            if (t == 0) { v.flag[0] = p < valid ? 0 : 1; v.flag[1] = 0; }
+        });
+        gram(lds, sel_Y{});
+        orthonormalize(lds, 1);  // Y (Gram in H) -> V
+        TCEIG_MARK(0);
+        unsigned it = 0;
+        for (;;) {
+            // W = C V. C is Hermitian: read column i (conj) for unit-stride LDS access.
+            phase([&](unsigned p, unsigned t) {
+                view v = map(lds, p);
+                if (v.flag[0]) return;
+                TCEIG_UNROLL(1)
+                for (unsigned e = t; e < N * B; e += TG) {
+                    const unsigned i = e % N, b = e / N;
+                    cf acc = {0.0f, 0.0f};
+                    TCEIG_UNROLL(8)
+                    for (unsigned j = 0; j < N; ++j) acc = acc + detail::cmul_conj(v.C[j * N + i], v.V[j * B + b]);
+                    v.W[i * B + b] = acc;
+                }
+            });
+            TCEIG_MARK(1);
+            ++it;
+            if (it % ritz_every != 0 && it < max_iter) {
+                // Plain subspace step: re-orthonormalize W -> V (CholQR2 via Y).
+                gram(lds, sel_W{});
+                cholqr_apply(lds, sel_W{}, sel_Y{}, it, true);
+                gram(lds, sel_Y{});
+                cholqr_apply(lds, sel_Y{}, sel_V{}, it, false);
+                TCEIG_MARK(7);
+                continue;
+            }
+            // H = V^H W (upper triangle; small_heev mirrors it).
+            pair_products(lds, sel_V{}, sel_W{});
+            TCEIG_MARK(2);
+            phase([&](unsigned p, unsigned t) {
+                view v = map(lds, p);
+                if (t == 0 && !v.flag[0]) detail::small_heev<B>(v.H, v.U, v.lam);
+            });
+            TCEIG_MARK(3);
+            // Y = W U (next basis), Z = V U (Ritz vectors), residual partials.
+            phase([&](unsigned p, unsigned t) {
+                view v = map(lds, p);
+                if (v.flag[0]) return;
+                TCEIG_UNROLL(1)
+                for (unsigned e = t; e < N * B; e += TG) {
+                    const unsigned i = e / B, b = e % B;
+                    cf y = {0.0f, 0.0f}, z = {0.0f, 0.0f};
+                    TCEIG_UNROLL(4)
+                    for (unsigned c = 0; c < B; ++c) {
+                        y = y + v.W[i * B + c] * v.U[c * B + b];
+                        z = z + v.V[i * B + c] * v.U[c * B + b];
+                    }
+                    v.Y[e] = y;
+                    v.Z[e] = z;
+                    if (b < K) v.res[i * K + b] = detail::norm2(y - detail::scale(z, v.lam[b]));
+                }
+            });
+            TCEIG_MARK(4);
+            // G = Y^H Y for the next CholQR; the group's last thread tests convergence.
+            phase([&](unsigned p, unsigned t) {
+                view v = map(lds, p);
+                if (v.flag[0]) return;
+                pair_products_body(t, v.Y, v.Y, v.H);
+                if (t == TG - 1) {
+                    const float sc = detail::abs_(v.lam[0]) > 0.0f ? detail::abs_(v.lam[0]) : 1.0f;
+                    const float lim = tol * sc * tol * sc;
+                    bool ok = true;
+                    for (unsigned k = 0; k < K; ++k) {
+                        float r = 0.0f;
+                        TCEIG_UNROLL(4)
+                        for (unsigned i = 0; i < N; ++i) r += v.res[i * K + k];
+                        ok = ok && r <= lim;
+                    }
+                    v.flag[1] = int(it);
+                    if (ok) {
+                        // Freeze with the converged Ritz vectors in V.
+                        v.flag[0] = 2;
+                    }
+                }
+            });
+            // Converged problems copy Z -> V now (flag 2 -> 1).
+            bool all = true;
+            for (unsigned p = 0; p < problems; ++p) all = all && map(lds, p).flag[0] != 0;
+            phase([&](unsigned p, unsigned t) {
+                view v = map(lds, p);
+                if (v.flag[0] != 2) return;
+                TCEIG_UNROLL(1)
+                for (unsigned e = t; e < N * B; e += TG) v.V[e] = v.Z[e];
+            });
+            phase([&](unsigned p, unsigned t) {
+                view v = map(lds, p);
+                if (t == 0 && v.flag[0] == 2) v.flag[0] = 1;
+            });
+            TCEIG_MARK(5);
+            if (all) break;
+            if (it >= max_iter) {
+                // Out of iterations: unconverged problems keep their last Ritz vectors.
+                phase([&](unsigned p, unsigned t) {
+                    view v = map(lds, p);
+                    if (v.flag[0]) return;
+                    TCEIG_UNROLL(1)
+                    for (unsigned e = t; e < N * B; e += TG) v.V[e] = v.Z[e];
+                    if (t == 0) v.flag[0] = -1;
+                });
+                break;
+            }
+            orthonormalize(lds, it + 1);  // Y (Gram in H) -> V
+            TCEIG_MARK(6);
+        }
+    }
+
+    // ---- results ---------------------------------------------------------------
+    TCCORE_HD static result status(const void* lds, unsigned p) {
+        const view v = map(const_cast<void*>(lds), p);
+        return {unsigned(v.flag[1]), v.flag[0] == 1};
+    }
+    TCCORE_HD static float eigenvalue(const void* lds, unsigned p, unsigned k) {
+        return map(const_cast<void*>(lds), p).lam[k];
+    }
+    TCCORE_HD static cf eigenvector(const void* lds, unsigned p, unsigned k, unsigned i) {
+        return map(const_cast<void*>(lds), p).V[i * B + k];
+    }
+    TCCORE_HD static cf matrix(const void* lds, unsigned p, unsigned i, unsigned j) {
+        return map(const_cast<void*>(lds), p).C[i * N + j];
+    }
+
+    // out[p * K * N + k * N + i] = v_k[i], phase-normalized so v_k[0] is real >= 0.
+    TCCORE_HD static void store_vectors(const void* lds, cf* out, unsigned valid = problems) {
+        phase([&](unsigned p, unsigned t) {
+            if (p >= valid) return;
+            view v = map(const_cast<void*>(lds), p);
+            TCEIG_UNROLL(1)
+            for (unsigned e = t; e < N * K; e += TG) {
+                const unsigned k = e / N, i = e % N;
+                out[std::size_t(p) * K * N + e] = detail::cmul_conj(ref_phase(v, k), v.V[i * B + k]);
+            }
+        });
+    }
+
+    // Phase linking output: out[p * N + i] = exp(j phi_i) of the leading vector,
+    // referenced to date 0 (phi_0 = 0).
+    TCCORE_HD static void store_phases(const void* lds, cf* out, unsigned valid = problems) {
+        phase([&](unsigned p, unsigned t) {
+            if (p >= valid) return;
+            view v = map(const_cast<void*>(lds), p);
+            for (unsigned i = t; i < N; i += TG) {
+                const cf z = detail::cmul_conj(ref_phase(v, 0), v.V[i * B]);
+                const float m = detail::sqrt_(detail::norm2(z));
+                out[std::size_t(p) * N + i] = m > 0.0f ? detail::scale(z, 1.0f / m) : cf{1.0f, 0.0f};
+            }
+        });
+    }
+
+  private:
+    // Column-block selectors (N x B arrays of a problem view).
+    struct sel_V { TCCORE_HD cf* operator()(const view& v) const { return v.V; } };
+    struct sel_W { TCCORE_HD cf* operator()(const view& v) const { return v.W; } };
+    struct sel_Y { TCCORE_HD cf* operator()(const view& v) const { return v.Y; } };
+
+    TCCORE_HD static cf ref_phase(const view& v, unsigned k) {
+        const cf r = v.V[k];
+        const float m = detail::sqrt_(detail::norm2(r));
+        return m > 0.0f ? detail::scale(r, 1.0f / m) : cf{1.0f, 0.0f};
+    }
+
+    TCCORE_HD static void mirror_body(view v, unsigned t) {
+        TCEIG_UNROLL(1)
+        for (unsigned e = t; e < N * N; e += TG) {
+            const unsigned i = e / N, j = e % N;
+            if (i > j) v.C[e] = detail::conj(v.C[j * N + i]);
+        }
+    }
+
+    // ---- vector HERK (FP32) ----
+#if defined(__CUDACC__)
+#pragma nv_exec_check_disable
+#endif
+    template <class Load>
+    TCCORE_HD static void herk_vector(void* lds, Load& load, unsigned samples, unsigned valid) {
+        constexpr unsigned S = herk_chunk, R = herk_tile, NTv = herk_tiles_side, TPT = herk_tiles_per_thread;
+        detail::per_thread<cf, TPT * R * R, problems * TG> acc;
         auto tile = [](unsigned q, unsigned& ti, unsigned& tj) {
             ti = 0;
-            while (q >= NT - ti) { q -= NT - ti; ++ti; }
+            while (q >= NTv - ti) { q -= NTv - ti; ++ti; }
             tj = ti + q;
         };
-        detail::phase<T>([&](unsigned t) {
-            cf* a = acc(t);
+        phase([&](unsigned p, unsigned t) {
+            cf* a = acc(p * TG + t);
             TCEIG_UNROLL_ALL
             for (unsigned e = 0; e < TPT * R * R; ++e) a[e] = {0.0f, 0.0f};
         });
         TCEIG_UNROLL(1)
         for (unsigned w0 = 0; w0 < samples; w0 += S) {
             const unsigned s_n = samples - w0 < S ? samples - w0 : S;
-            // Consecutive threads take consecutive samples (contiguous pixels
-            // of a window row) for coalesced global loads.
-            detail::phase<T>([&](unsigned t) {
+            // Consecutive threads take consecutive samples (contiguous pixels).
+            phase([&](unsigned p, unsigned t) {
+                view v = map(lds, p);
                 TCEIG_UNROLL(1)
-                for (unsigned e = t; e < s_n * N; e += T) {
+                for (unsigned e = t; e < s_n * N; e += TG) {
                     const unsigned s = e % s_n, i = e / s_n;
-                    v.stage[s * N + i] = load(i, w0 + s);
+                    v.stage[s * N + i] = p < valid ? load(p, i, w0 + s) : cf{0.0f, 0.0f};
                 }
             });
-            detail::phase<T>([&](unsigned t) {
-                cf* a = acc(t);
+            phase([&](unsigned p, unsigned t) {
+                view v = map(lds, p);
+                cf* a = acc(p * TG + t);
                 TCEIG_UNROLL_ALL
                 for (unsigned m = 0; m < TPT; ++m) {
-                    const unsigned q = t + m * T;
+                    const unsigned q = t + m * TG;
                     if (q >= herk_tiles) break;
                     unsigned ti, tj;
                     tile(q, ti, tj);
@@ -543,13 +952,13 @@ struct Block {
                 }
             });
         }
-        TCEIG_MARK(8);
         const float inv = samples ? 1.0f / float(samples) : 0.0f;
-        detail::phase<T>([&](unsigned t) {
-            cf* a = acc(t);
+        phase([&](unsigned p, unsigned t) {
+            view v = map(lds, p);
+            cf* a = acc(p * TG + t);
             TCEIG_UNROLL_ALL
             for (unsigned m = 0; m < TPT; ++m) {
-                const unsigned q = t + m * T;
+                const unsigned q = t + m * TG;
                 if (q >= herk_tiles) break;
                 unsigned ti, tj;
                 tile(q, ti, tj);
@@ -564,193 +973,169 @@ struct Block {
                     }
             }
         });
-        mirror(v);
-        TCEIG_MARK(9);
     }
 
-    // Load an explicit Hermitian matrix (row-major, leading dimension ld);
-    // only the upper triangle is read.
-    TCCORE_HD static void load_matrix(void* lds, const cf* A, unsigned ld) {
-        view v = map(lds);
-        detail::phase<block_threads>([&](unsigned t) {
-            TCEIG_UNROLL(1)
-            for (unsigned e = t; e < N * N; e += block_threads) {
-                const unsigned i = e / N, j = e % N;
-                if (i <= j) { cf c = A[i * ld + j]; if (i == j) c.im = 0.0f; v.C[e] = c; }
-            }
-        });
-        mirror(v);
-    }
-
-    // Gamma_ij = C_ij / sqrt(C_ii C_jj); zero-power rows become zero.
-    TCCORE_HD static void normalize_coherence(void* lds) {
-        view v = map(lds);
-        detail::phase<block_threads>([&](unsigned t) {
-            for (unsigned i = t; i < N; i += block_threads) {
-                const float d = v.C[i * N + i].re;
-                v.sc[i] = d > 0.0f ? 1.0f / detail::sqrt_(d) : 0.0f;
-            }
-        });
-        detail::phase<block_threads>([&](unsigned t) {
-            TCEIG_UNROLL(1)
-            for (unsigned e = t; e < N * N; e += block_threads) {
-                const unsigned i = e / N, j = e % N;
-                v.C[e] = detail::scale(v.C[e], v.sc[i] * v.sc[j]);
-                if (i == j) v.C[e].im = 0.0f;
-            }
-        });
-    }
-
-    // ---- eigensolver -----------------------------------------------------------
-    // Per iteration (10 barriers):
-    //   W = C V | H = V^H W | Ritz: eig(H) | Y = W U, Z = V U, residual partials
-    //   | G = Y^H Y + convergence test | CholQR2: Y -> W -> V
-    TCCORE_HD static result solve(void* lds, unsigned max_iter = 200, float tol = default_tol) {
-        view v = map(lds);
-        constexpr unsigned T = block_threads;
-        TCEIG_MARK_INIT;
-        detail::phase<T>([&](unsigned t) {
-            TCEIG_UNROLL(1)
-            for (unsigned e = t; e < N * B; e += T) v.Y[e] = detail::pseudo_random(e / B, e % B, 0);
-            if (t == 0) { v.flag[0] = 0; v.flag[1] = 0; }
-        });
-        gram(v, v.Y);
-        orthonormalize(v, 1);  // Y (Gram in H) -> V
-        TCEIG_MARK(0);
-        unsigned it = 0;
-        for (;;) {
-            // W = C V. C is Hermitian, so read column i (conj) for unit-stride LDS access.
-            detail::phase<T>([&](unsigned t) {
+    // ---- matrix-core HERK (split 16-bit operands, fp32 accumulate) ----
+    // Rows (dates) are pre-scaled by exact powers of two from a max pass over
+    // the window, so 16-bit operands stay in range; the scale is undone
+    // exactly on output. Per 16-sample chunk, each wave accumulates its
+    // upper-triangle 16x16 tiles: Re += Zr Zr^T + Zi Zi^T, Im += Zi Zr^T - Zr Zi^T.
+#if defined(__CUDACC__)
+#pragma nv_exec_check_disable
+#endif
+    template <class Load>
+    TCCORE_HD static void herk_mma(void* lds, Load& load, unsigned samples, unsigned valid) {
+#if defined(TCEIG_NO_MATRIX)
+        (void)lds; (void)load; (void)samples; (void)valid;
+#else
+        if constexpr (herk_matrix) {
+            using In = typename htraits::in;
+            using fmt = tccore::format<In>;
+            namespace mm = tccore::mma;
+            constexpr bool split = htraits::split;
+            constexpr unsigned TPW = mma_tiles_per_wave, LD = mma_ld;
+            constexpr bool host_mma = mm::lanes == 1;
+            // 3 accumulators per tile: re, zi*zr^T, zr*zi^T.
+            detail::per_thread<mm::acc_t, 3 * TPW, problems * TG> acc;
+            auto tile = [](unsigned q, unsigned& ti, unsigned& tj) {
+                ti = 0;
+                while (q >= NT - ti) { q -= NT - ti; ++ti; }
+                tj = ti + q;
+            };
+            auto arr = [&](view& v, unsigned which) {  // 0 Zr_hi, 1 Zi_hi, 2 Zr_lo, 3 Zi_lo
+                return reinterpret_cast<In*>(v.free_base) + which * 16 * LD;
+            };
+            // Row max pass -> exponents.
+            phase([&](unsigned p, unsigned t) {
+                view v = map(lds, p);
+                for (unsigned i = t; i < Np; i += TG) v.rexp[i] = 0u;
+            });
+            phase([&](unsigned p, unsigned t) {
+                if (p >= valid) return;
+                view v = map(lds, p);
                 TCEIG_UNROLL(1)
-                for (unsigned e = t; e < N * B; e += T) {
-                    const unsigned i = e % N, b = e / N;
-                    cf acc = {0.0f, 0.0f};
-                    TCEIG_UNROLL(8)
-                    for (unsigned j = 0; j < N; ++j) acc = acc + detail::cmul_conj(v.C[j * N + i], v.V[j * B + b]);
-                    v.W[i * B + b] = acc;
+                for (unsigned e = t; e < N * samples; e += TG) {
+                    const unsigned i = e / samples, w = e % samples;
+                    const cf z = load(p, i, w);
+                    const float m = detail::abs_(z.re) > detail::abs_(z.im) ? detail::abs_(z.re) : detail::abs_(z.im);
+                    detail::atomic_max_bits(&v.rexp[i], tccore::float_bits(m));
                 }
             });
-            TCEIG_MARK(1);
-            ++it;
-            if (it % ritz_every != 0 && it < max_iter) {
-                // Plain subspace step: re-orthonormalize W -> V (CholQR2 via Y).
-                gram(v, v.W);
-                cholqr_apply(v, v.W, v.Y, it, true);
-                gram(v, v.Y);
-                cholqr_apply(v, v.Y, v.V, it, false);
-                TCEIG_MARK(7);
-                continue;
+            phase([&](unsigned p, unsigned t) {
+                view v = map(lds, p);
+                for (unsigned i = t; i < Np; i += TG) {
+                    int e = tccore::frexp_exponent(tccore::bits_float(v.rexp[i]));
+                    v.rexp[i] = unsigned(e > 126 ? 126 : e);  // stored as int bits
+                }
+                if constexpr (!host_mma) {
+                    mm::acc_t* a = acc(p * TG + t);
+                    TCEIG_UNROLL_ALL
+                    for (unsigned m = 0; m < 3 * TPW; ++m) detail::mmaw::zero(a[m]);
+                } else if (t % wave == 0) {
+                    mm::acc_t* a = acc(p * TG + t);
+                    for (unsigned m = 0; m < 3 * TPW; ++m) detail::mmaw::zero(a[m]);
+                }
+            });
+            TCEIG_UNROLL(1)
+            for (unsigned w0 = 0; w0 < samples; w0 += 16) {
+                // Stage 16 samples: scaled, split, [k][i] layout (row stride LD).
+                phase([&](unsigned p, unsigned t) {
+                    view v = map(lds, p);
+                    TCEIG_UNROLL(1)
+                    for (unsigned e = t; e < 16 * Np; e += TG) {
+                        const unsigned s = e % 16, i = e / 16, w = w0 + s;
+                        cf z = {0.0f, 0.0f};
+                        if (p < valid && i < N && w < samples) z = load(p, i, w);
+                        const float sc = tccore::exp2i(-int(v.rexp[i]));
+                        const float xr = z.re * sc, xi = z.im * sc;
+                        const In hr = fmt::round(xr), hi = fmt::round(xi);
+                        arr(v, 0)[s * LD + i] = hr;
+                        arr(v, 1)[s * LD + i] = hi;
+                        if constexpr (split) {
+                            arr(v, 2)[s * LD + i] = fmt::round(xr - fmt::widen(hr));
+                            arr(v, 3)[s * LD + i] = fmt::round(xi - fmt::widen(hi));
+                        }
+                    }
+                });
+                phase([&](unsigned p, unsigned t) {
+                    if (p >= valid) return;
+                    if (host_mma && t % wave != 0) return;
+                    view v = map(lds, p);
+                    mm::acc_t* a = acc(p * TG + t);
+                    const unsigned wv = t / wave;
+                    TCEIG_UNROLL_ALL
+                    for (unsigned m = 0; m < TPW; ++m) {
+                        const unsigned q = wv + m * waves;
+                        if (q >= mma_tiles) break;
+                        unsigned ti, tj;
+                        tile(q, ti, tj);
+                        mm::a_col_t<In> arh, aih;
+                        mm::b_t<In> brh, bih;
+                        detail::mmaw::load_a_col(arh, arr(v, 0) + ti * 16, LD);
+                        detail::mmaw::load_a_col(aih, arr(v, 1) + ti * 16, LD);
+                        detail::mmaw::load_b(brh, arr(v, 0) + tj * 16, LD);
+                        detail::mmaw::load_b(bih, arr(v, 1) + tj * 16, LD);
+                        mm::acc_t& re = a[3 * m], &ip = a[3 * m + 1], &im = a[3 * m + 2];
+                        if constexpr (split) {  // small terms first
+                            mm::a_col_t<In> arl, ail;
+                            mm::b_t<In> brl, bil;
+                            detail::mmaw::load_a_col(arl, arr(v, 2) + ti * 16, LD);
+                            detail::mmaw::load_a_col(ail, arr(v, 3) + ti * 16, LD);
+                            detail::mmaw::load_b(brl, arr(v, 2) + tj * 16, LD);
+                            detail::mmaw::load_b(bil, arr(v, 3) + tj * 16, LD);
+                            detail::mmaw::mma(re, arl, brh); detail::mmaw::mma(re, arh, brl);
+                            detail::mmaw::mma(re, ail, bih); detail::mmaw::mma(re, aih, bil);
+                            detail::mmaw::mma(ip, ail, brh); detail::mmaw::mma(ip, aih, brl);
+                            detail::mmaw::mma(im, arl, bih); detail::mmaw::mma(im, arh, bil);
+                        }
+                        detail::mmaw::mma(re, arh, brh); detail::mmaw::mma(re, aih, bih);
+                        detail::mmaw::mma(ip, aih, brh);
+                        detail::mmaw::mma(im, arh, bih);
+                    }
+                });
             }
-            // H = V^H W (upper triangle; small_heev mirrors it).
-            pair_products(v.V, v.W, v.H);
-            TCEIG_MARK(2);
-            detail::phase<T>([&](unsigned t) {
-                if (t == 0) detail::small_heev<B>(v.H, v.U, v.lam);
-            });
-            TCEIG_MARK(3);
-            // Y = W U (next basis), Z = V U (Ritz vectors), residual partials
-            // |Y_ik - lam_k Z_ik|^2 for the K wanted pairs.
-            detail::phase<T>([&](unsigned t) {
-                TCEIG_UNROLL(1)
-                for (unsigned e = t; e < N * B; e += T) {
-                    const unsigned i = e / B, b = e % B;
-                    cf y = {0.0f, 0.0f}, z = {0.0f, 0.0f};
-                    TCEIG_UNROLL(4)
-                    for (unsigned c = 0; c < B; ++c) {
-                        y = y + v.W[i * B + c] * v.U[c * B + b];
-                        z = z + v.V[i * B + c] * v.U[c * B + b];
+            // Output: per round m, each wave stores one tile to its scratch slot,
+            // then the group unscales it into C (upper triangle).
+            const float inv = samples ? 1.0f / float(samples) : 0.0f;
+            TCEIG_UNROLL(1)
+            for (unsigned m = 0; m < TPW; ++m) {
+                phase([&](unsigned p, unsigned t) {
+                    if (host_mma && t % wave != 0) return;
+                    view v = map(lds, p);
+                    const unsigned wv = t / wave, q = wv + m * waves;
+                    if (q >= mma_tiles) return;
+                    mm::acc_t* a = acc(p * TG + t);
+                    detail::mmaw::sub(a[3 * m + 1], a[3 * m + 2]);
+                    float* slot = reinterpret_cast<float*>(v.free_base) + wv * 512;
+                    detail::mmaw::store_rm(slot, a[3 * m]);
+                    detail::mmaw::store_rm(slot + 256, a[3 * m + 1]);
+                });
+                phase([&](unsigned p, unsigned t) {
+                    view v = map(lds, p);
+                    const float* scr = reinterpret_cast<const float*>(v.free_base);
+                    TCEIG_UNROLL(1)
+                    for (unsigned e = t; e < waves * 256; e += TG) {
+                        const unsigned wv = e / 256, r = (e % 256) / 16, c = e % 16, q = wv + m * waves;
+                        if (q >= mma_tiles) continue;
+                        unsigned ti, tj;
+                        tile(q, ti, tj);
+                        const unsigned i = ti * 16 + r, j = tj * 16 + c;
+                        if (i >= N || j >= N || i > j) continue;
+                        const float f = p < valid ? tccore::exp2i(int(v.rexp[i])) * tccore::exp2i(int(v.rexp[j])) * inv : 0.0f;
+                        cf x = {scr[wv * 512 + r * 16 + c] * f, scr[wv * 512 + 256 + r * 16 + c] * f};
+                        if (i == j) x.im = 0.0f;
+                        v.C[i * N + j] = x;
                     }
-                    v.Y[e] = y;
-                    v.Z[e] = z;
-                    if (b < K) v.res[i * K + b] = detail::norm2(y - detail::scale(z, v.lam[b]));
-                }
-            });
-            TCEIG_MARK(4);
-            // G = Y^H Y for the next CholQR; the last thread also decides convergence.
-            detail::phase<T>([&](unsigned t) {
-                pair_products_body(t, v.Y, v.Y, v.H);
-                if (t == T - 1) {
-                    const float sc = detail::abs_(v.lam[0]) > 0.0f ? detail::abs_(v.lam[0]) : 1.0f;
-                    const float lim = tol * sc * tol * sc;
-                    bool ok = true;
-                    for (unsigned k = 0; k < K; ++k) {
-                        float r = 0.0f;
-                        TCEIG_UNROLL(4)
-                        for (unsigned i = 0; i < N; ++i) r += v.res[i * K + k];
-                        ok = ok && r <= lim;
-                    }
-                    v.flag[0] = ok ? 1 : 0;
-                    v.flag[1] = int(it);
-                }
-            });
-            TCEIG_MARK(5);
-            if (v.flag[0] || it >= max_iter) break;
-            orthonormalize(v, it + 1);  // Y (Gram in H) -> V
-            TCEIG_MARK(6);
+                });
+            }
         }
-        // Final Ritz vectors (orthonormal: V orthonormal, U unitary).
-        detail::phase<T>([&](unsigned t) {
-            TCEIG_UNROLL(1)
-            for (unsigned e = t; e < N * B; e += T) v.V[e] = v.Z[e];
-        });
-        return {unsigned(v.flag[1]), v.flag[0] != 0};
-    }
-
-    // ---- results ---------------------------------------------------------------
-    TCCORE_HD static float eigenvalue(const void* lds, unsigned k) { return map(const_cast<void*>(lds)).lam[k]; }
-    TCCORE_HD static cf eigenvector(const void* lds, unsigned k, unsigned i) {
-        return map(const_cast<void*>(lds)).V[i * B + k];
-    }
-    TCCORE_HD static cf matrix(const void* lds, unsigned i, unsigned j) {
-        return map(const_cast<void*>(lds)).C[i * N + j];
-    }
-
-    // out[k * N + i] = v_k[i], phase-normalized so that v_k[0] is real >= 0.
-    TCCORE_HD static void store_vectors(const void* lds, cf* out) {
-        view v = map(const_cast<void*>(lds));
-        detail::phase<block_threads>([&](unsigned t) {
-            TCEIG_UNROLL(1)
-            for (unsigned e = t; e < N * K; e += block_threads) {
-                const unsigned k = e / N, i = e % N;
-                out[e] = detail::cmul_conj(ref_phase(v, k), v.V[i * B + k]);
-            }
-        });
-    }
-
-    // Phase linking output: unit phasors exp(j phi_i) of the leading vector,
-    // referenced to date 0 (phi_0 = 0).
-    TCCORE_HD static void store_phases(const void* lds, cf* out) {
-        view v = map(const_cast<void*>(lds));
-        detail::phase<block_threads>([&](unsigned t) {
-            for (unsigned i = t; i < N; i += block_threads) {
-                const cf z = detail::cmul_conj(ref_phase(v, 0), v.V[i * B]);
-                const float m = detail::sqrt_(detail::norm2(z));
-                out[i] = m > 0.0f ? detail::scale(z, 1.0f / m) : cf{1.0f, 0.0f};
-            }
-        });
-    }
-
-  private:
-    TCCORE_HD static cf ref_phase(const view& v, unsigned k) {
-        const cf r = v.V[k];
-        const float m = detail::sqrt_(detail::norm2(r));
-        return m > 0.0f ? detail::scale(r, 1.0f / m) : cf{1.0f, 0.0f};
-    }
-
-    TCCORE_HD static void mirror(view& v) {
-        detail::phase<block_threads>([&](unsigned t) {
-            TCEIG_UNROLL(1)
-            for (unsigned e = t; e < N * N; e += block_threads) {
-                const unsigned i = e / N, j = e % N;
-                if (i > j) v.C[e] = detail::conj(v.C[j * N + i]);
-            }
-        });
+#endif
     }
 
     // out[a][b] = X_a^H Y_b for a <= b (N x B column blocks, row-major).
     TCCORE_HD static void pair_products_body(unsigned t, const cf* X, const cf* Y, cf* out) {
         TCEIG_UNROLL(1)
-        for (unsigned e = t; e < B * B; e += block_threads) {
+        for (unsigned e = t; e < B * B; e += TG) {
             const unsigned a = e / B, b = e % B;
             if (a > b) continue;
             cf acc = {0.0f, 0.0f};
@@ -759,23 +1144,34 @@ struct Block {
             out[e] = acc;
         }
     }
-    TCCORE_HD static void pair_products(const cf* X, const cf* Y, cf* out) {
-        detail::phase<block_threads>([&](unsigned t) { pair_products_body(t, X, Y, out); });
+    template <class SX, class SY>
+    TCCORE_HD static void pair_products(void* lds, SX sx, SY sy) {
+        phase([&](unsigned p, unsigned t) {
+            view v = map(lds, p);
+            if (v.flag[0]) return;
+            pair_products_body(t, sx(v), sy(v), v.H);
+        });
     }
-    TCCORE_HD static void gram(view& v, const cf* X) { pair_products(X, X, v.H); }
+    template <class SX>
+    TCCORE_HD static void gram(void* lds, SX sx) { pair_products(lds, sx, sx); }
 
     // One CholQR pass given the Gram matrix of `in` in H: out = in diag(s) Rinv.
-    // Dead (collapsed) columns are refilled with fresh pseudo-random vectors
-    // when `refill`, else zeroed.
-    TCCORE_HD static void cholqr_apply(view& v, const cf* in, cf* out, unsigned salt, bool refill) {
+    // Dead (collapsed) columns are refilled when `refill`, else zeroed.
+    template <class SI, class SO>
+    TCCORE_HD static void cholqr_apply(void* lds, SI si, SO so, unsigned salt, bool refill) {
         TCEIG_MARK_INIT;
-        detail::phase<block_threads>([&](unsigned t) {
-            if (t == 0) detail::cholesky_rinv<B>(v.H, v.U, v.cs, v.dead);
+        phase([&](unsigned p, unsigned t) {
+            view v = map(lds, p);
+            if (t == 0 && !v.flag[0]) detail::cholesky_rinv<B>(v.H, v.U, v.cs, v.dead);
         });
         TCEIG_MARK(10);
-        detail::phase<block_threads>([&](unsigned t) {
+        phase([&](unsigned p, unsigned t) {
+            view v = map(lds, p);
+            if (v.flag[0]) return;
+            const cf* in = si(v);
+            cf* out = so(v);
             TCEIG_UNROLL(1)
-            for (unsigned e = t; e < N * B; e += block_threads) {
+            for (unsigned e = t; e < N * B; e += TG) {
                 const unsigned i = e / B, b = e % B;
                 if (v.dead[b] != 0.0f) {
                     out[e] = refill ? detail::pseudo_random(i, b, salt) : cf{0.0f, 0.0f};
@@ -789,13 +1185,11 @@ struct Block {
         });
     }
 
-    // CholQR2 with column pre-scaling: Y (Gram already in H) -> W -> V. A
-    // column that collapses (rank-deficient C, or B > rank) is refilled in
-    // the first pass and orthogonalized in the second.
-    TCCORE_HD static void orthonormalize(view& v, unsigned salt) {
-        cholqr_apply(v, v.Y, v.W, salt, true);
-        gram(v, v.W);
-        cholqr_apply(v, v.W, v.V, salt, false);
+    // CholQR2 with column pre-scaling: Y (Gram already in H) -> W -> V.
+    TCCORE_HD static void orthonormalize(void* lds, unsigned salt) {
+        cholqr_apply(lds, sel_Y{}, sel_W{}, salt, true);
+        gram(lds, sel_W{});
+        cholqr_apply(lds, sel_W{}, sel_V{}, salt, false);
     }
 };
 

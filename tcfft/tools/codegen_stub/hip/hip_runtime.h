@@ -44,3 +44,4 @@ __device__ inline float __shfl_xor(float v, int m, int width = 64) {
 extern "C" __device__ void sincospif(float, float*, float*);
 extern "C" __device__ void sincospi(double, double*, double*);
 extern "C" __device__ float sqrtf(float);
+__device__ inline unsigned atomicMax(unsigned* p, unsigned v) { return __atomic_fetch_max(p, v, __ATOMIC_RELAXED); }

@@ -1,6 +1,6 @@
 // tceig/kernels.h: ready-made kernels over the device-callable Block API.
 //   phase_link_kernel  fused boxcar-window covariance -> coherence -> leading
-//                      eigenvector -> unit phasors, one pixel per block
+//                      eigenvector -> unit phasors; EIG::problems pixels per block
 //   matrix_kernel      batched leading-K eigenpairs of given Hermitian matrices
 #pragma once
 
@@ -16,7 +16,13 @@ struct image {
     std::size_t date_stride;
 };
 
-// One block per output pixel; window wr x wc, clamped inside the image.
+// Blocks needed for a batch.
+template <class EIG>
+constexpr std::size_t blocks_for(std::size_t batch) {
+    return (batch + EIG::problems - 1) / EIG::problems;
+}
+
+// EIG::problems pixels per block; window wr x wc, clamped inside the image.
 // phases[pixel * N + date] = exp(j phi_date) (phi_0 = 0); lam[pixel] = lambda_1;
 // iters[pixel] = iterations (negative if not converged). lam/iters may be null.
 template <class EIG>
@@ -24,23 +30,27 @@ __global__ void __launch_bounds__(EIG::block_threads)
 phase_link_kernel(const cf* __restrict__ stack, image img, unsigned wr, unsigned wc, int coherence,
                   std::size_t first_pixel, std::size_t pixels, cf* __restrict__ phases, float* __restrict__ lam,
                   int* __restrict__ iters) {
-    extern __shared__ __attribute__((aligned(16))) unsigned char lds[];
-    const std::size_t p = std::size_t(blockIdx.x);
-    if (p >= pixels) return;
-    const std::size_t pix = first_pixel + p;
-    const unsigned r = unsigned(pix / img.cols), c = unsigned(pix % img.cols);
-    const unsigned r0 = r < wr / 2 ? 0 : (r - wr / 2 + wr > img.rows ? img.rows - wr : r - wr / 2);
-    const unsigned c0 = c < wc / 2 ? 0 : (c - wc / 2 + wc > img.cols ? img.cols - wc : c - wc / 2);
-    const cf* base = stack + std::size_t(r0) * img.cols + c0;
-    EIG::herk(lds, [&](unsigned date, unsigned w) {
-        return base[date * img.date_stride + std::size_t(w / wc) * img.cols + (w % wc)];
-    }, wr * wc);
+    extern __shared__ __attribute__((aligned(32))) unsigned char lds[];
+    constexpr unsigned P = EIG::problems;
+    const std::size_t p0 = std::size_t(blockIdx.x) * P;
+    if (p0 >= pixels) return;
+    const unsigned valid = pixels - p0 < P ? unsigned(pixels - p0) : P;
+    auto load = [&](unsigned p, unsigned date, unsigned w) {
+        const std::size_t pix = first_pixel + p0 + p;
+        const unsigned r = unsigned(pix / img.cols), c = unsigned(pix % img.cols);
+        const unsigned r0 = r < wr / 2 ? 0 : (r - wr / 2 + wr > img.rows ? img.rows - wr : r - wr / 2);
+        const unsigned c0 = c < wc / 2 ? 0 : (c - wc / 2 + wc > img.cols ? img.cols - wc : c - wc / 2);
+        return stack[date * img.date_stride + std::size_t(r0 + w / wc) * img.cols + c0 + (w % wc)];
+    };
+    EIG::herk(lds, load, wr * wc, valid);
     if (coherence) EIG::normalize_coherence(lds);
-    const result res = EIG::solve(lds);
-    EIG::store_phases(lds, phases + p * EIG::size);
-    if (threadIdx.x == 0) {
-        if (lam) lam[p] = EIG::eigenvalue(lds, 0);
-        if (iters) iters[p] = res.converged ? int(res.iterations) : -int(res.iterations);
+    EIG::solve(lds, 200, EIG::default_tol, valid);
+    EIG::store_phases(lds, phases + p0 * EIG::size, valid);
+    const unsigned p = threadIdx.x / EIG::group_threads, t = threadIdx.x % EIG::group_threads;
+    if (t == 0 && p < valid) {
+        const result res = EIG::status(lds, p);
+        if (lam) lam[p0 + p] = EIG::eigenvalue(lds, p, 0);
+        if (iters) iters[p0 + p] = res.converged ? int(res.iterations) : -int(res.iterations);
     }
 }
 
@@ -50,15 +60,41 @@ template <class EIG>
 __global__ void __launch_bounds__(EIG::block_threads)
 matrix_kernel(const cf* __restrict__ A, std::size_t batch, cf* __restrict__ vecs, float* __restrict__ vals,
               int* __restrict__ iters) {
-    extern __shared__ __attribute__((aligned(16))) unsigned char lds[];
-    const std::size_t b = blockIdx.x;
-    if (b >= batch) return;
-    constexpr unsigned N = EIG::size, K = EIG::vectors;
-    EIG::load_matrix(lds, A + b * N * N, N);
-    const result res = EIG::solve(lds);
-    EIG::store_vectors(lds, vecs + b * K * N);
-    if (threadIdx.x < K) vals[b * K + threadIdx.x] = EIG::eigenvalue(lds, threadIdx.x);
-    if (threadIdx.x == 0 && iters) iters[b] = res.converged ? int(res.iterations) : -int(res.iterations);
+    extern __shared__ __attribute__((aligned(32))) unsigned char lds[];
+    constexpr unsigned N = EIG::size, K = EIG::vectors, P = EIG::problems;
+    const std::size_t b0 = std::size_t(blockIdx.x) * P;
+    if (b0 >= batch) return;
+    const unsigned valid = batch - b0 < P ? unsigned(batch - b0) : P;
+    EIG::load_matrix(lds, A + b0 * N * N, N, std::size_t(N) * N, valid);
+    EIG::solve(lds, 200, EIG::default_tol, valid);
+    EIG::store_vectors(lds, vecs + b0 * K * N, valid);
+    const unsigned p = threadIdx.x / EIG::group_threads, t = threadIdx.x % EIG::group_threads;
+    if (p < valid) {
+        if (t < K) vals[(b0 + p) * K + t] = EIG::eigenvalue(lds, p, t);
+        if (t == 0 && iters) {
+            const result res = EIG::status(lds, p);
+            iters[b0 + p] = res.converged ? int(res.iterations) : -int(res.iterations);
+        }
+    }
 }
+
+#if !defined(TCEIG_KERNELS_ONLY)
+// Opt in to more than 48 KiB of dynamic LDS when a configuration needs it
+// (required on NVIDIA; harmless on AMD). Call once before launching.
+#if defined(TCCORE_BACKEND_HIP)
+#define TCEIG_RT(x) hip##x
+#else
+#define TCEIG_RT(x) cuda##x
+#endif
+template <class EIG>
+inline TCEIG_RT(Error_t) configure() {
+    if (EIG::lds_bytes <= 48 * 1024) return TCEIG_RT(Success);
+    TCEIG_RT(Error_t) e = TCEIG_RT(FuncSetAttribute)(reinterpret_cast<const void*>(&phase_link_kernel<EIG>),
+                                                      TCEIG_RT(FuncAttributeMaxDynamicSharedMemorySize), int(EIG::lds_bytes));
+    if (e != TCEIG_RT(Success)) return e;
+    return TCEIG_RT(FuncSetAttribute)(reinterpret_cast<const void*>(&matrix_kernel<EIG>),
+                                      TCEIG_RT(FuncAttributeMaxDynamicSharedMemorySize), int(EIG::lds_bytes));
+}
+#endif
 
 }  // namespace tceig

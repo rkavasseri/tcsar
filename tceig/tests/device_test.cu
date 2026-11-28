@@ -45,7 +45,8 @@ static void case_matrices(const char* label, const std::vector<mat>& As) {
     dbuf<float> dL(batch * K);
     dbuf<int> dI(batch);
     CHECK(RT(Memcpy)(dA.p, h.data(), h.size() * sizeof(tceig::cf), RT(MemcpyHostToDevice)));
-    tceig::matrix_kernel<EIG><<<unsigned(batch), EIG::block_threads, EIG::lds_bytes>>>(dA.p, batch, dV.p, dL.p, dI.p);
+    CHECK(tceig::configure<EIG>());
+    tceig::matrix_kernel<EIG><<<unsigned(tceig::blocks_for<EIG>(batch)), EIG::block_threads, EIG::lds_bytes>>>(dA.p, batch, dV.p, dL.p, dI.p);
     CHECK(RT(GetLastError)());
     CHECK(RT(DeviceSynchronize)());
     std::vector<tceig::cf> V(batch * K * N);
@@ -69,7 +70,7 @@ static void case_matrices(const char* label, const std::vector<mat>& As) {
         }
         const verdict vd = check(As[b], ref, o, K, EIG::default_tol, -1);
         char name[128];
-        std::snprintf(name, sizeof name, "matrix N=%u K=%u %s #%zu", N, K, label, b);
+        std::snprintf(name, sizeof name, "matrix N=%u K=%u P=%u %s #%zu", N, K, EIG::problems, label, b);
         ++total;
         if (!vd.pass) ++failures;
         if (!vd.pass || b == 0) print(vd.pass ? "ok  " : "FAIL", name, vd, o);
@@ -87,9 +88,10 @@ static mat float_hermitian(const std::vector<ld>& lam, std::uint64_t seed) {
     return A;
 }
 
-template <unsigned N, unsigned K>
+template <unsigned N, unsigned K, bool Packed = false>
 static void matrices() {
-    using E = tceig::Block<tceig::Size<N>, tceig::Vectors<K>>;
+    using E0 = tceig::Block<tceig::Size<N>, tceig::Vectors<K>>;
+    using E = tceig::Block<tceig::Size<N>, tceig::Vectors<K>, tceig::ProblemsPerBlock<Packed ? E0::auto_problems : 1>>;
     std::vector<mat> As;
     for (unsigned b = 0; b < 24; ++b) {
         std::vector<ld> lam(N, 0);
@@ -103,9 +105,13 @@ static void matrices() {
 // Fused phase linking on a synthetic image: every pixel in a tile of
 // rows x cols draws its own stack; the window covers exactly one tile, so each
 // pixel's covariance has a direct reference.
-template <unsigned N>
+template <unsigned N, class HP = tceig::FP32, bool Packed = false>
 static void phase_link(unsigned wr, unsigned wc, ld g0, ld ginf, ld tau) {
-    using E = tceig::Block<tceig::Size<N>, tceig::Vectors<1>>;
+    using E0 = tceig::Block<tceig::Size<N>, tceig::Vectors<1>, tceig::HerkPrec<HP>>;
+    using E = tceig::Block<tceig::Size<N>, tceig::Vectors<1>, tceig::HerkPrec<HP>,
+                           tceig::ProblemsPerBlock<Packed ? E0::auto_problems : 1>>;
+    const bool bf = std::is_same<HP, tceig::BF16x3>::value;
+    const char* hp = std::is_same<HP, tceig::FP16x3>::value ? "fp16x3" : (bf ? "bf16x3" : "fp32");
     const unsigned tiles = 16, rows = wr, cols = wc * tiles, W = wr * wc;
     const std::size_t plane = std::size_t(rows) * cols;
     std::vector<tceig::cf> img(plane * N);
@@ -125,7 +131,8 @@ static void phase_link(unsigned wr, unsigned wc, ld g0, ld ginf, ld tau) {
     dbuf<int> di(plane);
     CHECK(RT(Memcpy)(dimg.p, img.data(), img.size() * sizeof(tceig::cf), RT(MemcpyHostToDevice)));
     const tceig::image g{rows, cols, plane};
-    tceig::phase_link_kernel<E><<<unsigned(plane), E::block_threads, E::lds_bytes>>>(dimg.p, g, wr, wc, 1, 0, plane,
+    CHECK(tceig::configure<E>());
+    tceig::phase_link_kernel<E><<<unsigned(tceig::blocks_for<E>(plane)), E::block_threads, E::lds_bytes>>>(dimg.p, g, wr, wc, 1, 0, plane,
                                                                                     dph.p, dl.p, di.p);
     CHECK(RT(GetLastError)());
     CHECK(RT(DeviceSynchronize)());
@@ -145,7 +152,8 @@ static void phase_link(unsigned wr, unsigned wc, ld g0, ld ginf, ld tau) {
         const eig ref = reference_eig(C);
         const ld gap = ref.lam[0] - ref.lam[1];
         // Coherence formed in FP32: perturbation ~ 8 u sqrt(W) (x4 normalization) per entry.
-        const ld pert = 4 * 8 * kU * std::sqrt(ld(W)) * N + 2 * E::default_tol * ref.lam[0];
+        const ld herk_rel = bf ? 4 * 64 * 3.0517578125e-5L : 4 * (8 * kU * std::sqrt(ld(W)) + 16 * kU);
+        const ld pert = herk_rel * N + 2 * E::default_tol * ref.lam[0];
         const ld sin_bound = 2 * pert / gap;
         const cl r0 = ref.vec[0][0] / std::abs(ref.vec[0][0]);
         ld s = 0;
@@ -161,7 +169,8 @@ static void phase_link(unsigned wr, unsigned wc, ld g0, ld ginf, ld tau) {
         if (s > sin_bound) pass = false;
     }
     char name[128];
-    std::snprintf(name, sizeof name, "phase_link N=%u win=%ux%u g0=%.2f tau=%.0f", N, wr, wc, double(g0), double(tau));
+    std::snprintf(name, sizeof name, "phase_link N=%u P=%u herk=%s win=%ux%u g0=%.2f tau=%.0f", N, E::problems, hp, wr, wc,
+                  double(g0), double(tau));
     ++total;
     if (!pass) ++failures;
     std::printf("%s %-44s |v_i| dphi=%.1e (<= %.1e) dlam=%.1e nonconv=%d/%zu\n", pass ? "ok  " : "FAIL", name,
@@ -181,6 +190,24 @@ int main() {
     phase_link<32>(9, 9, 0.7L, 0.1L, 4);
     phase_link<48>(11, 11, 0.9L, 0.3L, 10);
     phase_link<64>(11, 15, 0.6L, 0.05L, 3);
+    // Packed blocks (largest ProblemsPerBlock within 48 KiB); 24 matrices -> partial last block.
+    matrices<8, 1, true>();
+    matrices<16, 1, true>();
+    matrices<16, 3, true>();
+    matrices<32, 1, true>();
+    phase_link<16, tceig::FP32, true>(7, 7, 0.8L, 0.2L, 6);
+    phase_link<32, tceig::FP32, true>(9, 9, 0.7L, 0.1L, 4);
+#if !defined(TCEIG_NO_MATRIX)
+    phase_link<16, tceig::FP16x3, true>(7, 7, 0.8L, 0.2L, 6);
+    phase_link<16, tceig::FP16x3>(7, 7, 0.8L, 0.2L, 6);
+    phase_link<24, tceig::FP16x3>(9, 9, 0.7L, 0.1L, 4);
+    phase_link<32, tceig::FP16x3>(9, 9, 0.7L, 0.1L, 4);
+    phase_link<48, tceig::FP16x3>(11, 11, 0.9L, 0.3L, 10);
+    phase_link<64, tceig::FP16x3>(11, 15, 0.6L, 0.05L, 3);
+#if defined(TCFFT_TEST_BF16)
+    phase_link<32, tceig::BF16x3>(9, 9, 0.7L, 0.1L, 4);
+#endif
+#endif
     std::printf("%d / %d passed\n", total - failures, total);
     return failures ? EXIT_FAILURE : EXIT_SUCCESS;
 }

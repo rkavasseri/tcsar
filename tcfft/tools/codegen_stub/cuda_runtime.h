@@ -42,3 +42,4 @@ extern "C" __device__ void sincospi(double, double*, double*);
 extern "C" __device__ float sqrtf(float);
 extern "C" __device__ float rsqrtf(float);
 __device__ inline float __fdividef(float a, float b) { return __nvvm_div_approx_f(a, b); }
+__device__ inline unsigned atomicMax(unsigned* p, unsigned v) { return __atomic_fetch_max(p, v, __ATOMIC_RELAXED); }

@@ -3,6 +3,8 @@
 // builds today from hipBLAS + hipSOLVER (AMD) or cuBLAS + cuSOLVER (NVIDIA):
 //   gather windows -> CgemmStridedBatched (Z Z^H / W) -> normalize ->
 //   CheevjBatched (full EVD) -> extract leading vector phasors
+// Fused variants: FP32 (one problem per block), FP16x3 matrix-core HERK, and
+// packed versions of both (largest ProblemsPerBlock within 48 KiB LDS).
 // Synthetic stack: each pixel draws N dates from an exponential-decorrelation
 // coherence model with random phases. Median of 11 runs per pipeline.
 // cuSOLVER's syevjBatched only supports n <= 32; larger N report fused only on NVIDIA.
@@ -167,10 +169,55 @@ static std::vector<cf> make_stack(unsigned n, std::size_t pixels, double g0, dou
     return st;
 }
 
+struct fused_result {
+    const char* name;
+    unsigned problems, threads, lds;
+    double ms, it_mean;
+    int it_max, nonconv;
+    std::vector<cf> phases;
+};
+
+template <class E>
+static fused_result time_fused(const char* name, const cf* dstack, tceig::image img, unsigned wr, unsigned wc,
+                               std::size_t P, cf* dph, float* dlam, int* dit) {
+    CK(tceig::configure<E>());
+    const unsigned nb = unsigned(tceig::blocks_for<E>(P));
+    fused_result r{name, E::problems, E::block_threads, E::lds_bytes, 0, 0, 0, 0, {}};
+    r.ms = median_ms([&] {
+        tceig::phase_link_kernel<E><<<nb, E::block_threads, E::lds_bytes>>>(dstack, img, wr, wc, 1, 0, P, dph, dlam, dit);
+    });
+    CK(RT(GetLastError)());
+    std::vector<int> it(P);
+    CK(RT(Memcpy)(it.data(), dit, P * sizeof(int), RT(MemcpyDeviceToHost)));
+    for (int x : it) { r.it_mean += std::abs(x); r.it_max = std::max(r.it_max, std::abs(x)); r.nonconv += x <= 0; }
+    r.it_mean /= double(P);
+    r.phases.resize(P * E::size);
+    CK(RT(Memcpy)(r.phases.data(), dph, r.phases.size() * sizeof(cf), RT(MemcpyDeviceToHost)));
+    return r;
+}
+
+// p50 / p99 over pixels of the max phase difference (radians) between two phasor sets.
+static void phase_diff(const std::vector<cf>& a, const std::vector<cf>& b, unsigned n, double& p50, double& p99) {
+    const std::size_t P = a.size() / n;
+    std::vector<double> d(P);
+    for (std::size_t p = 0; p < P; ++p) {
+        double m = 0;
+        for (unsigned i = 0; i < n; ++i) {
+            const std::complex<double> x(a[p * n + i].re, a[p * n + i].im), y(b[p * n + i].re, b[p * n + i].im);
+            m = std::max(m, std::fabs(std::arg(x * std::conj(y))));
+        }
+        d[p] = m;
+    }
+    std::sort(d.begin(), d.end());
+    p50 = d[P / 2];
+    p99 = d[std::min(P - 1, P * 99 / 100)];
+}
+
 template <unsigned N>
 static void run(unsigned rows, unsigned cols, unsigned wr, unsigned wc, double g0, double ginf, double tau,
                 SV_HANDLE sv, BL_HANDLE bl) {
-    using E = tceig::Block<tceig::Size<N>, tceig::Vectors<1>>;
+    namespace t = tceig;
+    using E1 = t::Block<t::Size<N>, t::Vectors<1>>;  // FP32, one problem per block
     const std::size_t P = std::size_t(rows) * cols;
     const unsigned W = wr * wc;
     const std::vector<cf> h = make_stack(N, P, g0, ginf, tau);
@@ -184,18 +231,18 @@ static void run(unsigned rows, unsigned cols, unsigned wr, unsigned wc, double g
     CK(RT(Malloc)(&dlam, P * sizeof(float)));
     CK(RT(Memcpy)(dstack, h.data(), h.size() * sizeof(cf), RT(MemcpyHostToDevice)));
 
-    const double t_fused = median_ms([&] {
-        tceig::phase_link_kernel<E><<<unsigned(P), E::block_threads, E::lds_bytes>>>(dstack, img, wr, wc, 1, 0, P,
-                                                                                    dph, dlam, dit);
-    });
-    CK(RT(GetLastError)());
-    std::vector<int> it(P);
-    CK(RT(Memcpy)(it.data(), dit, P * sizeof(int), RT(MemcpyDeviceToHost)));
-    double it_mean = 0;
-    int it_max = 0, nonconv = 0;
-    for (int x : it) { it_mean += std::abs(x); it_max = std::max(it_max, std::abs(x)); nonconv += x <= 0; }
-    it_mean /= double(P);
-
+    std::vector<fused_result> fr;
+    using EP = t::Block<t::Size<N>, t::Vectors<1>, t::ProblemsPerBlock<E1::auto_problems>>;
+    fr.push_back(time_fused<E1>("fp32", dstack, img, wr, wc, P, dph, dlam, dit));
+    if (EP::problems > 1) fr.push_back(time_fused<EP>("fp32_packed", dstack, img, wr, wc, P, dph, dlam, dit));
+#if !defined(TCEIG_NO_MATRIX)
+    using EM = t::Block<t::Size<N>, t::Vectors<1>, t::HerkPrec<t::FP16x3>>;
+    fr.push_back(time_fused<EM>("fp16x3herk", dstack, img, wr, wc, P, dph, dlam, dit));
+    using EMP = t::Block<t::Size<N>, t::Vectors<1>, t::HerkPrec<t::FP16x3>, t::ProblemsPerBlock<EM::auto_problems>>;
+    if (EMP::problems > 1) fr.push_back(time_fused<EMP>("fp16x3herk_packed", dstack, img, wr, wc, P, dph, dlam, dit));
+#endif
+    // Reference for agreement checks: FP32 phases.
+    const std::vector<cf> ref_ph = fr[0].phases;
     double t_vendor = -1, t_gemm = -1, t_eig = -1, p50 = -1, p99 = -1;
     int vinfo_bad = 0;
     if (N <= VENDOR_MAX_N) {
@@ -241,31 +288,25 @@ static void run(unsigned rows, unsigned cols, unsigned wr, unsigned wc, double g
         std::vector<int> hinfo(std::min(chunk, P));
         CK(RT(Memcpy)(hinfo.data(), info, hinfo.size() * sizeof(int), RT(MemcpyDeviceToHost)));
         for (int x : hinfo) vinfo_bad += x != 0;
-        // Agreement: per-pixel max phase difference (radians) between pipelines.
-        std::vector<cf> a(P * N), b(P * N);
-        CK(RT(Memcpy)(a.data(), dph, a.size() * sizeof(cf), RT(MemcpyDeviceToHost)));
+        std::vector<cf> b(P * N);
         CK(RT(Memcpy)(b.data(), dvph, b.size() * sizeof(cf), RT(MemcpyDeviceToHost)));
-        std::vector<double> d(P);
-        for (std::size_t p = 0; p < P; ++p) {
-            double m = 0;
-            for (unsigned i = 0; i < N; ++i) {
-                const std::complex<double> x(a[p * N + i].re, a[p * N + i].im), y(b[p * N + i].re, b[p * N + i].im);
-                m = std::max(m, std::fabs(std::arg(x * std::conj(y))));
-            }
-            d[p] = m;
-        }
-        std::sort(d.begin(), d.end());
-        p50 = d[P / 2];
-        p99 = d[std::min(P - 1, P * 99 / 100)];
+        phase_diff(ref_ph, b, N, p50, p99);
         (void)RT(Free)(Z); (void)RT(Free)(R); (void)RT(Free)(C); (void)RT(Free)(lam); (void)RT(Free)(info); (void)RT(Free)(work);
     }
-    std::printf("{\"bench\":\"phase_link\",\"N\":%u,\"window\":\"%ux%u\",\"pixels\":%zu,\"g0\":%.2f,\"ginf\":%.2f,\"tau\":%.1f,"
-                "\"fused_ms\":%.4f,\"fused_us_per_px\":%.5f,\"iters_mean\":%.2f,\"iters_max\":%d,\"nonconverged\":%d,"
-                "\"vendor\":\"%s\",\"vendor_ms\":%.4f,\"vendor_form_ms\":%.4f,\"vendor_eig_ms\":%.4f,\"speedup\":%.2f,"
-                "\"vendor_info_nonzero\":%d,\"dphi_p50\":%.2e,\"dphi_p99\":%.2e,\"threads\":%u,\"lds\":%u}\n",
-                N, wr, wc, P, g0, ginf, tau, t_fused, 1e3 * t_fused / double(P), it_mean, it_max, nonconv,
-                N <= VENDOR_MAX_N ? VENDOR : "n/a", t_vendor, t_gemm, t_eig, t_vendor > 0 ? t_vendor / t_fused : 0.0,
-                vinfo_bad, p50, p99, E::block_threads, E::lds_bytes);
+    std::printf("{\"bench\":\"phase_link\",\"impl\":\"vendor\",\"N\":%u,\"window\":\"%ux%u\",\"pixels\":%zu,"
+                "\"g0\":%.2f,\"ginf\":%.2f,\"tau\":%.1f,\"vendor\":\"%s\",\"ms\":%.4f,\"form_ms\":%.4f,\"eig_ms\":%.4f,"
+                "\"info_nonzero\":%d,\"dphi_p50_vs_fp32\":%.2e,\"dphi_p99_vs_fp32\":%.2e}\n",
+                N, wr, wc, P, g0, ginf, tau, N <= VENDOR_MAX_N ? VENDOR : "n/a", t_vendor, t_gemm, t_eig, vinfo_bad, p50, p99);
+    for (const fused_result& r : fr) {
+        double q50 = 0, q99 = 0;
+        phase_diff(r.phases, ref_ph, N, q50, q99);
+        std::printf("{\"bench\":\"phase_link\",\"impl\":\"%s\",\"N\":%u,\"window\":\"%ux%u\",\"pixels\":%zu,"
+                    "\"g0\":%.2f,\"ginf\":%.2f,\"tau\":%.1f,\"problems_per_block\":%u,\"threads\":%u,\"lds\":%u,"
+                    "\"ms\":%.4f,\"us_per_px\":%.5f,\"speedup_vs_vendor\":%.2f,\"speedup_vs_fp32\":%.2f,"
+                    "\"iters_mean\":%.2f,\"iters_max\":%d,\"nonconverged\":%d,\"dphi_p99_vs_fp32\":%.2e}\n",
+                    r.name, N, wr, wc, P, g0, ginf, tau, r.problems, r.threads, r.lds, r.ms, 1e3 * r.ms / double(P),
+                    t_vendor > 0 ? t_vendor / r.ms : 0.0, fr[0].ms / r.ms, r.it_mean, r.it_max, r.nonconv, q99);
+    }
     std::fflush(stdout);
     (void)RT(Free)(dstack); (void)RT(Free)(dph); (void)RT(Free)(dit); (void)RT(Free)(dlam);
     if (dvph) (void)RT(Free)(dvph);

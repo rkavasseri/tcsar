@@ -22,23 +22,53 @@ the eigenpairs it needs.
 ```cpp
 #include <tceig/kernels.h>
 using EIG = tceig::Block<tceig::Size<32>, tceig::Vectors<1>>;   // N, K
-tceig::phase_link_kernel<EIG><<<pixels, EIG::block_threads, EIG::lds_bytes>>>(
+tceig::configure<EIG>();                                        // LDS opt-in if > 48 KiB
+tceig::phase_link_kernel<EIG><<<tceig::blocks_for<EIG>(pixels), EIG::block_threads, EIG::lds_bytes>>>(
     stack, tceig::image{rows, cols, rows * cols}, wr, wc, /*coherence*/ 1,
     /*first*/ 0, pixels, phases, lambda1, iterations);
 ```
 
-Or call the device API yourself, for a custom window shape or loader:
-- `EIG::herk(lds, load, W)`
+Options:
+- `HerkPrec<FP16x3>`: build the covariance on matrix cores (E2). Recommended
+  on MFMA/WMMA GPUs; accuracy matches FP32. `BF16x3`, `FP16`, `BF16` are also
+  available.
+- `ProblemsPerBlock<P>`: pack P problems per block (default 1; see below).
+- `Oversample<P>`, `RitzEvery<M>`, `Threads<T>`, `LdsBudget<bytes>`.
+- `-DTCEIG_NO_MATRIX` builds the vector path only, for GPUs without matrix
+  cores or without vendor 16-bit headers.
+
+Or call the device API yourself, for a custom window shape or loader. Every
+call handles all `EIG::problems` problems of the block:
+- `EIG::herk(lds, load, W, valid)` with `load(p, date, sample)`
 - `EIG::normalize_coherence(lds)`
-- `EIG::solve(lds)`
-- `EIG::store_phases` / `store_vectors` / `eigenvalue`
+- `EIG::solve(lds, max_iter, tol, valid)`
+- `EIG::store_phases` / `store_vectors` / `eigenvalue(lds, p, k)` / `status(lds, p)`
 
 `tceig::matrix_kernel` solves batches of explicit matrices.
 
-## Algorithm (E1: FP32, vector units)
-- **HERK:** each thread owns a 4×4 register tile of the upper triangle.
-  Window samples are staged through LDS in chunks, with coalesced global
-  loads.
+## Algorithm
+- **HERK, FP32 (vector units):** each thread owns a 4×4 register tile of the
+  upper triangle. Window samples are staged through LDS in chunks, with
+  coalesced global loads.
+- **HERK, matrix cores (E2, `HerkPrec<FP16x3>`):**
+  - C = Z Zᴴ is computed as 16×16×16 tile products through `tccore::mma`
+    (MFMA on AMD, WMMA on NVIDIA), upper-triangle tiles only, accumulated in
+    fp32 registers across the window.
+  - Each 16-sample step takes 12 MMAs per tile: hi/lo split of Re and Im,
+    with Re += ZrZrᵀ + ZiZiᵀ and Im += ZiZrᵀ − ZrZiᵀ.
+  - A first pass over the window finds each date's maximum, and rows are
+    scaled by exact powers of two so the 16-bit operands stay in range. The
+    scale is undone exactly on output, so dates whose power differs by 40 dB
+    keep full accuracy.
+  - Operands are staged once, in a [sample][date] layout used for both the
+    A side (column-major load) and the B side. Staging aliases LDS that is
+    free during HERK.
+- **Packing (`ProblemsPerBlock<P>`):** P problems share a block, each with its
+  own thread group and LDS region. All problems iterate in lockstep, and a
+  converged problem freezes, so its result is identical to solving it alone.
+  Packing is **off by default**. On the T4 it lowered occupancy, because one
+  large block fits per SM instead of several small ones, and each iteration
+  waits for the block's slowest problem. Measured: 0.68–1.13× (below).
 - **Eigensolver:** subspace iteration on a basis of B = K + 3 vectors.
   - Rayleigh–Ritz (default: every 2nd iteration) solves a B×B Hermitian
     problem by Jacobi, in registers for B ≤ 4.
@@ -55,11 +85,16 @@ Or call the device API yourself, for a custom window shape or loader:
   Rotations only need to be orthogonal to working precision, and the residual
   test checks the final eigenpairs independently.
 
-## Accuracy guarantee (FP32, u = 2⁻²⁴)
+## Accuracy guarantee (FP32 solver, u = 2⁻²⁴)
 With tol the stopping tolerance and gap_k the eigengap at λ_k:
 - eigenvalue: |λ_k − λ_k,ref| ≤ 2·tol·λ₁ + 4uN·λ₁
 - eigenvector: sin θ_k ≤ 2·(tol + 4uN)·λ₁ / gap_k (Davis–Kahan)
-- HERK: max |C − C_ref| ≤ 8u·√W·max|C_ref|
+- HERK, FP32: max |C − C_ref| ≤ 8u·√W·max|C_ref|
+- HERK, FP16x3: max |C − C_ref| ≤ (8u·√W + 16u)·max|C_ref|. Measured
+  2–4e-7, the same as FP32, including 40 dB row-power spreads.
+- HERK, BF16x3: ≤ 64·2⁻¹⁵·max|C_ref| (measured about 1e-5).
+- End to end, the leading vector is checked against that of the exact
+  covariance using Davis–Kahan with ‖ΔC‖₂ ≤ N·max|ΔC|.
 
 These hold in every test so far, against a long-double cyclic-Jacobi EVD
 (`tests/reference.h`).
@@ -70,11 +105,16 @@ These hold in every test so far, against a long-double cyclic-Jacobi EVD
 - Rank-deficient windows (W < N).
 - Prescribed spectra: geometric, K-separated plus cluster, rank K+1.
 - A B = 12 basis, which exercises the in-LDS fallbacks.
+- FP16x3/BF16x3 HERK, including N = 24 (padded to 32).
+- Packed blocks with P = 2–4, including a partial last block.
 
 **Results:**
-- Host: 80 of 80 checks pass (`tests/host_test.cpp`).
-- T4 device: 196 of 196 pass (`tests/device_test.cu`), including fused phase
-  linking on synthetic images, with every pixel converging.
+- Host: 436 of 436 checks pass (`tests/host_test.cpp`,
+  `results/host_test.txt`). The MMA tiles are emulated with exact 16-bit
+  rounding.
+- T4 device: 300 of 300 pass (`results/t4_e2_device_test.txt`), including
+  WMMA HERK and packed blocks, with every pixel converging.
+- MI355X device: E1 passes 196 of 196 (below). E2 has not run on AMD yet.
 
 ## AMD Instinct MI355X results (gfx950, ROCm 7.2, 2026-11-28)
 Device test: 196 of 196 pass. Benchmark: 131,072 pixels. The vendor pipeline
@@ -110,7 +150,33 @@ Coherence settings are as in the T4 table below.
 
 Raw data: `../results/amd/tcsar-mi355x_gfx950_20261128T1348Z/`.
 
-## T4 results (NVIDIA correctness proxy)
+## T4: E2 and packing (2026-11-28, `--small`, 8192 pixels)
+Raw data: `results/t4_e2_bench_small.jsonl`. Speedups are relative to
+cuBLAS + cuSOLVER `heevjBatched` (n ≤ 32 only) and to FP32 unpacked.
+
+**Moderate coherence:**
+
+| N | fp32 | fp16x3 HERK | fp32 packed | fp16x3 packed |
+|---|---|---|---|---|
+| 16 | 6.38 ms (0.92× vendor) | **3.56 ms (1.64× vendor, 1.79× fp32)** | 5.66 ms (P=4) | 4.14 ms (P=4) |
+| 32 | 7.73 ms (5.9×) | **6.87 ms (6.7×, 1.13×)** | 11.3 ms (P=2) | 10.2 ms (P=2) |
+| 48 | 14.9 ms | 14.8 ms (1.01×) | | |
+| 64 | 32.5 ms | **28.6 ms (1.14×)** | | |
+
+**Low coherence:**
+
+| N | fp32 | fp16x3 HERK | fp32 packed |
+|---|---|---|---|
+| 16 | 7.78 ms (0.73×) | 7.06 ms (0.81×, 1.10×) | 8.16 ms |
+| 32 | 18.3 ms (2.5×) | **16.9 ms (2.7×, 1.08×)** | 25.8 ms |
+| 64 | 86.5 ms | 81.8 ms (1.06×) | |
+
+FP16x3 phases agree with FP32 to a p99 of about 1e-6 rad at moderate
+coherence and 1e-5 to 9e-5 rad at low coherence, with identical iteration
+counts. The profile (`results/t4_e2_profile_phases.txt`) shows the remaining
+cost is in the solver, where the 4×4 Jacobi is 31–34% at N = 16.
+
+## T4 results, E1 (NVIDIA correctness proxy)
 Benchmark: `bench/bench_phase_link.cu --small`, 8192 pixels. The vendor
 pipeline is cuBLAS `CgemmStridedBatched` + cuSOLVER `CheevjBatched` plus
 helper kernels, timed as median of 11. Both pipelines' phases agree to a p99
@@ -143,15 +209,16 @@ small.
 - At N = 64, HERK takes about 41% and is the natural target for matrix cores.
 
 ## Next
-1. **gfx942:** run on MI300X/MI325X when capacity allows. gfx950 already
-   passes.
-2. **Occupancy:** 200 VGPRs give 2 waves/SIMD. Try bounding with
-   `amdgpu_waves_per_eu`.
-3. **Several problems per block for N ≤ 32:** the serial B×B work then runs on
-   several threads at once, and LDS is used fully.
-4. **E2:** HERK and the projections on MFMA (FP16x3/BF16x3 split, as in
-   tcfft F2).
-5. **Faster convergence for low coherence:** a larger basis or Chebyshev
+1. **Run E2 on AMD:** FP16x3 HERK on MI355X, and on gfx942 when capacity
+   allows. HERK is 25–45% of the time there, so MFMA should matter more than
+   on the T4.
+2. **Occupancy:** 200 VGPRs give 2 waves/SIMD on gfx950. Try capping at 128
+   with `amdgpu_waves_per_eu` and check for spills. This is the lever packing
+   could not provide.
+3. **Solver latency:** the serial B×B Jacobi now dominates. Run it across a
+   wave's lanes instead of on thread 0.
+4. **Faster convergence for low coherence:** a larger basis or Chebyshev
    filtering.
-6. **Baselines:** rocSOLVER `heevj_batched` / `heevd_batched` via hipSOLVER
-   (already in the bench), and MAGMA batched `heevj` if available on the host.
+5. **Partial-spectrum baseline:** rocSOLVER `heevx`/`heevdx`, or MAGMA
+   batched, to separate the fusion gain from the gain of computing fewer
+   eigenpairs.

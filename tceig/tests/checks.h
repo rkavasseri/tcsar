@@ -29,7 +29,31 @@ struct outcome {
 struct verdict {
     bool pass = true;
     ld c_err = 0, lam_err = 0, sin_theta = 0, sin_bound = 0, phase_err = 0, residual = 0;
+    ld e2e_sin = 0, e2e_bound = 0;  // vs the exact covariance (includes HERK error)
 };
+
+inline mat to_mat(const std::vector<std::complex<float>>& C, unsigned n) {
+    mat A(n);
+    for (unsigned i = 0; i < n * n; ++i) A.a[i] = cl(C[i]);
+    return A;
+}
+
+// End to end: leading vector of the library vs that of the exact covariance.
+// Davis-Kahan with the perturbation ||dC||_2 <= N max|dC| plus solver residual.
+inline void check_e2e(verdict& v, const mat& Cexact, const eig& ref_exact, const outcome& o, ld tol) {
+    const unsigned n = Cexact.n;
+    const ld l1 = std::max<ld>(std::fabs(ref_exact.lam[0]), 1e-30L);
+    const ld gap = ref_exact.lam[0] - (n > 1 ? ref_exact.lam[1] : 0);
+    cl d = 0;
+    ld nv = 0;
+    for (unsigned i = 0; i < n; ++i) {
+        d += std::conj(ref_exact.vec[0][i]) * cl(o.vec[0][i]);
+        nv += std::norm(cl(o.vec[0][i]));
+    }
+    v.e2e_sin = std::sqrt(std::max<ld>(0, 1 - std::norm(d) / nv));
+    v.e2e_bound = std::min<ld>(1, 2 * ((tol + 4 * kU * n) * l1 + n * v.c_err) / std::max<ld>(gap, 1e-30L));
+    if (v.e2e_sin > v.e2e_bound) v.pass = false;
+}
 
 inline verdict check(const mat& Cref, const eig& ref, const outcome& o, unsigned K, ld tol, ld herk_bound) {
     const unsigned n = Cref.n;
@@ -81,9 +105,11 @@ inline verdict check(const mat& Cref, const eig& ref, const outcome& o, unsigned
 }
 
 inline void print(const char* tag, const std::string& name, const verdict& v, const outcome& o) {
-    std::printf("%s %-44s it=%3u C=%.1e dlam=%.1e sin=%.1e (<= %.1e) res=%.1e dphi=%.1e\n", tag, name.c_str(),
+    std::printf("%s %-50s it=%3u C=%.1e dlam=%.1e sin=%.1e (<= %.1e) res=%.1e dphi=%.1e", tag, name.c_str(),
                 o.iterations, double(v.c_err), double(v.lam_err), double(v.sin_theta), double(v.sin_bound),
                 double(v.residual), double(v.phase_err));
+    if (v.e2e_bound > 0) std::printf(" e2e=%.1e (<= %.1e)", double(v.e2e_sin), double(v.e2e_bound));
+    std::printf("\n");
 }
 
 }  // namespace tceig_test

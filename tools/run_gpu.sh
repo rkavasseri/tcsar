@@ -19,7 +19,8 @@ if command -v hipcc >/dev/null 2>&1 && { command -v rocminfo >/dev/null 2>&1 || 
   fftlib=-lhipfft
   eiglibs=(-lhipblas -lhipsolver)
   bf16=-DTCFFT_TEST_BF16   # MFMA bf16 on gfx90a/gfx942/gfx950
-  case "$arch" in gfx90a|gfx942|gfx950) ;; *) echo "warning: $arch has no MFMA; matrix path will not compile"; bf16="";; esac
+  nomma=""
+  case "$arch" in gfx90a|gfx942|gfx950) ;; *) echo "warning: $arch has no MFMA; tcfft matrix path will not compile, tceig built vector-only"; bf16=""; nomma=-DTCEIG_NO_MATRIX;; esac
 elif command -v nvcc >/dev/null 2>&1; then
   backend=nvidia
   cc="$(nvidia-smi --query-gpu=compute_cap --format=csv,noheader | head -1 | tr -d .)"
@@ -28,6 +29,7 @@ elif command -v nvcc >/dev/null 2>&1; then
   fftlib=-lcufft
   eiglibs=(-lcublas -lcusolver)
   bf16=""; [ "$cc" -ge 80 ] && bf16=-DTCFFT_TEST_BF16
+  nomma=""; [ "$cc" -lt 70 ] && nomma=-DTCEIG_NO_MATRIX
 else
   echo "no hipcc or nvcc found"; exit 2
 fi
@@ -59,9 +61,9 @@ status=0
 build tcfft_device_test "$root/tcfft/tests/device_test.cu" $bf16 || status=1
 build k3_device_test "$root/src/k3_fastconv/tests/device_test.cu" $bf16 || status=1
 build k3_bench "$root/src/k3_fastconv/bench/bench_rangecomp.cu" $fftlib || status=1
-build tceig_device_test "$root/tceig/tests/device_test.cu" || status=1
-build tceig_bench "$root/tceig/bench/bench_phase_link.cu" "${eiglibs[@]}" || status=1
-build tceig_profile "$root/tceig/bench/profile_phases.cu" || status=1
+build tceig_device_test "$root/tceig/tests/device_test.cu" $bf16 $nomma || status=1
+build tceig_bench "$root/tceig/bench/bench_phase_link.cu" $nomma "${eiglibs[@]}" || status=1
+build tceig_profile "$root/tceig/bench/profile_phases.cu" $nomma || status=1
 [ $status -ne 0 ] && { echo "build failures; see $out"; exit 1; }
 
 for t in tcfft_device_test k3_device_test tceig_device_test; do

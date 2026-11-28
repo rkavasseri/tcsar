@@ -1,6 +1,11 @@
 cmake_minimum_required(VERSION 3.24)
 project(tcsar LANGUAGES CXX)
 
+# Host emulation tests (MMA tile emulation especially) are slow unoptimized.
+if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+  set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
+endif()
+
 # Top-level build: adds each sub-library that is present.
 #   cmake -S . -B build                                          # host tests
 #   cmake -S . -B build -DTCFFT_CUDA=ON -DCMAKE_CUDA_ARCHITECTURES=75

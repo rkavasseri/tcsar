@@ -31,8 +31,19 @@ namespace w = nvcuda::wmma;
 struct acc_t { w::fragment<w::accumulator, 16, 16, 16, float> f; };
 template <class In> struct a_t { w::fragment<w::matrix_a, 16, 16, 16, In, w::row_major> f; };
 template <class In> struct b_t { w::fragment<w::matrix_b, 16, 16, 16, In, w::row_major> f; };
+// A stored column-major: A[i][k] = p[k * ld + i].
+template <class In> struct a_col_t { w::fragment<w::matrix_a, 16, 16, 16, In, w::col_major> f; };
 
 __device__ TCCORE_FORCEINLINE void zero(acc_t& c) { w::fill_fragment(c.f, 0.0f); }
+template <class In>
+__device__ TCCORE_FORCEINLINE void load_a_col(a_col_t<In>& a, const In* p, unsigned ld) { w::load_matrix_sync(a.f, p, ld); }
+template <class In>
+__device__ TCCORE_FORCEINLINE void mma(acc_t& c, const a_col_t<In>& a, const b_t<In>& b) { w::mma_sync(c.f, a.f, b.f, c.f); }
+// c += s * a (same fragment layout, so elementwise is valid).
+__device__ TCCORE_FORCEINLINE void add_scaled(acc_t& c, const acc_t& a, float s) {
+#pragma unroll
+    for (int i = 0; i < c.f.num_elements; ++i) c.f.x[i] += s * a.f.x[i];
+}
 template <class In>
 __device__ TCCORE_FORCEINLINE void load_a(a_t<In>& a, const In* p, unsigned ld) { w::load_matrix_sync(a.f, p, ld); }
 template <class In>
@@ -64,6 +75,8 @@ template <> struct vec<bf16> { using type = short4_t; };
 struct acc_t { float4_t v; };
 template <class In> struct a_t { typename vec<In>::type v; };
 template <class In> struct b_t { typename vec<In>::type v; };
+// A stored column-major: A[i][k] = p[k * ld + i]. Same register layout as a_t.
+template <class In> struct a_col_t { typename vec<In>::type v; };
 
 __device__ TCCORE_FORCEINLINE unsigned lane_id() { return threadIdx.x % 64u; }
 template <class In>
@@ -85,6 +98,12 @@ __device__ TCCORE_FORCEINLINE void load_b(b_t<In>& b, const In* p, unsigned ld) 
     for (int t = 0; t < 4; ++t) b.v[t] = elem(p[(k0 + t) * ld + j]);
 }
 template <class In>
+__device__ TCCORE_FORCEINLINE void load_a_col(a_col_t<In>& a, const In* p, unsigned ld) {
+    const unsigned l = lane_id(), i = l % 16, k0 = 4 * (l / 16);
+#pragma unroll
+    for (int t = 0; t < 4; ++t) a.v[t] = elem(p[(k0 + t) * ld + i]);
+}
+template <class In>
 __device__ TCCORE_FORCEINLINE void mma(acc_t& c, const a_t<In>& a, const b_t<In>& b) {
 #if defined(TCCORE_HAS_MFMA)
     if constexpr (__is_same(In, f16)) c.v = __builtin_amdgcn_mfma_f32_16x16x16f16(a.v, b.v, c.v, 0, 0, 0);
@@ -93,7 +112,12 @@ __device__ TCCORE_FORCEINLINE void mma(acc_t& c, const a_t<In>& a, const b_t<In>
     static_assert(sizeof(In) == 0, "tccore::mma needs MFMA (gfx90a, gfx942, gfx950)");
 #endif
 }
+template <class In>
+__device__ TCCORE_FORCEINLINE void mma(acc_t& c, const a_col_t<In>& a, const b_t<In>& b) {
+    mma(c, reinterpret_cast<const a_t<In>&>(a), b);
+}
 __device__ TCCORE_FORCEINLINE void scale(acc_t& c, float s) { c.v *= s; }
+__device__ TCCORE_FORCEINLINE void add_scaled(acc_t& c, const acc_t& a, float s) { c.v += s * a.v; }
 __device__ TCCORE_FORCEINLINE void store(float* p, const acc_t& c, unsigned ld, layout l) {
     const unsigned ln = lane_id(), j = ln % 16, i0 = 4 * (ln / 16);
 #pragma unroll
@@ -109,6 +133,7 @@ constexpr unsigned lanes = 64;
 struct acc_t { float v[16][16]; };
 template <class In> struct a_t { float v[16][16]; };
 template <class In> struct b_t { float v[16][16]; };
+template <class In> struct a_col_t { float v[16][16]; };
 
 inline void zero(acc_t& c) {
     for (auto& r : c.v) for (float& x : r) x = 0;
@@ -123,7 +148,20 @@ inline void load_b(b_t<In>& b, const In* p, unsigned ld) {
     for (unsigned k = 0; k < 16; ++k)
         for (unsigned j = 0; j < 16; ++j) b.v[k][j] = format<In>::widen(p[k * ld + j]);
 }
+template <class In>
+inline void load_a_col(a_col_t<In>& a, const In* p, unsigned ld) {
+    for (unsigned i = 0; i < 16; ++i)
+        for (unsigned k = 0; k < 16; ++k) a.v[i][k] = format<In>::widen(p[k * ld + i]);
+}
+inline void add_scaled(acc_t& c, const acc_t& a, float s) {
+    for (unsigned i = 0; i < 16; ++i)
+        for (unsigned j = 0; j < 16; ++j) c.v[i][j] += s * a.v[i][j];
+}
 // Products of 16-bit values are exact in fp32; the sum is rounded once.
+template <class In>
+inline void mma(acc_t& c, const a_col_t<In>& a, const b_t<In>& b) {
+    mma(c, reinterpret_cast<const a_t<In>&>(a), b);
+}
 template <class In>
 inline void mma(acc_t& c, const a_t<In>& a, const b_t<In>& b) {
     for (unsigned i = 0; i < 16; ++i)
