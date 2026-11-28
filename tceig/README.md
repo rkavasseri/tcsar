@@ -273,20 +273,22 @@ small.
   idle.
 - At N = 64, HERK takes about 41% and is the natural target for matrix cores.
 
-## Next
-1. **Measure FP16x3 HERK with the new defaults** (register Jacobi and cap) on
-   AMD. The bench now includes it.
-2. **Faster convergence for low coherence:** about 36 iterations at N = 64
-   is now the largest cost there. Try a larger basis or Chebyshev filtering.
-3. **Partial-spectrum baseline** (rocSOLVER `heevx` or MAGMA).
-4. **NVIDIA:** confirm the new solver variants on a T4. Colab dropped three
-   times today.
+## Status against the milestones (docs/DESIGN.md §7)
+- **E1** (fused HERK + subspace iteration, leading K vectors, N = 16–128):
+  met for **N = 16–64**. N = 128 is open: C alone takes 128 KiB at FP32, so
+  it needs packed or register-distributed storage (gfx950 has 160 KiB LDS).
+- **E2** (≥2× over MAGMA batched full `heevj` on the phase-linking shape): the
+  covariance build on matrix cores is done, and the kernel is 3–37× faster
+  than hipSOLVER `heevjBatched`. **MAGMA itself has not been measured.**
+  - The bench now also times rocSOLVER `cheevx_strided_batched` for the
+    leading pair only (`-DTCEIG_BENCH_ROCSOLVER`, on by default in
+    `tools/run_gpu.sh` for AMD). This is the fairest vendor comparison,
+    because it, like the fused kernel, skips the full spectrum.
+  - `run_gpu.sh` records whether MAGMA is installed. A MAGMA baseline gets
+    wired once a host has it.
+- **E3** (full Jacobi) stays gated on E2.
 
-Note: upstream clang (`tcfft/tools/codegen_check.sh`, now call-free) predicts
-the direction of VGPR changes but not ROCm hipcc's numbers (80 vs 135 VGPRs).
-Use the `build_*.log` from a real hipcc run for absolute counts.
-4. **Faster convergence for low coherence:** a larger basis or Chebyshev
-   filtering.
-5. **Partial-spectrum baseline:** rocSOLVER `heevx`/`heevdx`, or MAGMA
-   batched, to separate the fusion gain from the gain of computing fewer
-   eigenpairs.
+**Deferred on purpose (tuning, not milestones):** convergence acceleration
+for low coherence (Chebyshev filtering or a larger basis; about 36 iterations
+at N = 64), FP16x3 with the register Jacobi, and the NVIDIA re-check of the
+low-register variants.

@@ -3,6 +3,8 @@
 // builds today from hipBLAS + hipSOLVER (AMD) or cuBLAS + cuSOLVER (NVIDIA):
 //   gather windows -> CgemmStridedBatched (Z Z^H / W) -> normalize ->
 //   CheevjBatched (full EVD) -> extract leading vector phasors
+// With -DTCEIG_BENCH_ROCSOLVER (AMD, -lrocsolver -lrocblas) also times a
+// partial-spectrum vendor baseline: rocSOLVER cheevx for the leading pair only.
 // Fused variants: defaults (register Jacobi, 4x4 HERK tiles, AMD register
 // cap), FP16x3 matrix-core HERK, uncapped (AMD), and the low-register
 // alternatives (LDS Jacobi + 2x2 tiles, parallel Jacobi).
@@ -18,6 +20,11 @@
 #define HIPBLAS_V2 1
 #include <hipblas/hipblas.h>
 #include <hipsolver/hipsolver.h>
+#if defined(TCEIG_BENCH_ROCSOLVER)
+// Partial-spectrum baseline: rocSOLVER heevx (eigenpairs selected by index),
+// strided batched. Built only when the rocSOLVER headers/libraries link.
+#include <rocsolver/rocsolver.h>
+#endif
 #define RT(x) hip##x
 using vcomplex = hipFloatComplex;
 #define BL_HANDLE hipblasHandle_t
@@ -119,6 +126,18 @@ __global__ void normalize(const cf* R, cf* C, unsigned n, std::size_t count) {
     C[e] = {R[e].re * s, R[e].im * s};
 }
 // Leading eigenvector = last column (eigenvalues ascending) -> date-0 referenced phasors.
+// Phasors of one stored eigenvector per problem: v = V + p * vstride.
+__global__ void extract_vec(const cf* V, unsigned n, std::size_t count, std::size_t vstride, cf* out) {
+    const std::size_t e = std::size_t(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (e >= count * n) return;
+    const std::size_t p = e / n;
+    const unsigned i = unsigned(e % n);
+    const cf* v = V + p * vstride;
+    const cf r = v[0], x = v[i];
+    const cf z = {r.re * x.re + r.im * x.im, r.re * x.im - r.im * x.re};
+    const float m = sqrtf(z.re * z.re + z.im * z.im);
+    out[e] = m > 0 ? cf{z.re / m, z.im / m} : cf{1, 0};
+}
 __global__ void extract(const cf* V, unsigned n, std::size_t count, cf* out) {
     const std::size_t e = std::size_t(blockIdx.x) * blockDim.x + threadIdx.x;
     if (e >= count * n) return;
@@ -297,6 +316,58 @@ static void run(unsigned rows, unsigned cols, unsigned wr, unsigned wc, double g
         std::vector<cf> b(P * N);
         CK(RT(Memcpy)(b.data(), dvph, b.size() * sizeof(cf), RT(MemcpyDeviceToHost)));
         phase_diff(ref_ph, b, N, p50, p99);
+#if defined(TCEIG_BENCH_ROCSOLVER)
+        {
+            // Same formation (gather + CGEMM + normalize), then rocSOLVER heevx for
+            // the leading eigenpair only (index N of N, ascending order).
+            rocblas_handle rh;
+            if (rocblas_create_handle(&rh) == rocblas_status_success) {
+                cf* Zo;
+                float* Wv;
+                int *nev, *ifail, *info2;
+                CK(RT(Malloc)(&Zo, chunk * N * sizeof(cf)));
+                CK(RT(Malloc)(&Wv, chunk * N * sizeof(float)));
+                CK(RT(Malloc)(&nev, chunk * sizeof(int)));
+                CK(RT(Malloc)(&ifail, chunk * N * sizeof(int)));
+                CK(RT(Malloc)(&info2, chunk * sizeof(int)));
+                rocblas_status rs = rocblas_status_success;
+                auto pstage = [&](std::size_t first, std::size_t cnt, int which) {
+                    if (which & 1) stage(first, cnt, 1);
+                    if (which & 2) {
+                        rs = rocsolver_cheevx_strided_batched(
+                            rh, rocblas_evect_original, rocblas_erange_index, rocblas_fill_lower, rocblas_int(N),
+                            reinterpret_cast<rocblas_float_complex*>(C), rocblas_int(N), rocblas_stride(N) * N, 0.0f, 0.0f,
+                            rocblas_int(N), rocblas_int(N), 0.0f, nev, Wv, rocblas_stride(N),
+                            reinterpret_cast<rocblas_float_complex*>(Zo), rocblas_int(N), rocblas_stride(N), ifail,
+                            rocblas_stride(N), info2, rocblas_int(cnt));
+                        extract_vec<<<blocks(cnt * N), 256>>>(Zo, N, cnt, N, dvph + first * N);
+                    }
+                };
+                auto pall = [&](int which) {
+                    for (std::size_t f = 0; f < P; f += chunk) pstage(f, std::min(chunk, P - f), which);
+                };
+                const double t_part = median_ms([&] { pall(3); });
+                const double t_part_eig = t_part - t_gemm;
+                int bad = 0;
+                std::vector<int> hi(std::min(chunk, P)), hn(std::min(chunk, P));
+                CK(RT(Memcpy)(hi.data(), info2, hi.size() * sizeof(int), RT(MemcpyDeviceToHost)));
+                CK(RT(Memcpy)(hn.data(), nev, hn.size() * sizeof(int), RT(MemcpyDeviceToHost)));
+                for (std::size_t k = 0; k < hi.size(); ++k) bad += hi[k] != 0 || hn[k] != 1;
+                std::vector<cf> bp(P * N);
+                CK(RT(Memcpy)(bp.data(), dvph, bp.size() * sizeof(cf), RT(MemcpyDeviceToHost)));
+                double q50 = 0, q99 = 0;
+                phase_diff(ref_ph, bp, N, q50, q99);
+                std::printf("{\"bench\":\"phase_link\",\"impl\":\"vendor_partial\",\"N\":%u,\"window\":\"%ux%u\","
+                            "\"pixels\":%zu,\"g0\":%.2f,\"ginf\":%.2f,\"tau\":%.1f,"
+                            "\"vendor\":\"hipblas+rocsolver(cheevx_strided_batched, leading pair)\",\"status\":%d,"
+                            "\"ms\":%.4f,\"form_ms\":%.4f,\"eig_ms\":%.4f,\"info_or_nev_bad\":%d,"
+                            "\"dphi_p50_vs_fp32\":%.2e,\"dphi_p99_vs_fp32\":%.2e}\n",
+                            N, wr, wc, P, g0, ginf, tau, int(rs), t_part, t_gemm, t_part_eig, bad, q50, q99);
+                (void)RT(Free)(Zo); (void)RT(Free)(Wv); (void)RT(Free)(nev); (void)RT(Free)(ifail); (void)RT(Free)(info2);
+                rocblas_destroy_handle(rh);
+            }
+        }
+#endif
         (void)RT(Free)(Z); (void)RT(Free)(R); (void)RT(Free)(C); (void)RT(Free)(lam); (void)RT(Free)(info); (void)RT(Free)(work);
     }
     std::printf("{\"bench\":\"phase_link\",\"impl\":\"vendor\",\"N\":%u,\"window\":\"%ux%u\",\"pixels\":%zu,"

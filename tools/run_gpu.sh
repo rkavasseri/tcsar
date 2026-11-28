@@ -43,6 +43,7 @@ mkdir -p "$out"
     cat /opt/rocm/.info/version 2>/dev/null; hipcc --version 2>&1 | head -3
     rocminfo 2>/dev/null | grep -E "Marketing Name|Compute Unit|Wavefront Size|gfx" | sort -u | head -12
     rocm-smi --showproductname 2>/dev/null | head -8
+    echo "magma: $(ls -d /opt/rocm/magma /usr/local/magma /opt/magma 2>/dev/null | head -1; pkg-config --modversion magma 2>/dev/null) (baseline not wired; see tceig/README)"
   else
     nvidia-smi --query-gpu=name,compute_cap,driver_version,memory.total --format=csv; nvcc --version | tail -2
   fi
@@ -62,7 +63,13 @@ build tcfft_device_test "$root/tcfft/tests/device_test.cu" $bf16 || status=1
 build k3_device_test "$root/src/k3_fastconv/tests/device_test.cu" $bf16 || status=1
 build k3_bench "$root/src/k3_fastconv/bench/bench_rangecomp.cu" $fftlib || status=1
 build tceig_device_test "$root/tceig/tests/device_test.cu" $bf16 $nomma || status=1
-build tceig_bench "$root/tceig/bench/bench_phase_link.cu" $nomma "${eiglibs[@]}" || status=1
+if [ "$backend" = amd ]; then
+  # Partial-spectrum baseline (rocSOLVER heevx) when it links; plain bench otherwise.
+  build tceig_bench "$root/tceig/bench/bench_phase_link.cu" $nomma -DTCEIG_BENCH_ROCSOLVER "${eiglibs[@]}" -lrocsolver -lrocblas \
+    || { echo "   rocSOLVER heevx baseline did not build; building without it"; build tceig_bench "$root/tceig/bench/bench_phase_link.cu" $nomma "${eiglibs[@]}" || status=1; }
+else
+  build tceig_bench "$root/tceig/bench/bench_phase_link.cu" $nomma "${eiglibs[@]}" || status=1
+fi
 build tceig_profile "$root/tceig/bench/profile_phases.cu" $nomma || status=1
 [ $status -ne 0 ] && { echo "build failures; see $out"; exit 1; }
 
