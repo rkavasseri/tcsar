@@ -76,7 +76,41 @@ These hold in every test so far, against a long-double cyclic-Jacobi EVD
 - T4 device: 196 of 196 pass (`tests/device_test.cu`), including fused phase
   linking on synthetic images, with every pixel converging.
 
-## T4 results (correctness proxy; the target is MI300X)
+## AMD Instinct MI355X results (gfx950, ROCm 7.2, 2026-11-28)
+Device test: 196 of 196 pass. Benchmark: 131,072 pixels. The vendor pipeline
+is hipBLAS `CgemmStridedBatched` + hipSOLVER `CheevjBatched` (rocSOLVER) plus
+helper kernels. Every fused pixel converged, and hipSOLVER reported no
+failures.
+
+| N | window | moderate coherence | | | low coherence | | |
+|---|---|---|---|---|---|---|---|
+| | | fused | vendor | speedup | fused | vendor | speedup |
+| 16 | 7×7 | 4.40 ms | 19.9 ms | **4.5×** | 8.82 ms | 19.7 ms | **2.2×** |
+| 32 | 9×9 | 11.4 ms | 161 ms | **14.1×** | 27.0 ms | 155 ms | **5.7×** |
+| 48 | 11×11 | 19.3 ms | 762 ms | **39.5×** | 48.6 ms | 758 ms | **15.6×** |
+| 64 | 11×15 | 36.6 ms | 1624 ms | **44.4×** | 108 ms | 1620 ms | **15.0×** |
+
+Coherence settings are as in the T4 table below.
+
+**What the comparison means:**
+- The vendor time is about 98% `heevjBatched`. It computes the full spectrum,
+  while the fused kernel computes only the leading K eigenpairs. That choice
+  is the point of the design, but it means much of the speedup comes from
+  doing less work, not only from fusion.
+- Phase agreement with hipSOLVER is p99 1–2e-5 rad at moderate coherence and
+  1e-4 to 1.3e-3 rad at low coherence, where the eigengap is small.
+
+**Resources:** 200 VGPRs, 0 scratch, 2 waves/SIMD.
+
+**Profile** (`results/amd/tcsar-mi355x_gfx950_20261128T1348Z/tceig_profile.txt`):
+- At N = 16 the serial 4×4 Jacobi takes 62% of the time; HERK takes 25%.
+- At N = 64 HERK takes 45% and the Jacobi 19%.
+- So the next wins are the same as on the T4: put several problems in each
+  block (or run the B×B work across a wave), and move HERK to MFMA (E2).
+
+Raw data: `../results/amd/tcsar-mi355x_gfx950_20261128T1348Z/`.
+
+## T4 results (NVIDIA correctness proxy)
 Benchmark: `bench/bench_phase_link.cu --small`, 8192 pixels. The vendor
 pipeline is cuBLAS `CgemmStridedBatched` + cuSOLVER `CheevjBatched` plus
 helper kernels, timed as median of 11. Both pipelines' phases agree to a p99
@@ -108,12 +142,11 @@ small.
   idle.
 - At N = 64, HERK takes about 41% and is the natural target for matrix cores.
 
-## Next (on MI300X)
-1. **Correctness:** the first `tools/run_gpu.sh` run must pass the device test
-   on gfx942.
-2. **Registers:** the stub codegen shows about 200–236 VGPRs on gfx942, so
-   occupancy is one wave per SIMD. Check the real `hipcc` resource usage and
-   bound it with `__launch_bounds__` / `amdgpu_waves_per_eu` if needed.
+## Next
+1. **gfx942:** run on MI300X/MI325X when capacity allows. gfx950 already
+   passes.
+2. **Occupancy:** 200 VGPRs give 2 waves/SIMD. Try bounding with
+   `amdgpu_waves_per_eu`.
 3. **Several problems per block for N ≤ 32:** the serial B×B work then runs on
    several threads at once, and LDS is used fully.
 4. **E2:** HERK and the projections on MFMA (FP16x3/BF16x3 split, as in

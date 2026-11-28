@@ -1,5 +1,25 @@
 # Running on AMD (MI300X / MI350-class)
 
+## Access preflight — November 27, 2026
+
+The PAT in this checkout's `.env` authenticates against
+`https://api.devcloud.amd.com/v2/`; the account is active and no instances exist.
+The catalog advertises one- and eight-GPU MI300X configurations, but both have
+empty region lists and no region lists a GPU SKU. The read-only check therefore
+found no eligible GPU region for this account. No launch was attempted.
+This does not distinguish temporary capacity, account entitlement or an API
+catalog issue, and does not establish a global service outage.
+
+Refresh without displaying credentials:
+
+```sh
+python3 tools/amd_preflight.py --output results/amd/preflight.json
+```
+
+The next hardware target is **one MI300X (gfx942), 192 GiB**, starting with
+`tools/run_gpu.sh --small`. AMD MFMA correctness must pass before accepting
+performance results. AMD execution and speedup claims remain pending.
+
 ## Access
 Any ROCm 6.x host with a CDNA3/CDNA4 GPU (gfx942 / gfx950) works. One option
 is the AMD Developer Cloud or AMD AI Developer Program credits (MI300X
@@ -24,7 +44,7 @@ about 6 GB of device memory for the full sizes.
 
 ## What the first session must establish
 1. **MFMA lane layout:** the `tcfft_device_test` matrix rows (`mma`) pass on
-   gfx942. Until now this was compile-checked only.
+   gfx942. (Verified on gfx950/MI355X on 2026-11-28; gfx942 still pending.)
 2. **K3 headline:** fused range compression vs hipFFT/rocFFT pipelines
    (`k3_bench.jsonl`, `speedup_vs_best_vendor`).
 3. **tceig headline:** fused phase linking vs hipBLAS + hipSOLVER
@@ -38,3 +58,20 @@ about 6 GB of device memory for the full sizes.
 
 Copy the results directory back, or commit it, so the numbers are recorded
 alongside the code.
+
+## Runs so far
+- **2026-11-28, MI355X (gfx950), ROCm 7.2**, DigitalOcean AMD Developer Cloud
+  (`gpu-mi355x1-288gb-spot`, image `amddevelopercloud-rocm72software`):
+  - all correctness checks pass, including all 106 tcfft matrix-core (MFMA)
+    rows;
+  - K3 is 1.5–1.8× faster than the best hipFFT pipeline;
+  - tceig is 2.2–44× faster than hipBLAS + hipSOLVER `heevjBatched`.
+
+  Results: `results/amd/tcsar-mi355x_gfx950_20261128T1348Z/`.
+
+  The image's login shell prints a first-boot banner (which breaks `scp`)
+  until setup finishes, and `/opt/rocm/bin` is not on PATH for non-interactive
+  SSH. Use `export PATH=/opt/rocm/bin:$PATH`. `amdgpu-arch` is absent, so the
+  script falls back to `offload-arch`.
+- gfx942 (MI300X/MI325X) is still to be run. No single-GPU capacity was
+  available on 2026-11-27/28.

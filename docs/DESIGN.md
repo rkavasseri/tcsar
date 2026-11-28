@@ -5,11 +5,12 @@
 > make repeated HBM round trips. We measure against rocFFT/hipFFT,
 > rocSOLVER and MAGMA on MI300X/MI350, not against cuFFT. NVIDIA GPUs serve
 > as correctness CI. Build order:
-> 1. K3 fused range compression (built; see `src/k3_fastconv`).
+> 1. K3 fused range compression (built; see `src/k3_fastconv`). MI355X:
+>    1.5–1.8× faster than the best hipFFT pipeline.
 > 2. Fused RDA azimuth path.
 > 3. `tceig` fused covariance and leading eigenvector (phase linking).
->    E1 built (FP32; see `tceig/README.md`). T4 vs cuBLAS + cuSOLVER
->    heevjBatched: 2.7–6.5× at N = 32; 0.8–1.3× at N = 16.
+>    E1 built (FP32; see `tceig/README.md`). MI355X vs hipBLAS + hipSOLVER
+>    heevjBatched: 4.5–44× (moderate coherence), 2.2–15.6× (low), N = 16–64.
 > 4. Back-projection: K8, then K4.
 >
 > F2 showed that standalone batched FFTs are memory-bound. Matrix cores pay

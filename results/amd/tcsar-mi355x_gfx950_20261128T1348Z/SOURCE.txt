@@ -1,0 +1,2 @@
+source: git archive of b9fc40e (no .git on the droplet, so env.txt shows an empty git line)
+host: DigitalOcean AMD Developer Cloud, gpu-mi355x1-288gb-spot, mem1, image amddevelopercloud-rocm72software
