@@ -14,9 +14,9 @@ using namespace rda_test;
 static int failures = 0, total = 0;
 
 template <unsigned N, class P>
-static void run_case(const char* label, double l2_bound) {
-    const geometry g = lband(N, 128);
-    const std::vector<target> ts = {{1024.0, 40.0, 1.0}, {900.0, 70.3, 0.5}, {1150.0, 100.6, 0.25}};
+static void run_case(const char* label, double l2_bound, unsigned n_rg = 128, double far_target = 100.6) {
+    const geometry g = lband(N, n_rg);
+    const std::vector<target> ts = {{1024.0, 40.0, 1.0}, {900.0, 70.3, 0.5}, {1150.0, far_target, 0.25}};
     const auto s = simulate(g, ts);
     const auto rd = to_range_doppler(g, s);
     std::vector<float> table(tcsar::rda::table_size);
@@ -64,6 +64,9 @@ int main() {
     run_case<2048, tcfft::FP32>("fp32", 1e-6);
     run_case<2048, tcfft::FP16x3>("fp16x3", 1e-6);
     run_case<4096, tcfft::FP32>("fp32", 1e-6);
+    // Same scenario as tests/device_test.cu (caught an FP32-shift bin-flip issue).
+    run_case<2048, tcfft::FP32>("fp32", 1e-6, 160, 120.6);
+    run_case<4096, tcfft::FP32>("fp32", 1e-6, 160, 120.6);
     std::printf("%d / %d passed\n", total - failures, total);
     return failures ? EXIT_FAILURE : EXIT_SUCCESS;
 }

@@ -72,15 +72,14 @@ struct bin_params {
 };
 
 // Per-Doppler-bin coefficients, computed once per geometry (like K3's filter
-// spectrum): D(f) depends only on the bin, so the per-sample work is one FP32
+// spectrum): D(f) depends only on the bin, so the per-sample work is one FP64
 // multiply for the migration and one FP64 multiply-add for the phase.
 //   shift_px(r)  = R0(r) * shift_per_m          R0(r) = r_near + r dr
 //   phase/pi(r)  = ph0 + r * ph_per_bin  (mod 2)
 struct doppler_coef {
-    float shift_per_m;  // (1/D - 1) / dr
-    float pad;
-    double ph0;         // 4 r_near (D - 1) / lambda
-    double ph_per_bin;  // 4 dr (D - 1) / lambda
+    double shift_per_m;  // (1/D - 1) / dr  (FP64: an FP32 shift flips 1/64-px interpolation bins)
+    double ph0;          // 4 r_near (D - 1) / lambda
+    double ph_per_bin;   // 4 dr (D - 1) / lambda
 };
 
 TCCORE_HD inline doppler_coef coef(const geometry& g, unsigned i) {
@@ -88,14 +87,14 @@ TCCORE_HD inline doppler_coef coef(const geometry& g, unsigned i) {
     const double x = (g.wavelength * f / (2.0 * g.velocity)) * (g.wavelength * f / (2.0 * g.velocity));
     const double d = sqrt_d(1.0 - x);
     const double dm1 = -x / (1.0 + d);  // D - 1, without cancellation
-    return {float((1.0 / d - 1.0) / g.dr), 0.0f, 4.0 * g.r_near * dm1 / g.wavelength, 4.0 * g.dr * dm1 / g.wavelength};
+    return {(1.0 / d - 1.0) / g.dr, 4.0 * g.r_near * dm1 / g.wavelength, 4.0 * g.dr * dm1 / g.wavelength};
 }
 
 TCCORE_HD inline bin_params params(const geometry& g, const doppler_coef& c, unsigned r) {
-    const float r0 = float(g.r_near + double(r) * g.dr);
+    const double r0 = g.r_near + double(r) * g.dr;
     double ph = c.ph0 + double(r) * c.ph_per_bin;
     ph -= 2.0 * floor_d(ph * 0.5 + 0.5);
-    return {double(r0 * c.shift_per_m), float(ph)};
+    return {r0 * c.shift_per_m, float(ph)};
 }
 
 // Direct evaluation (no table), used by host reference helpers.
