@@ -240,6 +240,13 @@ static void run(unsigned rows, unsigned cols, unsigned wr, unsigned wc, double g
     fr.push_back(time_fused<EM>("fp16x3herk", dstack, img, wr, wc, P, dph, dlam, dit));
     using EMP = t::Block<t::Size<N>, t::Vectors<1>, t::HerkPrec<t::FP16x3>, t::ProblemsPerBlock<EM::auto_problems>>;
     if (EMP::problems > 1) fr.push_back(time_fused<EMP>("fp16x3herk_packed", dstack, img, wr, wc, P, dph, dlam, dit));
+#if defined(TCCORE_BACKEND_HIP)
+    // Register cap: ask for >= 4 waves/SIMD (<= 128 VGPRs).
+    using EMW = t::Block<t::Size<N>, t::Vectors<1>, t::HerkPrec<t::FP16x3>, t::MinWavesPerEU<4>>;
+    fr.push_back(time_fused<EMW>("fp16x3herk_w4", dstack, img, wr, wc, P, dph, dlam, dit));
+    using E1W = t::Block<t::Size<N>, t::Vectors<1>, t::MinWavesPerEU<4>>;
+    fr.push_back(time_fused<E1W>("fp32_w4", dstack, img, wr, wc, P, dph, dlam, dit));
+#endif
 #endif
     // Reference for agreement checks: FP32 phases.
     const std::vector<cf> ref_ph = fr[0].phases;

@@ -16,4 +16,9 @@ using F32 = Block<Size<32>, Vectors<1>, HerkPrec<FP16x3>>;
 using F64 = Block<Size<64>, Vectors<1>, HerkPrec<FP16x3>>;
 using B48 = Block<Size<48>, Vectors<1>, HerkPrec<BF16x3>, LdsBudget<64 * 1024>>;
 PL(F16) PL(F32) PL(F64) PL(B48)
+// Register cap experiment: 4 waves/SIMD -> <= 128 VGPRs.
+using F16w4 = Block<Size<16>, Vectors<1>, HerkPrec<FP16x3>, MinWavesPerEU<4>>;
+using F64w4 = Block<Size<64>, Vectors<1>, HerkPrec<FP16x3>, MinWavesPerEU<4>>;
+using V32w4 = Block<Size<32>, Vectors<1>, MinWavesPerEU<4>>;
+PL(F16w4) PL(F64w4) PL(V32w4)
 #endif

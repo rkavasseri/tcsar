@@ -1,0 +1,183 @@
+backend: amd
+arch: gfx950
+host: tcsar-mi355x
+Sat Nov 28 15:48:24 UTC 2026
+git:  0 uncommitted
+7.2.0
+HIP version: 7.2.26015-fc0010cf6a
+AMD clang version 22.0.0git (https://github.com/RadeonOpenCompute/llvm-project roc-7.2.0 26014 7b800a19466229b8479a78de19143dc33c3ab9b5)
+Target: x86_64-unknown-linux-gnu
+      Name:                    amdgcn-amd-amdhsa--gfx9-4-generic:sramecc+:xnack-
+      Name:                    amdgcn-amd-amdhsa--gfx950:sramecc+:xnack-
+  Compute Unit:            24                                 
+  Compute Unit:            256                                
+  Marketing Name:          AMD EPYC 9575F 64-Core Processor   
+  Marketing Name:          AMD Instinct MI355X VF             
+  Name:                    gfx950                             
+  Wavefront Size:          64(0x40)                           
+
+
+============================ ROCm System Management Interface ============================
+====================================== Product Info ======================================
+GPU[0]		: Card Series: 		AMD Instinct MI355X VF
+GPU[0]		: Card Model: 		0x75b3
+GPU[0]		: Card Vendor: 		Advanced Micro Devices, Inc. [AMD/ATI]
+GPU[0]		: Card SKU: 		N/A
+== build tcfft_device_test
+   lines mentioning spill/scratch: 219
+== build k3_device_test
+   lines mentioning spill/scratch: 45
+== build k3_bench
+   lines mentioning spill/scratch: 45
+== build tceig_device_test
+   lines mentioning spill/scratch: 150
+== build tceig_bench
+   lines mentioning spill/scratch: 153
+== build tceig_profile
+   lines mentioning spill/scratch: 198
+== run tcfft_device_test
+device: AMD Instinct MI355X VF, warp/wave size 64
+all device checks passed
+   ok lines: 215, rc=0
+== run k3_device_test
+all K3 device checks passed
+   ok lines: 10, rc=0
+== run tceig_device_test
+301 / 301 passed
+   ok lines: 25, rc=0
+== benchmark K3 (fused range compression vs vendor FFT pipelines)
+{"gpu":"AMD Instinct MI355X VF","workload":"short_pulse","rows":8192,"nx":4096,"taps":512,"impl":"hipfft_full_nfft8192","median_ms":0.9844,"Msamples_per_s":34086.6,"speedup_vs_best_vendor":0.841,"rel_l2_vs_fused_fp32":2.58e-07}
+{"gpu":"AMD Instinct MI355X VF","workload":"short_pulse","rows":8192,"nx":4096,"taps":512,"impl":"hipfft_ols_N2048","median_ms":0.8274,"Msamples_per_s":40552.9,"speedup_vs_best_vendor":1.000,"rel_l2_vs_fused_fp32":2.88e-07}
+{"gpu":"AMD Instinct MI355X VF","workload":"short_pulse","rows":8192,"nx":4096,"taps":512,"impl":"fused_fp32_N4096","median_ms":0.7226,"Msamples_per_s":46434.5,"speedup_vs_best_vendor":1.145,"rel_l2_vs_fused_fp32":0.00e+00}
+{"gpu":"AMD Instinct MI355X VF","workload":"short_pulse","rows":8192,"nx":4096,"taps":512,"impl":"fused_fp32_N2048","median_ms":0.4573,"Msamples_per_s":73382.8,"speedup_vs_best_vendor":1.810,"rel_l2_vs_fused_fp32":2.46e-07}
+{"gpu":"AMD Instinct MI355X VF","workload":"short_pulse","rows":8192,"nx":4096,"taps":512,"impl":"fused_fp32_N1024","median_ms":0.5509,"Msamples_per_s":60908.9,"speedup_vs_best_vendor":1.502,"rel_l2_vs_fused_fp32":2.56e-07}
+{"gpu":"AMD Instinct MI355X VF","workload":"short_pulse","rows":8192,"nx":4096,"taps":512,"impl":"fused_fp16x3_N4096","median_ms":1.4805,"Msamples_per_s":22664.6,"speedup_vs_best_vendor":0.559,"rel_l2_vs_fused_fp32":3.02e-07}
+{"gpu":"AMD Instinct MI355X VF","workload":"short_pulse","rows":8192,"nx":4096,"taps":512,"impl":"fused_fp16x3_N2048","median_ms":0.5723,"Msamples_per_s":58627.3,"speedup_vs_best_vendor":1.446,"rel_l2_vs_fused_fp32":2.91e-07}
+{"gpu":"AMD Instinct MI355X VF","workload":"long_pulse","rows":4096,"nx":16384,"taps":2048,"impl":"hipfft_full_nfft32768","median_ms":2.6938,"Msamples_per_s":24912.0,"speedup_vs_best_vendor":0.776,"rel_l2_vs_fused_fp32":2.97e-07}
+{"gpu":"AMD Instinct MI355X VF","workload":"long_pulse","rows":4096,"nx":16384,"taps":2048,"impl":"hipfft_ols_N4096","median_ms":2.0894,"Msamples_per_s":32119.0,"speedup_vs_best_vendor":1.000,"rel_l2_vs_fused_fp32":3.05e-07}
+{"gpu":"AMD Instinct MI355X VF","workload":"long_pulse","rows":4096,"nx":16384,"taps":2048,"impl":"fused_fp32_N4096","median_ms":1.3640,"Msamples_per_s":49198.6,"speedup_vs_best_vendor":1.532,"rel_l2_vs_fused_fp32":0.00e+00}
+{"gpu":"AMD Instinct MI355X VF","workload":"long_pulse","rows":4096,"nx":16384,"taps":2048,"impl":"fused_fp16x3_N4096","median_ms":2.9126,"Msamples_per_s":23040.5,"speedup_vs_best_vendor":0.717,"rel_l2_vs_fused_fp32":3.08e-07}
+{"gpu":"AMD Instinct MI355X VF","workload":"wide_swath","rows":2048,"nx":32768,"taps":1024,"impl":"hipfft_full_nfft65536","median_ms":3.0044,"Msamples_per_s":22337.1,"speedup_vs_best_vendor":0.515,"rel_l2_vs_fused_fp32":2.92e-07}
+{"gpu":"AMD Instinct MI355X VF","workload":"wide_swath","rows":2048,"nx":32768,"taps":1024,"impl":"hipfft_ols_N4096","median_ms":1.5467,"Msamples_per_s":43388.8,"speedup_vs_best_vendor":1.000,"rel_l2_vs_fused_fp32":3.02e-07}
+{"gpu":"AMD Instinct MI355X VF","workload":"wide_swath","rows":2048,"nx":32768,"taps":1024,"impl":"fused_fp32_N4096","median_ms":0.9899,"Msamples_per_s":67790.2,"speedup_vs_best_vendor":1.562,"rel_l2_vs_fused_fp32":0.00e+00}
+{"gpu":"AMD Instinct MI355X VF","workload":"wide_swath","rows":2048,"nx":32768,"taps":1024,"impl":"fused_fp32_N2048","median_ms":1.1014,"Msamples_per_s":60928.7,"speedup_vs_best_vendor":1.404,"rel_l2_vs_fused_fp32":2.58e-07}
+{"gpu":"AMD Instinct MI355X VF","workload":"wide_swath","rows":2048,"nx":32768,"taps":1024,"impl":"fused_fp16x3_N4096","median_ms":2.0379,"Msamples_per_s":32931.0,"speedup_vs_best_vendor":0.759,"rel_l2_vs_fused_fp32":2.91e-07}
+{"gpu":"AMD Instinct MI355X VF","workload":"wide_swath","rows":2048,"nx":32768,"taps":1024,"impl":"fused_fp16x3_N2048","median_ms":1.4904,"Msamples_per_s":45027.3,"speedup_vs_best_vendor":1.038,"rel_l2_vs_fused_fp32":3.10e-07}
+== benchmark tceig (fused phase linking vs BLAS + batched heevj)
+{"bench":"phase_link","impl":"vendor","N":16,"window":"7x7","pixels":131072,"g0":0.80,"ginf":0.20,"tau":6.0,"vendor":"hipblas+hipsolver(heevjBatched)","ms":19.9132,"form_ms":4.4441,"eig_ms":15.4749,"info_nonzero":0,"dphi_p50_vs_fp32":2.21e-06,"dphi_p99_vs_fp32":1.08e-05}
+{"bench":"phase_link","impl":"fp32","N":16,"window":"7x7","pixels":131072,"g0":0.80,"ginf":0.20,"tau":6.0,"problems_per_block":1,"threads":64,"lds":8864,"ms":8.0267,"us_per_px":0.06124,"speedup_vs_vendor":2.48,"speedup_vs_fp32":1.00,"iters_mean":6.25,"iters_max":8,"nonconverged":0,"dphi_p99_vs_fp32":0.00e+00}
+{"bench":"phase_link","impl":"fp32_packed","N":16,"window":"7x7","pixels":131072,"g0":0.80,"ginf":0.20,"tau":6.0,"problems_per_block":4,"threads":256,"lds":35360,"ms":9.3116,"us_per_px":0.07104,"speedup_vs_vendor":2.14,"speedup_vs_fp32":0.86,"iters_mean":6.25,"iters_max":8,"nonconverged":0,"dphi_p99_vs_fp32":0.00e+00}
+{"bench":"phase_link","impl":"fp16x3herk","N":16,"window":"7x7","pixels":131072,"g0":0.80,"ginf":0.20,"tau":6.0,"problems_per_block":1,"threads":64,"lds":8864,"ms":7.4140,"us_per_px":0.05656,"speedup_vs_vendor":2.69,"speedup_vs_fp32":1.08,"iters_mean":6.25,"iters_max":8,"nonconverged":0,"dphi_p99_vs_fp32":6.38e-07}
+{"bench":"phase_link","impl":"fp16x3herk_packed","N":16,"window":"7x7","pixels":131072,"g0":0.80,"ginf":0.20,"tau":6.0,"problems_per_block":4,"threads":256,"lds":35360,"ms":8.7039,"us_per_px":0.06641,"speedup_vs_vendor":2.29,"speedup_vs_fp32":0.92,"iters_mean":6.25,"iters_max":8,"nonconverged":0,"dphi_p99_vs_fp32":6.38e-07}
+{"bench":"phase_link","impl":"fp16x3herk_w4","N":16,"window":"7x7","pixels":131072,"g0":0.80,"ginf":0.20,"tau":6.0,"problems_per_block":1,"threads":64,"lds":8864,"ms":4.3841,"us_per_px":0.03345,"speedup_vs_vendor":4.54,"speedup_vs_fp32":1.83,"iters_mean":6.25,"iters_max":8,"nonconverged":0,"dphi_p99_vs_fp32":6.38e-07}
+{"bench":"phase_link","impl":"fp32_w4","N":16,"window":"7x7","pixels":131072,"g0":0.80,"ginf":0.20,"tau":6.0,"problems_per_block":1,"threads":64,"lds":8864,"ms":4.9738,"us_per_px":0.03795,"speedup_vs_vendor":4.00,"speedup_vs_fp32":1.61,"iters_mean":6.25,"iters_max":8,"nonconverged":0,"dphi_p99_vs_fp32":0.00e+00}
+{"bench":"phase_link","impl":"vendor","N":32,"window":"9x9","pixels":131072,"g0":0.80,"ginf":0.20,"tau":6.0,"vendor":"hipblas+hipsolver(heevjBatched)","ms":161.4749,"form_ms":7.7911,"eig_ms":153.5442,"info_nonzero":0,"dphi_p50_vs_fp32":8.89e-07,"dphi_p99_vs_fp32":1.74e-05}
+{"bench":"phase_link","impl":"fp32","N":32,"window":"9x9","pixels":131072,"g0":0.80,"ginf":0.20,"tau":6.0,"problems_per_block":1,"threads":128,"lds":21344,"ms":24.7403,"us_per_px":0.18875,"speedup_vs_vendor":6.53,"speedup_vs_fp32":1.00,"iters_mean":7.79,"iters_max":10,"nonconverged":0,"dphi_p99_vs_fp32":0.00e+00}
+{"bench":"phase_link","impl":"fp32_packed","N":32,"window":"9x9","pixels":131072,"g0":0.80,"ginf":0.20,"tau":6.0,"problems_per_block":2,"threads":256,"lds":42656,"ms":25.7623,"us_per_px":0.19655,"speedup_vs_vendor":6.27,"speedup_vs_fp32":0.96,"iters_mean":7.79,"iters_max":10,"nonconverged":0,"dphi_p99_vs_fp32":0.00e+00}
+{"bench":"phase_link","impl":"fp16x3herk","N":32,"window":"9x9","pixels":131072,"g0":0.80,"ginf":0.20,"tau":6.0,"problems_per_block":1,"threads":128,"lds":21344,"ms":23.5801,"us_per_px":0.17990,"speedup_vs_vendor":6.85,"speedup_vs_fp32":1.05,"iters_mean":7.79,"iters_max":10,"nonconverged":0,"dphi_p99_vs_fp32":5.30e-07}
+{"bench":"phase_link","impl":"fp16x3herk_packed","N":32,"window":"9x9","pixels":131072,"g0":0.80,"ginf":0.20,"tau":6.0,"problems_per_block":2,"threads":256,"lds":42656,"ms":25.2530,"us_per_px":0.19266,"speedup_vs_vendor":6.39,"speedup_vs_fp32":0.98,"iters_mean":7.79,"iters_max":10,"nonconverged":0,"dphi_p99_vs_fp32":5.30e-07}
+{"bench":"phase_link","impl":"fp16x3herk_w4","N":32,"window":"9x9","pixels":131072,"g0":0.80,"ginf":0.20,"tau":6.0,"problems_per_block":1,"threads":128,"lds":21344,"ms":13.4141,"us_per_px":0.10234,"speedup_vs_vendor":12.04,"speedup_vs_fp32":1.84,"iters_mean":7.79,"iters_max":10,"nonconverged":0,"dphi_p99_vs_fp32":5.30e-07}
+{"bench":"phase_link","impl":"fp32_w4","N":32,"window":"9x9","pixels":131072,"g0":0.80,"ginf":0.20,"tau":6.0,"problems_per_block":1,"threads":128,"lds":21344,"ms":14.0028,"us_per_px":0.10683,"speedup_vs_vendor":11.53,"speedup_vs_fp32":1.77,"iters_mean":7.79,"iters_max":10,"nonconverged":0,"dphi_p99_vs_fp32":0.00e+00}
+{"bench":"phase_link","impl":"vendor","N":48,"window":"11x11","pixels":131072,"g0":0.80,"ginf":0.20,"tau":6.0,"vendor":"hipblas+hipsolver(heevjBatched)","ms":760.9105,"form_ms":12.7505,"eig_ms":747.9032,"info_nonzero":0,"dphi_p50_vs_fp32":1.53e-06,"dphi_p99_vs_fp32":1.72e-05}
+{"bench":"phase_link","impl":"fp32","N":48,"window":"11x11","pixels":131072,"g0":0.80,"ginf":0.20,"tau":6.0,"problems_per_block":1,"threads":128,"lds":28704,"ms":40.5750,"us_per_px":0.30956,"speedup_vs_vendor":18.75,"speedup_vs_fp32":1.00,"iters_mean":7.96,"iters_max":10,"nonconverged":0,"dphi_p99_vs_fp32":0.00e+00}
+{"bench":"phase_link","impl":"fp16x3herk","N":48,"window":"11x11","pixels":131072,"g0":0.80,"ginf":0.20,"tau":6.0,"problems_per_block":1,"threads":128,"lds":28704,"ms":41.4977,"us_per_px":0.31660,"speedup_vs_vendor":18.34,"speedup_vs_fp32":0.98,"iters_mean":7.96,"iters_max":10,"nonconverged":0,"dphi_p99_vs_fp32":7.32e-07}
+{"bench":"phase_link","impl":"fp16x3herk_w4","N":48,"window":"11x11","pixels":131072,"g0":0.80,"ginf":0.20,"tau":6.0,"problems_per_block":1,"threads":128,"lds":28704,"ms":23.4106,"us_per_px":0.17861,"speedup_vs_vendor":32.50,"speedup_vs_fp32":1.73,"iters_mean":7.96,"iters_max":10,"nonconverged":0,"dphi_p99_vs_fp32":7.32e-07}
+{"bench":"phase_link","impl":"fp32_w4","N":48,"window":"11x11","pixels":131072,"g0":0.80,"ginf":0.20,"tau":6.0,"problems_per_block":1,"threads":128,"lds":28704,"ms":23.2380,"us_per_px":0.17729,"speedup_vs_vendor":32.74,"speedup_vs_fp32":1.75,"iters_mean":7.96,"iters_max":10,"nonconverged":0,"dphi_p99_vs_fp32":0.00e+00}
+{"bench":"phase_link","impl":"vendor","N":64,"window":"11x15","pixels":131072,"g0":0.80,"ginf":0.20,"tau":6.0,"vendor":"hipblas+hipsolver(heevjBatched)","ms":1628.8397,"form_ms":18.7963,"eig_ms":1608.7988,"info_nonzero":0,"dphi_p50_vs_fp32":3.76e-06,"dphi_p99_vs_fp32":1.90e-05}
+{"bench":"phase_link","impl":"fp32","N":64,"window":"11x15","pixels":131072,"g0":0.80,"ginf":0.20,"tau":6.0,"problems_per_block":1,"threads":256,"lds":46304,"ms":83.0332,"us_per_px":0.63349,"speedup_vs_vendor":19.62,"speedup_vs_fp32":1.00,"iters_mean":8.08,"iters_max":10,"nonconverged":0,"dphi_p99_vs_fp32":0.00e+00}
+{"bench":"phase_link","impl":"fp16x3herk","N":64,"window":"11x15","pixels":131072,"g0":0.80,"ginf":0.20,"tau":6.0,"problems_per_block":1,"threads":256,"lds":46304,"ms":79.2422,"us_per_px":0.60457,"speedup_vs_vendor":20.56,"speedup_vs_fp32":1.05,"iters_mean":8.08,"iters_max":10,"nonconverged":0,"dphi_p99_vs_fp32":8.11e-07}
+{"bench":"phase_link","impl":"fp16x3herk_w4","N":64,"window":"11x15","pixels":131072,"g0":0.80,"ginf":0.20,"tau":6.0,"problems_per_block":1,"threads":256,"lds":46304,"ms":43.8979,"us_per_px":0.33491,"speedup_vs_vendor":37.11,"speedup_vs_fp32":1.89,"iters_mean":8.08,"iters_max":10,"nonconverged":0,"dphi_p99_vs_fp32":8.11e-07}
+{"bench":"phase_link","impl":"fp32_w4","N":64,"window":"11x15","pixels":131072,"g0":0.80,"ginf":0.20,"tau":6.0,"problems_per_block":1,"threads":256,"lds":46304,"ms":44.7790,"us_per_px":0.34164,"speedup_vs_vendor":36.38,"speedup_vs_fp32":1.85,"iters_mean":8.08,"iters_max":10,"nonconverged":0,"dphi_p99_vs_fp32":0.00e+00}
+{"bench":"phase_link","impl":"vendor","N":16,"window":"7x7","pixels":131072,"g0":0.50,"ginf":0.00,"tau":2.0,"vendor":"hipblas+hipsolver(heevjBatched)","ms":19.5532,"form_ms":4.4406,"eig_ms":15.1378,"info_nonzero":0,"dphi_p50_vs_fp32":1.08e-05,"dphi_p99_vs_fp32":9.56e-05}
+{"bench":"phase_link","impl":"fp32","N":16,"window":"7x7","pixels":131072,"g0":0.50,"ginf":0.00,"tau":2.0,"problems_per_block":1,"threads":64,"lds":8864,"ms":16.8068,"us_per_px":0.12823,"speedup_vs_vendor":1.16,"speedup_vs_fp32":1.00,"iters_mean":16.23,"iters_max":32,"nonconverged":0,"dphi_p99_vs_fp32":0.00e+00}
+{"bench":"phase_link","impl":"fp32_packed","N":16,"window":"7x7","pixels":131072,"g0":0.50,"ginf":0.00,"tau":2.0,"problems_per_block":4,"threads":256,"lds":35360,"ms":20.5007,"us_per_px":0.15641,"speedup_vs_vendor":0.95,"speedup_vs_fp32":0.82,"iters_mean":16.23,"iters_max":32,"nonconverged":0,"dphi_p99_vs_fp32":0.00e+00}
+{"bench":"phase_link","impl":"fp16x3herk","N":16,"window":"7x7","pixels":131072,"g0":0.50,"ginf":0.00,"tau":2.0,"problems_per_block":1,"threads":64,"lds":8864,"ms":16.1755,"us_per_px":0.12341,"speedup_vs_vendor":1.21,"speedup_vs_fp32":1.04,"iters_mean":16.23,"iters_max":32,"nonconverged":0,"dphi_p99_vs_fp32":9.21e-06}
+{"bench":"phase_link","impl":"fp16x3herk_packed","N":16,"window":"7x7","pixels":131072,"g0":0.50,"ginf":0.00,"tau":2.0,"problems_per_block":4,"threads":256,"lds":35360,"ms":19.9180,"us_per_px":0.15196,"speedup_vs_vendor":0.98,"speedup_vs_fp32":0.84,"iters_mean":16.23,"iters_max":32,"nonconverged":0,"dphi_p99_vs_fp32":9.21e-06}
+{"bench":"phase_link","impl":"fp16x3herk_w4","N":16,"window":"7x7","pixels":131072,"g0":0.50,"ginf":0.00,"tau":2.0,"problems_per_block":1,"threads":64,"lds":8864,"ms":9.6536,"us_per_px":0.07365,"speedup_vs_vendor":2.03,"speedup_vs_fp32":1.74,"iters_mean":16.23,"iters_max":32,"nonconverged":0,"dphi_p99_vs_fp32":9.21e-06}
+{"bench":"phase_link","impl":"fp32_w4","N":16,"window":"7x7","pixels":131072,"g0":0.50,"ginf":0.00,"tau":2.0,"problems_per_block":1,"threads":64,"lds":8864,"ms":10.2144,"us_per_px":0.07793,"speedup_vs_vendor":1.91,"speedup_vs_fp32":1.65,"iters_mean":16.23,"iters_max":32,"nonconverged":0,"dphi_p99_vs_fp32":0.00e+00}
+{"bench":"phase_link","impl":"vendor","N":32,"window":"9x9","pixels":131072,"g0":0.50,"ginf":0.00,"tau":2.0,"vendor":"hipblas+hipsolver(heevjBatched)","ms":154.7694,"form_ms":7.7450,"eig_ms":147.1727,"info_nonzero":0,"dphi_p50_vs_fp32":4.20e-05,"dphi_p99_vs_fp32":3.57e-04}
+{"bench":"phase_link","impl":"fp32","N":32,"window":"9x9","pixels":131072,"g0":0.50,"ginf":0.00,"tau":2.0,"problems_per_block":1,"threads":128,"lds":21344,"ms":60.8112,"us_per_px":0.46395,"speedup_vs_vendor":2.55,"speedup_vs_fp32":1.00,"iters_mean":23.77,"iters_max":54,"nonconverged":0,"dphi_p99_vs_fp32":0.00e+00}
+{"bench":"phase_link","impl":"fp32_packed","N":32,"window":"9x9","pixels":131072,"g0":0.50,"ginf":0.00,"tau":2.0,"problems_per_block":2,"threads":256,"lds":42656,"ms":66.0226,"us_per_px":0.50371,"speedup_vs_vendor":2.34,"speedup_vs_fp32":0.92,"iters_mean":23.77,"iters_max":54,"nonconverged":0,"dphi_p99_vs_fp32":0.00e+00}
+{"bench":"phase_link","impl":"fp16x3herk","N":32,"window":"9x9","pixels":131072,"g0":0.50,"ginf":0.00,"tau":2.0,"problems_per_block":1,"threads":128,"lds":21344,"ms":59.6510,"us_per_px":0.45510,"speedup_vs_vendor":2.59,"speedup_vs_fp32":1.02,"iters_mean":23.77,"iters_max":54,"nonconverged":0,"dphi_p99_vs_fp32":2.45e-05}
+{"bench":"phase_link","impl":"fp16x3herk_packed","N":32,"window":"9x9","pixels":131072,"g0":0.50,"ginf":0.00,"tau":2.0,"problems_per_block":2,"threads":256,"lds":42656,"ms":65.4911,"us_per_px":0.49966,"speedup_vs_vendor":2.36,"speedup_vs_fp32":0.93,"iters_mean":23.77,"iters_max":54,"nonconverged":0,"dphi_p99_vs_fp32":2.45e-05}
+{"bench":"phase_link","impl":"fp16x3herk_w4","N":32,"window":"9x9","pixels":131072,"g0":0.50,"ginf":0.00,"tau":2.0,"problems_per_block":1,"threads":128,"lds":21344,"ms":32.9334,"us_per_px":0.25126,"speedup_vs_vendor":4.70,"speedup_vs_fp32":1.85,"iters_mean":23.77,"iters_max":54,"nonconverged":0,"dphi_p99_vs_fp32":2.45e-05}
+{"bench":"phase_link","impl":"fp32_w4","N":32,"window":"9x9","pixels":131072,"g0":0.50,"ginf":0.00,"tau":2.0,"problems_per_block":1,"threads":128,"lds":21344,"ms":33.5142,"us_per_px":0.25569,"speedup_vs_vendor":4.62,"speedup_vs_fp32":1.81,"iters_mean":23.77,"iters_max":54,"nonconverged":0,"dphi_p99_vs_fp32":0.00e+00}
+{"bench":"phase_link","impl":"vendor","N":48,"window":"11x11","pixels":131072,"g0":0.50,"ginf":0.00,"tau":2.0,"vendor":"hipblas+hipsolver(heevjBatched)","ms":756.6505,"form_ms":12.8234,"eig_ms":744.8448,"info_nonzero":0,"dphi_p50_vs_fp32":9.92e-05,"dphi_p99_vs_fp32":8.39e-04}
+{"bench":"phase_link","impl":"fp32","N":48,"window":"11x11","pixels":131072,"g0":0.50,"ginf":0.00,"tau":2.0,"problems_per_block":1,"threads":128,"lds":28704,"ms":113.5303,"us_per_px":0.86617,"speedup_vs_vendor":6.66,"speedup_vs_fp32":1.00,"iters_mean":29.80,"iters_max":60,"nonconverged":0,"dphi_p99_vs_fp32":0.00e+00}
+{"bench":"phase_link","impl":"fp16x3herk","N":48,"window":"11x11","pixels":131072,"g0":0.50,"ginf":0.00,"tau":2.0,"problems_per_block":1,"threads":128,"lds":28704,"ms":112.9299,"us_per_px":0.86159,"speedup_vs_vendor":6.70,"speedup_vs_fp32":1.01,"iters_mean":29.80,"iters_max":60,"nonconverged":0,"dphi_p99_vs_fp32":4.97e-05}
+{"bench":"phase_link","impl":"fp16x3herk_w4","N":48,"window":"11x11","pixels":131072,"g0":0.50,"ginf":0.00,"tau":2.0,"problems_per_block":1,"threads":128,"lds":28704,"ms":61.5056,"us_per_px":0.46925,"speedup_vs_vendor":12.30,"speedup_vs_fp32":1.85,"iters_mean":29.80,"iters_max":60,"nonconverged":0,"dphi_p99_vs_fp32":4.97e-05}
+{"bench":"phase_link","impl":"fp32_w4","N":48,"window":"11x11","pixels":131072,"g0":0.50,"ginf":0.00,"tau":2.0,"problems_per_block":1,"threads":128,"lds":28704,"ms":61.5166,"us_per_px":0.46933,"speedup_vs_vendor":12.30,"speedup_vs_fp32":1.85,"iters_mean":29.80,"iters_max":60,"nonconverged":0,"dphi_p99_vs_fp32":0.00e+00}
+{"bench":"phase_link","impl":"vendor","N":64,"window":"11x15","pixels":131072,"g0":0.50,"ginf":0.00,"tau":2.0,"vendor":"hipblas+hipsolver(heevjBatched)","ms":1627.1810,"form_ms":18.7454,"eig_ms":1609.4388,"info_nonzero":0,"dphi_p50_vs_fp32":1.49e-04,"dphi_p99_vs_fp32":1.26e-03}
+{"bench":"phase_link","impl":"fp32","N":64,"window":"11x15","pixels":131072,"g0":0.50,"ginf":0.00,"tau":2.0,"problems_per_block":1,"threads":256,"lds":46304,"ms":252.2498,"us_per_px":1.92451,"speedup_vs_vendor":6.45,"speedup_vs_fp32":1.00,"iters_mean":36.35,"iters_max":78,"nonconverged":0,"dphi_p99_vs_fp32":0.00e+00}
+{"bench":"phase_link","impl":"fp16x3herk","N":64,"window":"11x15","pixels":131072,"g0":0.50,"ginf":0.00,"tau":2.0,"problems_per_block":1,"threads":256,"lds":46304,"ms":247.6390,"us_per_px":1.88934,"speedup_vs_vendor":6.57,"speedup_vs_fp32":1.02,"iters_mean":36.35,"iters_max":78,"nonconverged":0,"dphi_p99_vs_fp32":8.50e-05}
+{"bench":"phase_link","impl":"fp16x3herk_w4","N":64,"window":"11x15","pixels":131072,"g0":0.50,"ginf":0.00,"tau":2.0,"problems_per_block":1,"threads":256,"lds":46304,"ms":136.1856,"us_per_px":1.03901,"speedup_vs_vendor":11.95,"speedup_vs_fp32":1.85,"iters_mean":36.35,"iters_max":78,"nonconverged":0,"dphi_p99_vs_fp32":8.50e-05}
+{"bench":"phase_link","impl":"fp32_w4","N":64,"window":"11x15","pixels":131072,"g0":0.50,"ginf":0.00,"tau":2.0,"problems_per_block":1,"threads":256,"lds":46304,"ms":138.7305,"us_per_px":1.05843,"speedup_vs_vendor":11.73,"speedup_vs_fp32":1.82,"iters_mean":36.35,"iters_max":78,"nonconverged":0,"dphi_p99_vs_fp32":0.00e+00}
+== tceig per-phase cycle profile
+N=16 P=1 herk=fp32 g0=0.8 no error ms=2.37 iters=6.8  cycles/block=429500
+   solve init       30976 cyc/blk   7.2%
+   W=CV             11401 cyc/blk   2.7%
+   H=V^HW            3907 cyc/blk   0.9%
+   heev            138911 cyc/blk  32.3%
+   Y,Z,res           2920 cyc/blk   0.7%
+   G+conv            6709 cyc/blk   1.6%
+   CholQR2         126727 cyc/blk  29.5%
+   plain step       28688 cyc/blk   6.7%
+   herk final       79262 cyc/blk  18.5%
+   (cholesky)       28586 cyc/blk   6.7%
+N=32 P=1 herk=fp32 g0=0.8 no error ms=2.74 iters=7.4  cycles/block=297789
+   solve init       18582 cyc/blk   6.2%
+   W=CV             20949 cyc/blk   7.0%
+   H=V^HW            6645 cyc/blk   2.2%
+   heev             69634 cyc/blk  23.4%
+   Y,Z,res           3352 cyc/blk   1.1%
+   G+conv            7881 cyc/blk   2.6%
+   CholQR2          63057 cyc/blk  21.2%
+   plain step       34303 cyc/blk  11.5%
+   herk final       73386 cyc/blk  24.6%
+   (cholesky)       26971 cyc/blk   9.1%
+N=64 P=1 herk=fp32 g0=0.8 no error ms=5.70 iters=8.3  cycles/block=393910
+   solve init       18276 cyc/blk   4.6%
+   W=CV             41874 cyc/blk  10.6%
+   H=V^HW           12228 cyc/blk   3.1%
+   heev             51001 cyc/blk  12.9%
+   Y,Z,res           3770 cyc/blk   1.0%
+   G+conv           13815 cyc/blk   3.5%
+   CholQR2          50131 cyc/blk  12.7%
+   plain step       50658 cyc/blk  12.9%
+   herk final      152157 cyc/blk  38.6%
+   (cholesky)       28395 cyc/blk   7.2%
+N=64 P=1 herk=fp32 g0=0.5 no error ms=17.23 iters=36.5  cycles/block=1166294
+   solve init       18264 cyc/blk   1.6%
+   W=CV            183856 cyc/blk  15.8%
+   H=V^HW           53880 cyc/blk   4.6%
+   heev            183276 cyc/blk  15.7%
+   Y,Z,res          16578 cyc/blk   1.4%
+   G+conv           60523 cyc/blk   5.2%
+   CholQR2         274368 cyc/blk  23.5%
+   plain step      223289 cyc/blk  19.1%
+   herk final      152261 cyc/blk  13.1%
+   (cholesky)      124973 cyc/blk  10.7%
+N=16 P=1 herk=mma g0=0.8 no error ms=2.21 iters=6.8  cycles/block=428594
+   solve init       28636 cyc/blk   6.7%
+   W=CV             11367 cyc/blk   2.7%
+   H=V^HW            3837 cyc/blk   0.9%
+   heev            131182 cyc/blk  30.6%
+   Y,Z,res           3068 cyc/blk   0.7%
+   G+conv            7639 cyc/blk   1.8%
+   CholQR2         119693 cyc/blk  27.9%
+   plain step       26236 cyc/blk   6.1%
+   herk final       96936 cyc/blk  22.6%
+   (cholesky)       26341 cyc/blk   6.1%
+N=64 P=1 herk=mma g0=0.8 no error ms=5.56 iters=8.3  cycles/block=369458
+   solve init       18195 cyc/blk   4.9%
+   W=CV             41750 cyc/blk  11.3%
+   H=V^HW           12662 cyc/blk   3.4%
+   heev             50922 cyc/blk  13.8%
+   Y,Z,res           3832 cyc/blk   1.0%
+   G+conv           13873 cyc/blk   3.8%
+   CholQR2          49940 cyc/blk  13.5%
+   plain step       51355 cyc/blk  13.9%
+   herk final      126930 cyc/blk  34.4%
+   (cholesky)       28250 cyc/blk   7.6%
+results: /root/tcsar/results/amd/tcsar-mi355x_gfx950_20261128T1548Z
+EXIT 0

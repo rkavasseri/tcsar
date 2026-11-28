@@ -16,6 +16,15 @@ struct image {
     std::size_t date_stride;
 };
 
+// Kernel resource bounds: max threads per block, plus (AMD) a minimum
+// waves-per-SIMD target that caps register use.
+#if defined(TCCORE_BACKEND_HIP)
+#define TCEIG_BOUNDS(EIG) \
+    __attribute__((amdgpu_flat_work_group_size(1, EIG::block_threads), amdgpu_waves_per_eu(EIG::min_waves_per_eu)))
+#else
+#define TCEIG_BOUNDS(EIG) __launch_bounds__(EIG::block_threads)
+#endif
+
 // Blocks needed for a batch.
 template <class EIG>
 constexpr std::size_t blocks_for(std::size_t batch) {
@@ -26,7 +35,7 @@ constexpr std::size_t blocks_for(std::size_t batch) {
 // phases[pixel * N + date] = exp(j phi_date) (phi_0 = 0); lam[pixel] = lambda_1;
 // iters[pixel] = iterations (negative if not converged). lam/iters may be null.
 template <class EIG>
-__global__ void __launch_bounds__(EIG::block_threads)
+__global__ void TCEIG_BOUNDS(EIG)
 phase_link_kernel(const cf* __restrict__ stack, image img, unsigned wr, unsigned wc, int coherence,
                   std::size_t first_pixel, std::size_t pixels, cf* __restrict__ phases, float* __restrict__ lam,
                   int* __restrict__ iters) {
@@ -57,7 +66,7 @@ phase_link_kernel(const cf* __restrict__ stack, image img, unsigned wr, unsigned
 // A: batch of N x N row-major Hermitian matrices (upper triangle read).
 // vecs[b * K * N + k * N + i], vals[b * K + k]; iters as above (may be null).
 template <class EIG>
-__global__ void __launch_bounds__(EIG::block_threads)
+__global__ void TCEIG_BOUNDS(EIG)
 matrix_kernel(const cf* __restrict__ A, std::size_t batch, cf* __restrict__ vecs, float* __restrict__ vals,
               int* __restrict__ iters) {
     extern __shared__ __attribute__((aligned(32))) unsigned char lds[];

@@ -33,6 +33,11 @@ Options:
   on MFMA/WMMA GPUs; accuracy matches FP32. `BF16x3`, `FP16`, `BF16` are also
   available.
 - `ProblemsPerBlock<P>`: pack P problems per block (default 1; see below).
+- `MinWavesPerEU<4>` (AMD): cap registers for 2+ waves per SIMD. **Use it on
+  AMD** (1.6–1.9× on MI355X, see below).
+- `RitzSolver<ParallelJacobi>`: tournament-ordered Jacobi across lanes for the
+  Ritz step. Opt-in. Its rounding is about 2× the serial solver's, which keeps
+  one hard K = 3 case just above the N = 16 tolerance.
 - `Oversample<P>`, `RitzEvery<M>`, `Threads<T>`, `LdsBudget<bytes>`.
 - `-DTCEIG_NO_MATRIX` builds the vector path only, for GPUs without matrix
   cores or without vendor 16-bit headers.
@@ -116,7 +121,34 @@ These hold in every test so far, against a long-double cyclic-Jacobi EVD
   WMMA HERK and packed blocks, with every pixel converging.
 - MI355X device: E1 passes 196 of 196 (below). E2 has not run on AMD yet.
 
-## AMD Instinct MI355X results (gfx950, ROCm 7.2, 2026-11-28)
+## MI355X, second run: E2, packing, register cap (2026-11-28 15:48Z)
+Raw data: `../results/amd/tcsar-mi355x_gfx950_20261128T1548Z/`. Device test:
+301 of 301 pass, including FP16x3 HERK on MFMA. Benchmark: 131,072 pixels, vs
+hipBLAS + hipSOLVER `heevjBatched`.
+
+| N | coherence | fp32 (default) | fp16x3 HERK | fp32 + w4 | **fp16x3 + w4** | E1 (first run) |
+|---|---|---|---|---|---|---|
+| 16 | moderate | 8.03 ms (2.5×) | 7.41 ms | 4.97 ms | **4.38 ms (4.5×)** | 4.40 ms |
+| 32 | moderate | 24.7 ms (6.5×) | 23.6 ms | 14.0 ms | **13.4 ms (12.0×)** | 11.4 ms |
+| 48 | moderate | 40.6 ms (18.8×) | 41.5 ms | 23.2 ms | **23.4 ms (32.5×)** | 19.3 ms |
+| 64 | moderate | 83.0 ms (19.6×) | 79.2 ms | 44.8 ms | **43.9 ms (37.1×)** | 36.6 ms |
+| 16 | low | 16.8 ms | 16.2 ms | 10.2 ms | **9.65 ms (2.0×)** | 8.82 ms |
+| 32 | low | 60.8 ms | 59.7 ms | 33.5 ms | **32.9 ms (4.7×)** | 27.0 ms |
+| 64 | low | 252 ms | 248 ms | 139 ms | **136 ms (12.0×)** | 108 ms |
+
+**What this shows:**
+- **Registers decide AMD performance.** The default build uses 248 VGPRs and
+  AGPRs, so it runs 1 wave per SIMD. `MinWavesPerEU<4>` gets it to 2 waves
+  (198 VGPRs, 176–336 B/lane of spill) and is 1.6–1.9× faster everywhere.
+- **The E2 rewrite regressed registers.** E1 used 200 VGPRs at 2 waves without
+  spills. The packed API and matrix HERK code raised pressure, so the best
+  current variant ties E1 at N = 16 and is 15–25% slower at N = 32–64.
+  Recovering E1's register footprint is the next task.
+- **FP16x3 HERK adds 1.02–1.08×** at equal occupancy, with phase agreement of
+  about 6e-7 to 8e-5 rad against FP32.
+- **Packing is slower here too:** 0.82–0.98×.
+
+## AMD Instinct MI355X results, E1 (gfx950, ROCm 7.2, 2026-11-28)
 Device test: 196 of 196 pass. Benchmark: 131,072 pixels. The vendor pipeline
 is hipBLAS `CgemmStridedBatched` + hipSOLVER `CheevjBatched` (rocSOLVER) plus
 helper kernels. Every fused pixel converged, and hipSOLVER reported no
@@ -209,14 +241,12 @@ small.
 - At N = 64, HERK takes about 41% and is the natural target for matrix cores.
 
 ## Next
-1. **Run E2 on AMD:** FP16x3 HERK on MI355X, and on gfx942 when capacity
-   allows. HERK is 25–45% of the time there, so MFMA should matter more than
-   on the T4.
-2. **Occupancy:** 200 VGPRs give 2 waves/SIMD on gfx950. Try capping at 128
-   with `amdgpu_waves_per_eu` and check for spills. This is the lever packing
-   could not provide.
-3. **Solver latency:** the serial B×B Jacobi now dominates. Run it across a
-   wave's lanes instead of on thread 0.
+1. **Register footprint:** get back below E1's 200 VGPRs without spills, then
+   aim for 128 (4 waves). Make the codegen stub call-free so local VGPR counts
+   match `hipcc`.
+2. **Parallel Jacobi on AMD:** measure `RitzSolver<ParallelJacobi>`, which
+   removes the serial B×B chain and its registers from thread 0.
+3. **gfx942** when capacity allows.
 4. **Faster convergence for low coherence:** a larger basis or Chebyshev
    filtering.
 5. **Partial-spectrum baseline:** rocSOLVER `heevx`/`heevdx`, or MAGMA

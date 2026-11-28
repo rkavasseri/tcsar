@@ -73,5 +73,10 @@ alongside the code.
   until setup finishes, and `/opt/rocm/bin` is not on PATH for non-interactive
   SSH. Use `export PATH=/opt/rocm/bin:$PATH`. `amdgpu-arch` is absent, so the
   script falls back to `offload-arch`.
+- **2026-11-28 15:48Z, MI355X again:** E2, packing and register-cap variants.
+  301/301 device checks pass. `MinWavesPerEU<4>` gives 1.6–1.9× (up to 37×
+  vs hipSOLVER at N = 64). The E2 rewrite raised VGPRs to 248 (1 wave/SIMD),
+  so the best variant is 15–25% slower than E1 at N >= 32 until registers are
+  reduced. Results: `results/amd/tcsar-mi355x_gfx950_20261128T1548Z/`.
 - gfx942 (MI300X/MI325X) is still to be run. No single-GPU capacity was
   available on 2026-11-27/28.

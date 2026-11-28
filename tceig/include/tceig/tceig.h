@@ -440,6 +440,16 @@ struct herk_prec_tag {};
 template <class P> struct HerkPrec { using tag = herk_prec_tag; using type = P; };
 struct problems_tag {};
 struct lds_budget_tag {};
+struct waves_eu_tag {};
+struct ritz_solver_tag {};
+// Rayleigh-Ritz B x B eigensolver: SerialJacobi (one thread, registers for
+// B <= 4) or ParallelJacobi (tournament-ordered rotations across lanes).
+struct SerialJacobi {};
+struct ParallelJacobi {};
+template <class S> struct RitzSolver { using tag = ritz_solver_tag; using type = S; };
+// AMD only: ask the compiler for at least W waves per SIMD (caps VGPRs at
+// 512/W, e.g. W = 4 -> 128). Ignored on NVIDIA. Default 1 (no cap).
+template <unsigned W> struct MinWavesPerEU { using tag = waves_eu_tag; static constexpr unsigned value = W; };
 // LDS bytes per block used to choose the default ProblemsPerBlock (48 KiB is
 // portable without opt-in; MI300X has 64 KiB, gfx950 160 KiB).
 template <unsigned Bytes> struct LdsBudget { using tag = lds_budget_tag; static constexpr unsigned value = Bytes; };
@@ -564,6 +574,8 @@ struct Block {
     using herk_precision = typename detail::find<herk_prec_tag, HerkPrec<FP32>, Opts...>::type::type;
     using value_type = cf;
     using htraits = detail::herk_traits<herk_precision>;
+    using ritz_solver = typename detail::find<ritz_solver_tag, RitzSolver<SerialJacobi>, Opts...>::type::type;
+    static constexpr bool parallel_jacobi = std::is_same<ritz_solver, ParallelJacobi>::value;
     static constexpr bool herk_matrix = htraits::matrix;
 
     static_assert(size >= 2 && size <= 64, "E1 supports 2 <= N <= 64 (LDS-resident FP32 matrix)");
@@ -606,7 +618,12 @@ struct Block {
     // During HERK, V..stage is free: the MMA staging / output scratch alias it.
     static constexpr unsigned herk_free_need = detail::umax(detail::umax(mma_stage_bytes, mma_scratch_bytes),
                                                            herk_chunk * N * 8 + (b_stage - b_V));
-    static constexpr unsigned b_real = detail::align32(b_V + herk_free_need);
+    // Parallel Jacobi workspace (solve only): h[2], u[2] (Bp x Bp), ja, jb (Bp),
+    // partner (Bp ints), rotated flags per round/pair, fro.
+    static constexpr unsigned Bp = (B + 1) / 2 * 2, jac_rounds = Bp - 1, jac_pairs = Bp / 2;
+    static constexpr unsigned jac_bytes = parallel_jacobi ? 4 * Bp * Bp * 8 + 2 * Bp * 8 + Bp * 4 + jac_rounds * jac_pairs * 4 + 8 : 0;
+    static constexpr unsigned b_jac = detail::align32(b_V + herk_free_need);
+    static constexpr unsigned b_real = detail::align32(b_jac + jac_bytes);
     // float region: lam[B], sc[N], cs[B], dead[B], res[N*K]; uint rowmax/exp[Np]; ints flags[4]
     static constexpr unsigned off_lam = 0, off_sc = B, off_cs = off_sc + N, off_dead = off_cs + B,
                               off_res = off_dead + B, off_rexp = off_res + N * K, n_real = off_rexp + Np;
@@ -622,6 +639,7 @@ struct Block {
     // LDS budget, for ProblemsPerBlock<Block<...>::auto_problems>.
     static constexpr unsigned problems = detail::find<problems_tag, ProblemsPerBlock<1>, Opts...>::type::value;
     static constexpr unsigned block_threads = problems * TG;
+    static constexpr unsigned min_waves_per_eu = detail::find<waves_eu_tag, MinWavesPerEU<1>, Opts...>::type::value;
     static constexpr unsigned lds_bytes = problems * problem_bytes + 32;  // + block flags
     static_assert(problems >= 1, "ProblemsPerBlock must be >= 1");
 
@@ -637,6 +655,7 @@ struct Block {
         unsigned* rexp;  // row max bits, then row exponents (matrix HERK)
         int* flag;       // [0] converged/done, [1] iterations
         unsigned char* free_base;  // V..stage, free during HERK
+        unsigned char* jac;        // parallel Jacobi workspace
     };
     TCCORE_HD static view map(void* lds, unsigned p) {
         unsigned char* b = static_cast<unsigned char*>(lds) + std::size_t(p) * problem_bytes;
@@ -645,7 +664,7 @@ struct Block {
                 reinterpret_cast<cf*>(b + b_Y), reinterpret_cast<cf*>(b + b_Z), reinterpret_cast<cf*>(b + b_H),
                 reinterpret_cast<cf*>(b + b_U), reinterpret_cast<cf*>(b + b_stage),
                 r + off_lam, r + off_sc, r + off_cs, r + off_dead, r + off_res,
-                reinterpret_cast<unsigned*>(r + off_rexp), reinterpret_cast<int*>(r + n_real), b + b_V};
+                reinterpret_cast<unsigned*>(r + off_rexp), reinterpret_cast<int*>(r + n_real), b + b_V, b + b_jac};
     }
     TCCORE_HD static int* block_flags(void* lds) {
         return reinterpret_cast<int*>(static_cast<unsigned char*>(lds) + std::size_t(problems) * problem_bytes);
@@ -757,10 +776,14 @@ struct Block {
             // H = V^H W (upper triangle; small_heev mirrors it).
             pair_products(lds, sel_V{}, sel_W{});
             TCEIG_MARK(2);
-            phase([&](unsigned p, unsigned t) {
-                view v = map(lds, p);
-                if (t == 0 && !v.flag[0]) detail::small_heev<B>(v.H, v.U, v.lam);
-            });
+            if constexpr (parallel_jacobi) {
+                heev_parallel(lds);
+            } else {
+                phase([&](unsigned p, unsigned t) {
+                    view v = map(lds, p);
+                    if (t == 0 && !v.flag[0]) detail::small_heev<B>(v.H, v.U, v.lam);
+                });
+            }
             TCEIG_MARK(3);
             // Y = W U (next basis), Z = V U (Ritz vectors), residual partials.
             phase([&](unsigned p, unsigned t) {
@@ -1130,6 +1153,135 @@ struct Block {
             }
         }
 #endif
+    }
+
+    // ---- parallel Jacobi for the Ritz step ----
+    struct jac_view {
+        cf *h0, *h1, *u0, *u1, *ja, *jb;
+        int *partner, *rot;
+        float* fro;
+    };
+    TCCORE_HD static jac_view jmap(const view& v) {
+        cf* c = reinterpret_cast<cf*>(v.jac);
+        int* ip = reinterpret_cast<int*>(c + 4 * Bp * Bp + 2 * Bp);
+        return {c, c + Bp * Bp, c + 2 * Bp * Bp, c + 3 * Bp * Bp, c + 4 * Bp * Bp, c + 4 * Bp * Bp + Bp,
+                ip, ip + Bp, reinterpret_cast<float*>(ip + Bp + jac_rounds * jac_pairs)};
+    }
+    // Round-robin tournament: position k of round r.
+    TCCORE_HD static unsigned tourney(unsigned k, unsigned r) { return k == 0 ? 0 : 1 + (k - 1 + r) % (Bp - 1); }
+
+    // Eigen-decomposition of the Hermitian B x B matrix in H (upper triangle)
+    // into U (columns) and lam (descending), with all B/2 disjoint rotations
+    // of a round applied at once: H' = J^H H J, U' = U J, where column j of J
+    // has entries ja[j] at row j and jb[j] at row partner[j].
+    TCCORE_HD static void heev_parallel(void* lds) {
+        phase([&](unsigned p, unsigned t) {
+            view v = map(lds, p);
+            if (v.flag[0]) return;
+            jac_view j = jmap(v);
+            for (unsigned e = t; e < Bp * Bp; e += TG) {
+                const unsigned r = e / Bp, c = e % Bp;
+                cf x = {0.0f, 0.0f};
+                if (r < B && c < B)
+                    x = r < c ? v.H[r * B + c] : (r == c ? cf{v.H[r * B + r].re, 0.0f} : detail::conj(v.H[c * B + r]));
+                j.h0[e] = x;
+                j.u0[e] = {r == c ? 1.0f : 0.0f, 0.0f};
+            }
+            if (t == 0) {
+                float f = 0.0f;
+                for (unsigned e = 0; e < B * B; ++e) f += detail::norm2(v.H[e]) * ((e / B) == (e % B) ? 1.0f : 2.0f);
+                *j.fro = f;
+            }
+        });
+        unsigned cur = 0;
+        TCEIG_UNROLL(1)
+        for (unsigned sweep = 0; sweep < 12; ++sweep) {
+            TCEIG_UNROLL(1)
+            for (unsigned r = 0; r < jac_rounds; ++r) {
+                // Rotation parameters, one lane per pair.
+                phase([&](unsigned p, unsigned t) {
+                    view v = map(lds, p);
+                    if (v.flag[0] || t >= jac_pairs) return;
+                    jac_view j = jmap(v);
+                    const cf* h = cur ? j.h1 : j.h0;
+                    unsigned a = tourney(t, r), b = tourney(Bp - 1 - t, r);
+                    if (a > b) { const unsigned x = a; a = b; b = x; }
+                    const cf hab = h[a * Bp + b];
+                    const float b2 = detail::norm2(hab);
+                    const bool rot = a < B && b < B && b2 > 1.44e-14f * *j.fro;
+                    j.rot[r * jac_pairs + t] = rot ? 1 : 0;
+                    if (!rot) {
+                        j.ja[a] = {1.0f, 0.0f}; j.jb[a] = {0.0f, 0.0f}; j.partner[a] = int(a);
+                        j.ja[b] = {1.0f, 0.0f}; j.jb[b] = {0.0f, 0.0f}; j.partner[b] = int(b);
+                        return;
+                    }
+                    const float rb = detail::rsqrt_fast(b2);
+                    const cf e = detail::scale(hab, rb);
+                    const float tau = (h[b * Bp + b].re - h[a * Bp + a].re) * 0.5f * rb;
+                    const float q2 = 1.0f + tau * tau;
+                    const float tt = (tau >= 0.0f ? 1.0f : -1.0f) * detail::rcp_fast(detail::abs_(tau) + q2 * detail::rsqrt_fast(q2));
+                    const float c = detail::rsqrt_fast(1.0f + tt * tt), sn = tt * c;
+                    // Column a: J_aa = c, J_ba = -s conj(e); column b: J_ab = s, J_bb = c conj(e).
+                    j.ja[a] = {c, 0.0f};
+                    j.jb[a] = detail::scale(detail::conj(e), -sn);
+                    j.partner[a] = int(b);
+                    j.ja[b] = detail::scale(detail::conj(e), c);
+                    j.jb[b] = {sn, 0.0f};
+                    j.partner[b] = int(a);
+                });
+                // Apply: every lane updates one element of H and U.
+                phase([&](unsigned p, unsigned t) {
+                    view v = map(lds, p);
+                    if (v.flag[0]) return;
+                    jac_view j = jmap(v);
+                    const cf* h = cur ? j.h1 : j.h0;
+                    const cf* u = cur ? j.u1 : j.u0;
+                    cf* hn = cur ? j.h0 : j.h1;
+                    cf* un = cur ? j.u0 : j.u1;
+                    for (unsigned e = t; e < Bp * Bp; e += TG) {
+                        const unsigned ri = e / Bp, cj = e % Bp;
+                        const unsigned pi = unsigned(j.partner[ri]), pj = unsigned(j.partner[cj]);
+                        const cf ai = j.ja[ri], bi = j.jb[ri], aj = j.ja[cj], bj = j.jb[cj];
+                        // (H J)_{x, cj} for x = ri and x = pi.
+                        const cf xr = h[ri * Bp + cj] * aj + h[ri * Bp + pj] * bj;
+                        const cf xp = h[pi * Bp + cj] * aj + h[pi * Bp + pj] * bj;
+                        cf y = detail::cmul_conj(ai, xr) + detail::cmul_conj(bi, xp);
+                        if (ri == cj) y.im = 0.0f;
+                        else if (pi == cj && pi != ri) y = {0.0f, 0.0f};  // the rotated pair itself
+                        hn[e] = y;
+                        un[e] = u[ri * Bp + cj] * aj + u[ri * Bp + pj] * bj;
+                    }
+                });
+                cur ^= 1u;
+            }
+            bool any = false;
+            for (unsigned p = 0; p < problems; ++p) {
+                view v = map(lds, p);
+                if (v.flag[0]) continue;
+                jac_view j = jmap(v);
+                for (unsigned k = 0; k < jac_rounds * jac_pairs; ++k) any = any || j.rot[k] != 0;
+            }
+            if (!any) break;
+        }
+        // Eigenvalues (diagonal) sorted descending by rank; columns of U follow.
+        phase([&](unsigned p, unsigned t) {
+            view v = map(lds, p);
+            if (v.flag[0]) return;
+            jac_view j = jmap(v);
+            const cf* h = cur ? j.h1 : j.h0;
+            const cf* u = cur ? j.u1 : j.u0;
+            for (unsigned e = t; e < B * B; e += TG) {
+                const unsigned i = e / B, k = e % B;
+                const float li = h[i * Bp + i].re;
+                unsigned rank = 0;
+                for (unsigned q = 0; q < B; ++q) {
+                    const float lq = h[q * Bp + q].re;
+                    rank += (lq > li || (lq == li && q < i)) ? 1u : 0u;
+                }
+                v.U[k * B + rank] = u[k * Bp + i];
+                if (k == 0) v.lam[rank] = li;
+            }
+        });
     }
 
     // out[a][b] = X_a^H Y_b for a <= b (N x B column blocks, row-major).
