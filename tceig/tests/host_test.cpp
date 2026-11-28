@@ -88,6 +88,7 @@ static std::string tag() {
     if (std::is_same<typename EIG::herk_precision, tceig::FP16x3>::value) s += " herk=fp16x3";
     if (std::is_same<typename EIG::herk_precision, tceig::BF16x3>::value) s += " herk=bf16x3";
     if (EIG::parallel_jacobi) s += " pjac";
+    if (!EIG::register_jacobi && !EIG::parallel_jacobi) s += " sjac";
     return s;
 }
 
@@ -157,7 +158,7 @@ static void case_spectrum(const char* label, const std::vector<ld>& lam, std::ui
 }
 
 template <unsigned N, unsigned K, unsigned Pov = 3, class HP = tceig::FP32, bool Packed = false,
-          class RS = tceig::SerialJacobi>
+          class RS = tceig::RegisterJacobi>
 static void sweep(bool spectra = true) {
     using E0 = tceig::Block<tceig::Size<N>, tceig::Vectors<K>, tceig::Oversample<Pov>, tceig::HerkPrec<HP>,
                             tceig::RitzSolver<RS>>;
@@ -219,6 +220,11 @@ int main() {
     sweep<32, 4, 8, tceig::FP32, false, PJ>();
     sweep<16, 1, 3, tceig::FP32, true, PJ>();
     sweep<64, 1, 3, tceig::FP16x3, false, PJ>(false);
+    // LDS-resident serial Jacobi/Cholesky (low-register option).
+    using SJ = tceig::SerialJacobi;
+    sweep<16, 1, 3, tceig::FP32, false, SJ>();
+    sweep<64, 1, 3, tceig::FP32, false, SJ>();
+    sweep<16, 3, 3, tceig::FP32, false, SJ>();
     std::printf("%d / %d passed\n", total - failures, total);
     return failures ? EXIT_FAILURE : EXIT_SUCCESS;
 }

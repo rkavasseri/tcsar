@@ -3,8 +3,9 @@
 // builds today from hipBLAS + hipSOLVER (AMD) or cuBLAS + cuSOLVER (NVIDIA):
 //   gather windows -> CgemmStridedBatched (Z Z^H / W) -> normalize ->
 //   CheevjBatched (full EVD) -> extract leading vector phasors
-// Fused variants: FP32 (one problem per block), FP16x3 matrix-core HERK, and
-// packed versions of both (largest ProblemsPerBlock within 48 KiB LDS).
+// Fused variants: defaults (register Jacobi, 4x4 HERK tiles, AMD register
+// cap), FP16x3 matrix-core HERK, uncapped (AMD), and the low-register
+// alternatives (LDS Jacobi + 2x2 tiles, parallel Jacobi).
 // Synthetic stack: each pixel draws N dates from an exponential-decorrelation
 // coherence model with random phases. Median of 11 runs per pipeline.
 // cuSOLVER's syevjBatched only supports n <= 32; larger N report fused only on NVIDIA.
@@ -232,22 +233,20 @@ static void run(unsigned rows, unsigned cols, unsigned wr, unsigned wc, double g
     CK(RT(Memcpy)(dstack, h.data(), h.size() * sizeof(cf), RT(MemcpyHostToDevice)));
 
     std::vector<fused_result> fr;
-    using EP = t::Block<t::Size<N>, t::Vectors<1>, t::ProblemsPerBlock<E1::auto_problems>>;
-    fr.push_back(time_fused<E1>("fp32", dstack, img, wr, wc, P, dph, dlam, dit));
-    if (EP::problems > 1) fr.push_back(time_fused<EP>("fp32_packed", dstack, img, wr, wc, P, dph, dlam, dit));
+    fr.push_back(time_fused<E1>("fp32", dstack, img, wr, wc, P, dph, dlam, dit));  // defaults
 #if !defined(TCEIG_NO_MATRIX)
     using EM = t::Block<t::Size<N>, t::Vectors<1>, t::HerkPrec<t::FP16x3>>;
     fr.push_back(time_fused<EM>("fp16x3herk", dstack, img, wr, wc, P, dph, dlam, dit));
-    using EMP = t::Block<t::Size<N>, t::Vectors<1>, t::HerkPrec<t::FP16x3>, t::ProblemsPerBlock<EM::auto_problems>>;
-    if (EMP::problems > 1) fr.push_back(time_fused<EMP>("fp16x3herk_packed", dstack, img, wr, wc, P, dph, dlam, dit));
+#endif
 #if defined(TCCORE_BACKEND_HIP)
-    // Register cap: ask for >= 4 waves/SIMD (<= 128 VGPRs).
-    using EMW = t::Block<t::Size<N>, t::Vectors<1>, t::HerkPrec<t::FP16x3>, t::MinWavesPerEU<4>>;
-    fr.push_back(time_fused<EMW>("fp16x3herk_w4", dstack, img, wr, wc, P, dph, dlam, dit));
-    using E1W = t::Block<t::Size<N>, t::Vectors<1>, t::MinWavesPerEU<4>>;
-    fr.push_back(time_fused<E1W>("fp32_w4", dstack, img, wr, wc, P, dph, dlam, dit));
+    using EU = t::Block<t::Size<N>, t::Vectors<1>, t::MinWavesPerEU<1>>;
+    fr.push_back(time_fused<EU>("fp32_nocap", dstack, img, wr, wc, P, dph, dlam, dit));
 #endif
-#endif
+    // Low-register alternatives (slower on MI325X / MI355X; kept for tracking).
+    using ES = t::Block<t::Size<N>, t::Vectors<1>, t::RitzSolver<t::SerialJacobi>, t::HerkTile<2>>;
+    fr.push_back(time_fused<ES>("fp32_lowreg", dstack, img, wr, wc, P, dph, dlam, dit));
+    using EPJ = t::Block<t::Size<N>, t::Vectors<1>, t::RitzSolver<t::ParallelJacobi>>;
+    fr.push_back(time_fused<EPJ>("fp32_pjac", dstack, img, wr, wc, P, dph, dlam, dit));
     // Reference for agreement checks: FP32 phases.
     const std::vector<cf> ref_ph = fr[0].phases;
     double t_vendor = -1, t_gemm = -1, t_eig = -1, p50 = -1, p99 = -1;

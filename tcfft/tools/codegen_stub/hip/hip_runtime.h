@@ -41,7 +41,18 @@ __device__ inline float __shfl_xor(float v, int m, int width = 64) {
   return __builtin_bit_cast(float, __builtin_amdgcn_ds_bpermute((lane ^ m) << 2, __builtin_bit_cast(int, v)));
 }
 #endif
+#if defined(__HIP__)
+// Inline (call-free) math so register counts resemble hipcc, whose ocml
+// bitcode is inlined. Accuracy is irrelevant: codegen only.
+__device__ inline float sqrtf(float x) { return __builtin_sqrtf(x); }
+__device__ inline void sincospif(float x, float* s, float* c) {
+  *s = __builtin_sinf(3.14159265f * x);
+  *c = __builtin_cosf(3.14159265f * x);
+}
+extern "C" __device__ void sincospi(double, double*, double*);  // no f64 sin lowering
+#else
 extern "C" __device__ void sincospif(float, float*, float*);
 extern "C" __device__ void sincospi(double, double*, double*);
 extern "C" __device__ float sqrtf(float);
+#endif
 __device__ inline unsigned atomicMax(unsigned* p, unsigned v) { return __atomic_fetch_max(p, v, __ATOMIC_RELAXED); }

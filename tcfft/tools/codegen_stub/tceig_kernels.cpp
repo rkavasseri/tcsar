@@ -22,3 +22,9 @@ using F64w4 = Block<Size<64>, Vectors<1>, HerkPrec<FP16x3>, MinWavesPerEU<4>>;
 using V32w4 = Block<Size<32>, Vectors<1>, MinWavesPerEU<4>>;
 PL(F16w4) PL(F64w4) PL(V32w4)
 #endif
+#if defined(TCEIG_CODEGEN_MMA)
+using F16pj = Block<Size<16>, Vectors<1>, HerkPrec<FP16x3>, RitzSolver<ParallelJacobi>>;
+using F64pj = Block<Size<64>, Vectors<1>, HerkPrec<FP16x3>, RitzSolver<ParallelJacobi>>;
+using V16rj = Block<Size<16>, Vectors<1>, RitzSolver<RegisterJacobi>, HerkTile<4>>;
+PL(F16pj) PL(F64pj) PL(V16rj)
+#endif

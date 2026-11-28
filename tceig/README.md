@@ -33,11 +33,18 @@ Options:
   on MFMA/WMMA GPUs; accuracy matches FP32. `BF16x3`, `FP16`, `BF16` are also
   available.
 - `ProblemsPerBlock<P>`: pack P problems per block (default 1; see below).
-- `MinWavesPerEU<4>` (AMD): cap registers for 2+ waves per SIMD. **Use it on
-  AMD** (1.6–1.9× on MI355X, see below).
-- `RitzSolver<ParallelJacobi>`: tournament-ordered Jacobi across lanes for the
-  Ritz step. Opt-in. Its rounding is about 2× the serial solver's, which keeps
-  one hard K = 3 case just above the N = 16 tolerance.
+- Defaults: register-resident Ritz Jacobi (`RitzSolver<RegisterJacobi>`),
+  `HerkTile<4>`, and `MinWavesPerEU<4>` on AMD. These are the fastest
+  configuration measured on MI325X and MI355X.
+- Low-register alternatives:
+  - `RitzSolver<SerialJacobi>` (LDS-resident),
+  - `RitzSolver<ParallelJacobi>` (tournament-ordered rotations across lanes),
+  - `HerkTile<2>`.
+
+  They cut VGPRs to 135–178 but ran 1.3–2.2× slower (see the MI325X section).
+  ParallelJacobi's rounding is about 2× the serial solver's, which keeps one
+  hard K = 3 case just above the N = 16 tolerance.
+- `MinWavesPerEU<1>` disables the AMD register cap.
 - `Oversample<P>`, `RitzEvery<M>`, `Threads<T>`, `LdsBudget<bytes>`.
 - `-DTCEIG_NO_MATRIX` builds the vector path only, for GPUs without matrix
   cores or without vendor 16-bit headers.
@@ -120,6 +127,32 @@ These hold in every test so far, against a long-double cyclic-Jacobi EVD
 - T4 device: 300 of 300 pass (`results/t4_e2_device_test.txt`), including
   WMMA HERK and packed blocks, with every pixel converging.
 - MI355X device: E1 passes 196 of 196 (below). E2 has not run on AMD yet.
+
+## MI325X (gfx942, CDNA3), register experiments (2026-11-28 17:42Z)
+First gfx942 run. Raw data: `../results/amd/tcsar-mi325x_gfx942_20261128T1742Z/`.
+- All 106 tcfft MFMA rows pass, K3 passes, and tceig passes 305 of 305.
+- K3 is 1.55–1.84× faster than the best hipFFT pipeline.
+- tceig was benchmarked on 131,072 pixels against hipBLAS + hipSOLVER
+  `heevjBatched`. The rows below use hipcc's VGPR counts and waves/SIMD.
+
+| N | coherence | low-reg (135 VGPR, 3 waves) | E1 regs (248, 1 wave) | **E1 regs + cap (198, 2 waves)** |
+|---|---|---|---|---|
+| 16 | moderate | 10.5 ms (3.6×) | 7.88 ms | **5.52 ms (6.8×)** |
+| 32 | moderate | 31.1 ms (7.8×) | 23.6 ms | **17.0 ms (14.3×)** |
+| 48 | moderate | 66.1 ms (12.6×) | **38.7 ms (21.6×)** | 41.2 ms |
+| 64 | moderate | 143 ms (20.2×) | **81.2 ms (35.6×)** | 82.0 ms |
+| 16 | low | 25.0 ms (1.5×) | 16.4 ms | **11.3 ms (3.3×)** |
+| 32 | low | 86.4 ms (2.7×) | 57.7 ms | **40.9 ms (5.7×)** |
+| 64 | low | 480 ms (6.1×) | **246 ms (11.8×)** | 246 ms |
+
+**Finding:** moving the B×B Jacobi into LDS to save registers is the wrong
+trade. Occupancy rises to 3 waves but cannot hide the longer serial LDS chain,
+so it is 1.3–2.2× slower than the register-resident Jacobi. With a 4-waves/EU
+cap, the register version is best or tied everywhere, so that is now the
+default.
+- ParallelJacobi: 0.8–1.1×.
+- FP16x3 HERK on top of the low-register build: 1.0–1.2×. It has not yet been
+  measured with the register Jacobi.
 
 ## MI355X, second run: E2, packing, register cap (2026-11-28 15:48Z)
 Raw data: `../results/amd/tcsar-mi355x_gfx950_20261128T1548Z/`. Device test:
@@ -241,12 +274,17 @@ small.
 - At N = 64, HERK takes about 41% and is the natural target for matrix cores.
 
 ## Next
-1. **Register footprint:** get back below E1's 200 VGPRs without spills, then
-   aim for 128 (4 waves). Make the codegen stub call-free so local VGPR counts
-   match `hipcc`.
-2. **Parallel Jacobi on AMD:** measure `RitzSolver<ParallelJacobi>`, which
-   removes the serial B×B chain and its registers from thread 0.
-3. **gfx942** when capacity allows.
+1. **Measure FP16x3 HERK with the new defaults** (register Jacobi and cap) on
+   AMD. The bench now includes it.
+2. **Faster convergence for low coherence:** about 36 iterations at N = 64
+   is now the largest cost there. Try a larger basis or Chebyshev filtering.
+3. **Partial-spectrum baseline** (rocSOLVER `heevx` or MAGMA).
+4. **NVIDIA:** confirm the new solver variants on a T4. Colab dropped three
+   times today.
+
+Note: upstream clang (`tcfft/tools/codegen_check.sh`, now call-free) predicts
+the direction of VGPR changes but not ROCm hipcc's numbers (80 vs 135 VGPRs).
+Use the `build_*.log` from a real hipcc run for absolute counts.
 4. **Faster convergence for low coherence:** a larger basis or Chebyshev
    filtering.
 5. **Partial-spectrum baseline:** rocSOLVER `heevx`/`heevdx`, or MAGMA

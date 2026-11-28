@@ -13,8 +13,9 @@
 >    heevjBatched: 4.5–44× (moderate coherence), 2.2–15.6× (low), N = 16–64.
 >    E2 (FP16x3 HERK on matrix cores) built: T4 1.06–1.79× over FP32 at equal
 >    accuracy; on MI355X 1.02–1.08×. Packing was measured and is off by
->    default. Register footprint is now the main AMD lever (cap gives
->    1.6–1.9×; up to 37× vs hipSOLVER).
+>    default. Registers: the register-resident Ritz Jacobi plus a 4-waves/EU
+>    cap is fastest on both gfx942 and gfx950 (now the default; up to 35–37×
+>    vs hipSOLVER at N = 64). Lower-register variants were slower.
 > 4. Back-projection: K8, then K4.
 >
 > F2 showed that standalone batched FFTs are memory-bound. Matrix cores pay

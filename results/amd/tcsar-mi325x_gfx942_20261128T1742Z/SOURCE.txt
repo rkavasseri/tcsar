@@ -1,0 +1,2 @@
+source: 249a591 + register-light defaults (LDS Jacobi, 2x2 HERK tiles; the bench variants fp32_e1regs* are the configuration that became the default in the following commit)
+host: DigitalOcean AMD Developer Cloud, gpu-mi325x1-256gb, nyc2, image amddevelopercloud-rocm72software

@@ -78,5 +78,12 @@ alongside the code.
   vs hipSOLVER at N = 64). The E2 rewrite raised VGPRs to 248 (1 wave/SIMD),
   so the best variant is 15–25% slower than E1 at N >= 32 until registers are
   reduced. Results: `results/amd/tcsar-mi355x_gfx950_20261128T1548Z/`.
-- gfx942 (MI300X/MI325X) is still to be run. No single-GPU capacity was
+- **2026-11-28 17:42Z, MI325X (gfx942):** first CDNA3 run. All checks pass
+  (106 MFMA rows, K3, tceig 305/305). K3 is 1.55–1.84× faster than hipFFT.
+  tceig with the register Jacobi and cap is 3.3–35.6× faster than hipSOLVER.
+  Lower-register variants were 1.3–2.2× slower, so the register-resident
+  Jacobi plus `MinWavesPerEU<4>` is now the default. Results:
+  `results/amd/tcsar-mi325x_gfx942_20261128T1742Z/`.
+  - MI325X capacity appears and disappears within minutes. Retrying the
+    create call every 2 minutes got one 40 minutes after it was first seen. No single-GPU capacity was
   available on 2026-11-27/28.

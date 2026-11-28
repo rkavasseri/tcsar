@@ -105,11 +105,11 @@ static void matrices() {
 // Fused phase linking on a synthetic image: every pixel in a tile of
 // rows x cols draws its own stack; the window covers exactly one tile, so each
 // pixel's covariance has a direct reference.
-template <unsigned N, class HP = tceig::FP32, bool Packed = false>
+template <unsigned N, class HP = tceig::FP32, bool Packed = false, class RS = tceig::RegisterJacobi>
 static void phase_link(unsigned wr, unsigned wc, ld g0, ld ginf, ld tau) {
-    using E0 = tceig::Block<tceig::Size<N>, tceig::Vectors<1>, tceig::HerkPrec<HP>>;
+    using E0 = tceig::Block<tceig::Size<N>, tceig::Vectors<1>, tceig::HerkPrec<HP>, tceig::RitzSolver<RS>>;
     using E = tceig::Block<tceig::Size<N>, tceig::Vectors<1>, tceig::HerkPrec<HP>,
-                           tceig::ProblemsPerBlock<Packed ? E0::auto_problems : 1>>;
+                           tceig::ProblemsPerBlock<Packed ? E0::auto_problems : 1>, tceig::RitzSolver<RS>>;
     const bool bf = std::is_same<HP, tceig::BF16x3>::value;
     const char* hp = std::is_same<HP, tceig::FP16x3>::value ? "fp16x3" : (bf ? "bf16x3" : "fp32");
     const unsigned tiles = 16, rows = wr, cols = wc * tiles, W = wr * wc;
@@ -169,8 +169,9 @@ static void phase_link(unsigned wr, unsigned wc, ld g0, ld ginf, ld tau) {
         if (s > sin_bound) pass = false;
     }
     char name[128];
-    std::snprintf(name, sizeof name, "phase_link N=%u P=%u herk=%s win=%ux%u g0=%.2f tau=%.0f", N, E::problems, hp, wr, wc,
-                  double(g0), double(tau));
+    const char* rs = E::parallel_jacobi ? "pjac" : (E::register_jacobi ? "rjac" : "sjac");
+    std::snprintf(name, sizeof name, "phase_link N=%u P=%u herk=%s %s win=%ux%u g0=%.2f tau=%.0f", N, E::problems, hp, rs,
+                  wr, wc, double(g0), double(tau));
     ++total;
     if (!pass) ++failures;
     std::printf("%s %-44s |v_i| dphi=%.1e (<= %.1e) dlam=%.1e nonconv=%d/%zu\n", pass ? "ok  " : "FAIL", name,
@@ -197,6 +198,11 @@ int main() {
     matrices<32, 1, true>();
     phase_link<16, tceig::FP32, true>(7, 7, 0.8L, 0.2L, 6);
     phase_link<32, tceig::FP32, true>(9, 9, 0.7L, 0.1L, 4);
+    // Ritz solver variants.
+    phase_link<16, tceig::FP32, false, tceig::ParallelJacobi>(7, 7, 0.8L, 0.2L, 6);
+    phase_link<64, tceig::FP32, false, tceig::ParallelJacobi>(11, 15, 0.6L, 0.05L, 3);
+    phase_link<16, tceig::FP32, false, tceig::SerialJacobi>(7, 7, 0.8L, 0.2L, 6);
+    phase_link<64, tceig::FP32, false, tceig::SerialJacobi>(11, 15, 0.6L, 0.05L, 3);
 #if !defined(TCEIG_NO_MATRIX)
     phase_link<16, tceig::FP16x3, true>(7, 7, 0.8L, 0.2L, 6);
     phase_link<16, tceig::FP16x3>(7, 7, 0.8L, 0.2L, 6);

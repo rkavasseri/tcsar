@@ -194,7 +194,10 @@ TCCORE_HD TCCORE_FORCEINLINE cf pseudo_random(unsigned i, unsigned b, unsigned s
 // ---- tiny B x B kernels, run by one thread ---------------------------------
 // For B <= kRegB the matrices live in registers (fully unrolled, no LDS
 // round trips); larger B falls back to in-LDS loops.
-constexpr unsigned kRegB = 4;
+#if !defined(TCEIG_REG_B)
+#define TCEIG_REG_B 4
+#endif
+constexpr unsigned kRegB = TCEIG_REG_B;
 
 // One complex Jacobi rotation zeroing (p, q) of Hermitian h; u accumulates.
 // J = diag(1, conj(e)) * [[c, s], [-s, c]] on (p, q), h_pq = |h_pq| e.
@@ -235,9 +238,9 @@ TCCORE_HD TCCORE_FORCEINLINE bool jacobi_rotate(M& h, M& u, unsigned p, unsigned
 
 // Hermitian EVD of the B x B matrix whose upper triangle is in H (LDS).
 // Writes eigenvalues lam (descending) and eigenvectors U (columns, LDS).
-template <unsigned B>
+template <unsigned B, bool Reg = (B <= kRegB)>
 TCCORE_HD inline void small_heev(const cf* H, cf* U, float* lam) {
-    if constexpr (B <= kRegB) {
+    if constexpr (Reg) {
         cf h[B * B], u[B * B];
         TCEIG_UNROLL_ALL
         for (unsigned i = 0; i < B; ++i)
@@ -325,9 +328,9 @@ TCCORE_HD inline void small_heev(const cf* H, cf* U, float* lam) {
 // pre-scaling makes the Cholesky well conditioned). Writes Rinv (upper
 // triangular, LDS), s into scale[b], and dead[b] = 1 for collapsed columns
 // (zero Rinv column), which the caller may refill.
-template <unsigned B>
+template <unsigned B, bool Reg = (B <= kRegB)>
 TCCORE_HD inline void cholesky_rinv(const cf* G, cf* Rinv, float* scale_out, float* dead_out) {
-    if constexpr (B <= kRegB) {
+    if constexpr (Reg) {
         float s[B];
         bool dead[B];
         cf r[B * B];
@@ -387,7 +390,7 @@ TCCORE_HD inline void cholesky_rinv(const cf* G, cf* Rinv, float* scale_out, flo
         cf* r = Rinv + B * B;  // scratch (caller reserves 2*B*B)
         for (unsigned i = 0; i < B; ++i) {
             const float d = G[i * B + i].re;
-            scale_out[i] = d > 0.0f ? 1.0f / sqrt_(d) : 0.0f;
+            scale_out[i] = d > 0.0f ? rsqrt_fast(d) : 0.0f;
         }
         for (unsigned i = 0; i < B; ++i)
             for (unsigned j = 0; j < B; ++j)
@@ -398,12 +401,12 @@ TCCORE_HD inline void cholesky_rinv(const cf* G, cf* Rinv, float* scale_out, flo
             for (unsigned k = 0; k < j; ++k) d -= norm2(r[k * B + j]);
             const bool dead = !(d > 1e-6f) || scale_out[j] == 0.0f;
             dead_out[j] = dead ? 1.0f : 0.0f;
-            const float rjj = dead ? 0.0f : sqrt_(d);
-            r[j * B + j] = {rjj, 0.0f};
+            const float inv = dead ? 0.0f : rsqrt_fast(d);
+            r[j * B + j] = {d * inv, inv};  // .im holds 1/r_jj
             for (unsigned c = j + 1; c < B; ++c) {
                 cf x = r[j * B + c];
                 for (unsigned k = 0; k < j; ++k) x = x - cmul_conj(r[k * B + j], r[k * B + c]);
-                r[j * B + c] = dead ? cf{0.0f, 0.0f} : scale(x, 1.0f / rjj);
+                r[j * B + c] = dead ? cf{0.0f, 0.0f} : scale(x, inv);
             }
             for (unsigned k = 0; k < j; ++k) r[k * B + j] = dead ? cf{0.0f, 0.0f} : r[k * B + j];
         }
@@ -411,12 +414,12 @@ TCCORE_HD inline void cholesky_rinv(const cf* G, cf* Rinv, float* scale_out, flo
         for (unsigned j = 0; j < B; ++j) {
             for (unsigned i = 0; i < B; ++i) Rinv[i * B + j] = {0.0f, 0.0f};
             if (dead_out[j] != 0.0f) continue;
-            Rinv[j * B + j] = {1.0f / r[j * B + j].re, 0.0f};
+            Rinv[j * B + j] = {r[j * B + j].im, 0.0f};
             for (unsigned ii = j; ii-- > 0;) {
                 if (dead_out[ii] != 0.0f) continue;
                 cf x = {0.0f, 0.0f};
                 for (unsigned k = ii + 1; k <= j; ++k) x = x + r[ii * B + k] * Rinv[k * B + j];
-                Rinv[ii * B + j] = scale(x, -1.0f / r[ii * B + ii].re);
+                Rinv[ii * B + j] = scale(x, -r[ii * B + ii].im);
             }
         }
     }
@@ -441,14 +444,20 @@ template <class P> struct HerkPrec { using tag = herk_prec_tag; using type = P; 
 struct problems_tag {};
 struct lds_budget_tag {};
 struct waves_eu_tag {};
+struct herk_tile_tag {};
+// FP32 vector HERK: each thread owns R x R tiles (4 default: less LDS traffic;
+// 2 uses fewer registers).
+template <unsigned R> struct HerkTile { using tag = herk_tile_tag; static constexpr unsigned value = R; };
 struct ritz_solver_tag {};
 // Rayleigh-Ritz B x B eigensolver: SerialJacobi (one thread, registers for
 // B <= 4) or ParallelJacobi (tournament-ordered rotations across lanes).
-struct SerialJacobi {};
+struct SerialJacobi {};    // one thread, matrices in LDS (fewer registers, slower: see README)
+struct RegisterJacobi {};  // one thread, matrices in registers for B <= 4 (default, fastest measured)
 struct ParallelJacobi {};
 template <class S> struct RitzSolver { using tag = ritz_solver_tag; using type = S; };
-// AMD only: ask the compiler for at least W waves per SIMD (caps VGPRs at
-// 512/W, e.g. W = 4 -> 128). Ignored on NVIDIA. Default 1 (no cap).
+// AMD only: ask the compiler for at least W waves per SIMD. Ignored on
+// NVIDIA. Default 4 (measured: hipcc then lands at 198 VGPRs / 2 waves with a
+// small spill, 1.4-2.2x faster than uncapped at N <= 32). 1 = no cap.
 template <unsigned W> struct MinWavesPerEU { using tag = waves_eu_tag; static constexpr unsigned value = W; };
 // LDS bytes per block used to choose the default ProblemsPerBlock (48 KiB is
 // portable without opt-in; MI300X has 64 KiB, gfx950 160 KiB).
@@ -574,8 +583,13 @@ struct Block {
     using herk_precision = typename detail::find<herk_prec_tag, HerkPrec<FP32>, Opts...>::type::type;
     using value_type = cf;
     using htraits = detail::herk_traits<herk_precision>;
-    using ritz_solver = typename detail::find<ritz_solver_tag, RitzSolver<SerialJacobi>, Opts...>::type::type;
+    // Defaults are the fastest measured on MI325X / MI355X: register-resident
+    // B x B Jacobi, 4x4 HERK tiles, and a 4-waves/EU register cap on AMD.
+    // Lower-register options (SerialJacobi, ParallelJacobi, HerkTile<2>) ran
+    // 1.3-2.2x slower: occupancy did not hide the LDS-resident Jacobi latency.
+    using ritz_solver = typename detail::find<ritz_solver_tag, RitzSolver<RegisterJacobi>, Opts...>::type::type;
     static constexpr bool parallel_jacobi = std::is_same<ritz_solver, ParallelJacobi>::value;
+    static constexpr bool register_jacobi = std::is_same<ritz_solver, RegisterJacobi>::value && basis <= 4;
     static constexpr bool herk_matrix = htraits::matrix;
 
     static_assert(size >= 2 && size <= 64, "E1 supports 2 <= N <= 64 (LDS-resident FP32 matrix)");
@@ -639,12 +653,13 @@ struct Block {
     // LDS budget, for ProblemsPerBlock<Block<...>::auto_problems>.
     static constexpr unsigned problems = detail::find<problems_tag, ProblemsPerBlock<1>, Opts...>::type::value;
     static constexpr unsigned block_threads = problems * TG;
-    static constexpr unsigned min_waves_per_eu = detail::find<waves_eu_tag, MinWavesPerEU<1>, Opts...>::type::value;
+    static constexpr unsigned min_waves_per_eu = detail::find<waves_eu_tag, MinWavesPerEU<4>, Opts...>::type::value;
     static constexpr unsigned lds_bytes = problems * problem_bytes + 32;  // + block flags
     static_assert(problems >= 1, "ProblemsPerBlock must be >= 1");
 
     // Vector HERK register tiling: each thread owns R x R tiles of the upper triangle.
-    static constexpr unsigned herk_tile = N % 4 == 0 ? 4 : (N % 2 == 0 ? 2 : 1);
+    static constexpr unsigned herk_tile_req = detail::find<herk_tile_tag, HerkTile<4>, Opts...>::type::value;
+    static constexpr unsigned herk_tile = N % herk_tile_req == 0 ? herk_tile_req : (N % 2 == 0 ? 2 : 1);
     static constexpr unsigned herk_tiles_side = N / herk_tile;
     static constexpr unsigned herk_tiles = herk_tiles_side * (herk_tiles_side + 1) / 2;
     static constexpr unsigned herk_tiles_per_thread = (herk_tiles + TG - 1) / TG;
@@ -781,7 +796,7 @@ struct Block {
             } else {
                 phase([&](unsigned p, unsigned t) {
                     view v = map(lds, p);
-                    if (t == 0 && !v.flag[0]) detail::small_heev<B>(v.H, v.U, v.lam);
+                    if (t == 0 && !v.flag[0]) detail::small_heev<B, register_jacobi>(v.H, v.U, v.lam);
                 });
             }
             TCEIG_MARK(3);
@@ -1120,7 +1135,7 @@ struct Block {
             // Output: per round m, each wave stores one tile to its scratch slot,
             // then the group unscales it into C (upper triangle).
             const float inv = samples ? 1.0f / float(samples) : 0.0f;
-            TCEIG_UNROLL(1)
+            TCEIG_UNROLL_ALL  // static accumulator indices (no scratch)
             for (unsigned m = 0; m < TPW; ++m) {
                 phase([&](unsigned p, unsigned t) {
                     if (host_mma && t % wave != 0) return;
@@ -1314,7 +1329,7 @@ struct Block {
         TCEIG_MARK_INIT;
         phase([&](unsigned p, unsigned t) {
             view v = map(lds, p);
-            if (t == 0 && !v.flag[0]) detail::cholesky_rinv<B>(v.H, v.U, v.cs, v.dead);
+            if (t == 0 && !v.flag[0]) detail::cholesky_rinv<B, register_jacobi>(v.H, v.U, v.cs, v.dead);
         });
         TCEIG_MARK(10);
         phase([&](unsigned p, unsigned t) {
