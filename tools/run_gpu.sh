@@ -58,38 +58,47 @@ build() {  # name source [extra flags...]
   fi
   grep -ciE "spill|scratch" "$out/build_$name.log" | xargs echo "   lines mentioning spill/scratch:"
 }
+# Each component is built, tested and benchmarked on its own: a build or
+# correctness failure in one is reported and skips only that component's
+# benchmark, so a single broken piece never costs the whole (billed) run.
 status=0
-build tcfft_device_test "$root/tcfft/tests/device_test.cu" $bf16 || status=1
-build k3_device_test "$root/src/k3_fastconv/tests/device_test.cu" $bf16 || status=1
-build k3_bench "$root/src/k3_fastconv/bench/bench_rangecomp.cu" $fftlib || status=1
-build tceig_device_test "$root/tceig/tests/device_test.cu" $bf16 $nomma || status=1
-build rda_device_test "$root/src/rda_azimuth/tests/device_test.cu" || status=1
-build rda_bench "$root/src/rda_azimuth/bench/bench_azimuth.cu" $fftlib || status=1
+failed=()
+built() { [ -x "$out/$1" ]; }
+build tcfft_device_test "$root/tcfft/tests/device_test.cu" $bf16 || failed+=(build:tcfft_device_test)
+build k3_device_test "$root/src/k3_fastconv/tests/device_test.cu" $bf16 || failed+=(build:k3_device_test)
+build k3_bench "$root/src/k3_fastconv/bench/bench_rangecomp.cu" $fftlib || failed+=(build:k3_bench)
+build tceig_device_test "$root/tceig/tests/device_test.cu" $bf16 $nomma || failed+=(build:tceig_device_test)
 if [ "$backend" = amd ]; then
   # Partial-spectrum baseline (rocSOLVER heevx) when it links; plain bench otherwise.
   build tceig_bench "$root/tceig/bench/bench_phase_link.cu" $nomma -DTCEIG_BENCH_ROCSOLVER "${eiglibs[@]}" -lrocsolver -lrocblas \
-    || { echo "   rocSOLVER heevx baseline did not build; building without it"; build tceig_bench "$root/tceig/bench/bench_phase_link.cu" $nomma "${eiglibs[@]}" || status=1; }
+    || { echo "   rocSOLVER heevx baseline did not build; building without it"; failed+=(build:tceig_bench_heevx);
+         build tceig_bench "$root/tceig/bench/bench_phase_link.cu" $nomma "${eiglibs[@]}" || failed+=(build:tceig_bench); }
 else
-  build tceig_bench "$root/tceig/bench/bench_phase_link.cu" $nomma "${eiglibs[@]}" || status=1
+  build tceig_bench "$root/tceig/bench/bench_phase_link.cu" $nomma "${eiglibs[@]}" || failed+=(build:tceig_bench)
 fi
-build tceig_profile "$root/tceig/bench/profile_phases.cu" $nomma || status=1
-[ $status -ne 0 ] && { echo "build failures; see $out"; exit 1; }
+build tceig_profile "$root/tceig/bench/profile_phases.cu" $nomma || failed+=(build:tceig_profile)
+build rda_device_test "$root/src/rda_azimuth/tests/device_test.cu" || failed+=(build:rda_device_test)
+build rda_bench "$root/src/rda_azimuth/bench/bench_azimuth.cu" $fftlib || failed+=(build:rda_bench)
 
+passed=()
 for t in tcfft_device_test k3_device_test tceig_device_test rda_device_test; do
+  built $t || continue
   echo "== run $t"
   "$out/$t" > "$out/$t.txt" 2>&1; rc=$?
   grep -vE "^ok " "$out/$t.txt"; echo "   ok lines: $(grep -c '^ok ' "$out/$t.txt"), rc=$rc"
-  [ $rc -ne 0 ] && status=1
+  if [ $rc -eq 0 ]; then passed+=($t); else failed+=(test:$t); fi
 done
-if [ $status -ne 0 ]; then
-  echo "CORRECTNESS FAILED: benchmarks skipped. Results in $out"; exit 1
-fi
-echo "== benchmark K3 (fused range compression vs vendor FFT pipelines)"
-"$out/k3_bench" $mode | tee "$out/k3_bench.jsonl"
-echo "== benchmark RDA azimuth (fused RCMC + filter + IFFT vs vendor pipeline)"
-"$out/rda_bench" $mode | tee "$out/rda_bench.jsonl"
-echo "== benchmark tceig (fused phase linking vs BLAS + batched heevj)"
-"$out/tceig_bench" $mode | tee "$out/tceig_bench.jsonl"
-echo "== tceig per-phase cycle profile"
-"$out/tceig_profile" | tee "$out/tceig_profile.txt"
+has() { local x; for x in "${passed[@]}"; do [ "$x" = "$1" ] && return 0; done; return 1; }
+bench() {  # bench <test that must pass> <binary> <label> <output file> [args]
+  local gate=$1 bin=$2 label=$3 file=$4; shift 4
+  if ! has $gate || ! built $bin; then echo "== skip $label ($gate failed or $bin not built)"; return; fi
+  echo "== $label"
+  "$out/$bin" "$@" | tee "$out/$file"
+}
+bench k3_device_test k3_bench "benchmark K3 (fused range compression vs vendor FFT pipelines)" k3_bench.jsonl $mode
+bench rda_device_test rda_bench "benchmark RDA azimuth (fused RCMC + filter + IFFT vs vendor pipeline)" rda_bench.jsonl $mode
+bench tceig_device_test tceig_bench "benchmark tceig (fused phase linking vs BLAS + batched heevj)" tceig_bench.jsonl $mode
+bench tceig_device_test tceig_profile "tceig per-phase cycle profile" tceig_profile.txt
+if [ ${#failed[@]} -ne 0 ]; then echo "FAILURES: ${failed[*]}"; status=1; fi
 echo "results: $out"
+exit $status
