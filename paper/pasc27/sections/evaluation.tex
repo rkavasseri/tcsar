@@ -73,7 +73,8 @@ the iteration count only where needed (mean 16--37) and agrees with a full eigen
 $10^{-4}$--$10^{-3}$~rad p99. At matched accuracy power iteration would need many more
 iterations.}
 
-\subsection{Matrix cores and registers}
-\todo{Table: FP32 vs FP16x3 HERK (1.02--1.08$\times$ at equal occupancy; 1.79$\times$ at
-$N=16$ on T4), register cap (1.6--1.9$\times$), LDS Jacobi vs register Jacobi, packing.
-Profile split: at $N=16$ the $4\times4$ Jacobi is 62\% of time; at $N=64$ HERK 45\%.}
+\subsection{Where the time goes}
+\todo{one paragraph from the cycle profile (tceig\_profile): at $N=16$ the serial
+$4\times4$ Jacobi is about 60\% of the time and HERK 25\%; at $N=64$ HERK is about 45\% and
+the Jacobi 19\%. This explains why FP16x3 HERK helps most at large $N$ and why low coherence
+(more iterations) narrows the gap to MAGMA at $N=16$.} % VERIFY against latest profile

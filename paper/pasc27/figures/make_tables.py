@@ -150,10 +150,47 @@ def table_matched():
     return "\n".join(lines)
 
 
+VARIANTS = [  # impl, description
+    ("fp32", r"register Jacobi + cap (default, FP32 HERK)"),
+    ("fp16x3herk", r"\quad + FP16x3 HERK on matrix cores"),
+    ("fp32_nocap", r"register Jacobi, no occupancy cap"),
+    ("fp32_lowreg", r"LDS Jacobi + $2\times2$ HERK tiles"),
+    ("fp32_pjac", r"parallel (tournament) Jacobi"),
+]
+
+
+def table_registers():
+    import math
+    lines = [r"\begin{table}[t]", r"\centering",
+             r"\caption{Register pressure decides performance. VGPRs, spill and occupancy from hipcc "
+             r"(identical on gfx942 and gfx950, all $N$); time relative to the default, geometric mean "
+             r"[range] over $N=16$--$64$ and both coherence levels (lower is better).}",
+             r"\label{tab:registers}", r"\small", r"\setlength{\tabcolsep}{3pt}",
+             r"\begin{tabular}{lrrrcc}", r"\toprule",
+             r"variant & VGPR & spill B & waves & MI325X & MI355X \\", r"\midrule"]
+    data = {}
+    for gpu, path in AMD_RUNS.items():
+        g = group(load(os.path.join(path, "tceig_bench.jsonl")))
+        regs = {r["impl"]: r for r in load(os.path.join(path, "register_usage.jsonl")) if r["N"] == 32}
+        data[gpu] = (g, regs)
+    for impl, desc in VARIANTS:
+        regs = next(iter(data.values()))[1].get(impl, {})
+        cells = []
+        for gpu in AMD_RUNS:
+            g = data[gpu][0]
+            rel = [g[k][impl]["ms"] / g[k]["fp32"]["ms"] for k in g if impl in g[k] and "fp32" in g[k]]
+            gm = math.exp(sum(math.log(x) for x in rel) / len(rel))
+            cells.append(rf"{gm:.2f} [{min(rel):.2f}--{max(rel):.2f}]" if impl != "fp32" else "1")
+        lines.append(rf"{desc} & {regs.get('vgpr', '--')} & {regs.get('scratch_b_per_lane', '--')} & "
+                     rf"{regs.get('waves_per_simd', '--')} & {cells[0]} & {cells[1]} \\")
+    lines += [r"\bottomrule", r"\end{tabular}", r"\end{table}"]
+    return "\n".join(lines)
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     for name, fn in (("table_amd.tex", table_amd), ("table_dolphin.tex", table_dolphin),
-                     ("table_matched.tex", table_matched)):
+                     ("table_matched.tex", table_matched), ("table_registers.tex", table_registers)):
         with open(os.path.join(OUT, name), "w") as fh:
             fh.write(fn() + "\n")
         print("wrote", os.path.join(OUT, name))

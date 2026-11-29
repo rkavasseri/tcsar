@@ -42,7 +42,16 @@ projected problem by cyclic Jacobi, held entirely in registers for $B\le4$.
 $k<K$, evaluated explicitly; $\tau=16u\cdot\{4,6,8\}$ for $N\le16/36/64$.
 
 \subsection{Registers decide performance}
-\todo{summarize the MI325X/MI355X register study: LDS-resident Jacobi (135 VGPR, 3 waves)
-is 1.3--2.2$\times$ slower than the register-resident Jacobi capped at 198 VGPR (2 waves);
-\texttt{amdgpu\_waves\_per\_eu} cap gives 1.6--1.9$\times$; packing $P>1$ problems per block
-lowers occupancy (0.68--0.98$\times$). Table from tceig/README.md.}
+\label{sec:registers}
+On CDNA, a SIMD's vector register file is shared by its resident waves, so occupancy drops
+in steps as per-thread VGPR use grows. The default kernel keeps the $4\times4$ HERK tile and
+the $B\times B$ Rayleigh--Ritz Jacobi in registers and caps the compiler at four waves per
+EU (\texttt{amdgpu\_waves\_per\_eu}); it compiles to 198 VGPRs with a 176-byte/lane spill and
+runs two waves per SIMD (Table~\ref{tab:registers}). The obvious alternatives, moving the
+Jacobi into LDS or rotating in parallel across lanes, cut the kernel to 120 VGPRs and four
+waves, yet they are slower: 1.9$\times$ on MI325X and 1.1--1.3$\times$ on MI355X, because the
+longer serial LDS chain of the $B\times B$ problem cannot be hidden by the extra waves.
+Removing the cap (248 VGPRs, one wave) costs 1.18$\times$ on MI325X and 1.76$\times$ on MI355X.
+FP16x3 HERK on matrix cores is a further 6--8\%, at unchanged register use. The trade-offs
+differ between the two generations, so the variants stay selectable at compile time.
+\input{generated/table_registers}

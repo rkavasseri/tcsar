@@ -102,7 +102,11 @@ With tol the stopping tolerance and gap_k the eigengap at λ_k:
 - eigenvalue: |λ_k − λ_k,ref| ≤ 2·tol·λ₁ + 4uN·λ₁
 - eigenvector: sin θ_k ≤ 2·(tol + 4uN)·λ₁ / gap_k (Davis–Kahan)
 - HERK, FP32: max |C − C_ref| ≤ 8u·√W·max|C_ref|
-- HERK, FP16x3: max |C − C_ref| ≤ (8u·√W + 16u)·max|C_ref|. Measured
+- HERK, FP16x3: max |C − C_ref| ≤ (12u·√W + 17u)·max|C_ref|. Derivation in
+  `paper/pasc27/sections/accuracy.tex`; the √W split term comes from FP16
+  subnormal lo parts, since lo is not rescaled. It is a worst case for one
+  dominant sample per row and negligible for speckle data. Earlier versions of
+  this README gave 8u·√W + 16u, which under-counted that term. Measured
   2–4e-7, the same as FP32, including 40 dB row-power spreads.
 - HERK, BF16x3: ≤ 64·2⁻¹⁵·max|C_ref| (measured about 1e-5).
 - End to end, the leading vector is checked against that of the exact
