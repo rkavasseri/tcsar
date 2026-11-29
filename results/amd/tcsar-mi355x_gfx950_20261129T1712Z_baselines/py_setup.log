@@ -1,0 +1,4 @@
+== try jax[rocm7-local]==0.10.0
+0.10.0 [RocmDevice(id=0)]
+== using jax[rocm7-local]==0.10.0
+0.10.0 [RocmDevice(id=0)] 0.43.0

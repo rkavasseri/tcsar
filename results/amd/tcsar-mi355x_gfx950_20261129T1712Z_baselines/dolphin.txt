@@ -1,0 +1,15 @@
+Traceback (most recent call last):
+  File "/root/tcsar/tceig/bench/bench_dolphin.py", line 131, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/root/tcsar/tceig/bench/bench_dolphin.py", line 126, in main
+    run(n, rows, cols, wr, wc, g0, ginf, tau, a.reps, out)
+  File "/root/tcsar/tceig/bench/bench_dolphin.py", line 66, in run
+    from dolphin.phase_link import covariance
+  File "/root/venv/lib/python3.12/site-packages/dolphin/phase_link/__init__.py", line 8, in <module>
+    from ._compress import compress
+  File "/root/venv/lib/python3.12/site-packages/dolphin/phase_link/_compress.py", line 8, in <module>
+    from dolphin.utils import upsample_nearest
+  File "/root/venv/lib/python3.12/site-packages/dolphin/utils.py", line 18, in <module>
+    from osgeo import gdal, gdal_array, gdalconst
+ModuleNotFoundError: No module named 'osgeo'
