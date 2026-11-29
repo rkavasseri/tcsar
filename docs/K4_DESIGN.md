@@ -1,4 +1,12 @@
-# K4: matrix-core butterfly back-projection — design note (draft for review)
+# K4: matrix-core butterfly back-projection — design note
+
+> **Status (2026-11-29):** the formulation, the −60 dB target and the
+> K4.0-first plan were agreed. **K4.0 is done**
+> (`src/backprojection/k4/K4_0_RESULTS.md`):
+> - −60 dB is reached at q ≤ 6, and the error is independent of size;
+> - the estimated crossover vs K8 is n ≈ 900 with matrix cores and
+>   n ≈ 3.5k on vector units alone;
+> - decision: **GO** for K4.1 / K4.2.
 
 **Goal (DESIGN.md K4, milestone M5):** a back-projection whose heavy work runs
 as complex GEMMs on matrix cores. Deliver rank, accuracy and speed curves,
