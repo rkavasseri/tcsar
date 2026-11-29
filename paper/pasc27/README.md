@@ -24,12 +24,13 @@ BIBINPUTS=.: latexmk -pdf main.tex    # needs acmart + libertine/newtx/inconsola
 ## Where the numbers come from
 | Table | Source (raw JSON lines, committed) |
 |---|---|
-| `table_amd` (speed, all pipelines) | `results/amd/tcsar-mi325x_gfx942_20261129T1631Z_baselines/`, `results/amd/tcsar-mi355x_gfx950_20261129T1712Z_baselines/` (plus the dolphin run on AMD, when added) |
-| `table_dolphin` (speed and accuracy vs dolphin) | AMD dolphin run (pending), `tceig/results/t4_dolphin_vs_fused_small.jsonl` |
-| Register/occupancy study | `tceig/README.md`, `results/amd/tcsar-mi355x_gfx950_20261128T1548Z/`, `results/amd/tcsar-mi325x_gfx942_20261128T1742Z/` |
+| `table_amd`, Figure 2 (speed, all pipelines) | `results/amd/tcsar-mi325x_gfx942_20261129T1631Z_baselines/`, `results/amd/tcsar-mi355x_gfx950_20261129T1712Z_baselines/`; dolphin curve from `results/amd/tcsar-mi355x_gfx950_20261129T1731Z_dolphin/` |
+| `table_dolphin` (speed and accuracy vs dolphin) | `results/amd/tcsar-mi355x_gfx950_20261129T1731Z_dolphin/`, `tceig/results/t4_dolphin_vs_fused_small.jsonl` |
+| `table_matched` (matched accuracy) | `results/amd/tcsar-mi355x_gfx950_20261129T1751Z_dolphin_matched/` (see its NOTE.md) |
+| `table_registers` and the profile paragraph | `register_usage.jsonl` and `tceig_profile.txt` in the two baseline directories |
 
 ## Status and to-do before submission
-1. [x] Skeleton: all sections, abstract (250 words), bib with VERIFY marks, generated tables.
+1. [x] Skeleton: all sections, abstract (245 words), generated tables.
 2. [x] Baselines on AMD: MAGMA 2.10, hipSOLVER, rocSOLVER, on MI325X and MI355X.
 3. [x] dolphin on AMD, including the matched-accuracy sweep; abstract updated.
 4. [x] Figure 1 (kernel dataflow) and Figure 2 (time per pixel vs N).
