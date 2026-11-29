@@ -1,4 +1,4 @@
-\begin{table}[t]
+\begin{table*}[t]
 \centering
 \caption{Register pressure decides performance. VGPRs, spill and occupancy from hipcc (identical on gfx942 and gfx950, all $N$); time relative to the default, geometric mean [range] over $N=16$--$64$ and both coherence levels (lower is better).}
 \label{tab:registers}
@@ -15,4 +15,4 @@ LDS Jacobi + $2\times2$ HERK tiles & 120 & 48 & 4 & 1.89 [1.60--2.22] & 1.32 [1.
 parallel (tournament) Jacobi & 120 & 112 & 4 & 1.87 [1.39--2.72] & 1.09 [0.98--1.31] \\
 \bottomrule
 \end{tabular}
-\end{table}
+\end{table*}

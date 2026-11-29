@@ -87,7 +87,7 @@ def table_dolphin():
     """Speed and accuracy vs dolphin; uses AMD dolphin rows if present, else the T4 run."""
     srcs = [(lab, os.path.join(p, "dolphin.jsonl"), os.path.join(p, "tceig_bench.jsonl")) for lab, p in DOLPHIN_RUNS.items()]
     srcs.append(("T4", "tceig/results/t4_dolphin_vs_fused_small.jsonl", "tceig/results/t4_dolphin_vs_fused_small.jsonl"))
-    lines = [r"\begin{table}[t]", r"\centering",
+    lines = [r"\begin{table*}[t]", r"\centering",
              r"\caption{\tceig vs dolphin's GPU EVD path (jitted covariance + vmapped power iteration) and its "
              r"default EMI estimator. $\delta\phi_{99}$: 99th-percentile max phase error over dates, dolphin against "
              r"\texttt{numpy.linalg.eigh}, \tceig against the vendor full eigensolver (\texttt{heevj}).}",
@@ -114,7 +114,7 @@ def table_dolphin():
             lines.append(r"\midrule")
     if any_rows:
         lines[-1] = r"\bottomrule"
-    lines += [r"\end{tabular}", r"\end{table}"]
+    lines += [r"\end{tabular}", r"\end{table*}"]
     return "\n".join(lines)
 
 
@@ -161,7 +161,7 @@ VARIANTS = [  # impl, description
 
 def table_registers():
     import math
-    lines = [r"\begin{table}[t]", r"\centering",
+    lines = [r"\begin{table*}[t]", r"\centering",
              r"\caption{Register pressure decides performance. VGPRs, spill and occupancy from hipcc "
              r"(identical on gfx942 and gfx950, all $N$); time relative to the default, geometric mean "
              r"[range] over $N=16$--$64$ and both coherence levels (lower is better).}",
@@ -183,7 +183,7 @@ def table_registers():
             cells.append(rf"{gm:.2f} [{min(rel):.2f}--{max(rel):.2f}]" if impl != "fp32" else "1")
         lines.append(rf"{desc} & {regs.get('vgpr', '--')} & {regs.get('scratch_b_per_lane', '--')} & "
                      rf"{regs.get('waves_per_simd', '--')} & {cells[0]} & {cells[1]} \\")
-    lines += [r"\bottomrule", r"\end{tabular}", r"\end{table}"]
+    lines += [r"\bottomrule", r"\end{tabular}", r"\end{table*}"]
     return "\n".join(lines)
 
 

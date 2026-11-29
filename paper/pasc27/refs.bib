@@ -1,4 +1,4 @@
-% Entries marked VERIFY: check authors/venue/pages against the publisher before submission.
+% Verified 2026-11-29 against arXiv API, Crossref and the projects' own citation files.
 
 @article{ferretti2011squeesar,
   author  = {Ferretti, Alessandro and Fumagalli, Alfio and Novali, Fabrizio and Prati, Claudio and Rocca, Fabio and Rucci, Alessio},
@@ -26,54 +26,63 @@
   title   = {{CAESAR}: An Approach Based on Covariance Matrix Decomposition to Improve Multibaseline--Multitemporal Interferometric {SAR} Processing},
   journal = {IEEE Transactions on Geoscience and Remote Sensing},
   volume  = {53}, number = {4}, pages = {2050--2065}, year = {2015},
-  note    = {VERIFY}
+  doi     = {10.1109/TGRS.2014.2352853}
 }
 @article{cao2016evd,
   author  = {Cao, Ning and Lee, Hyongki and Jung, Hahn Chul},
   title   = {A Phase-Decomposition-Based {PSInSAR} Processing Method},
   journal = {IEEE Transactions on Geoscience and Remote Sensing},
   volume  = {54}, number = {2}, pages = {1074--1090}, year = {2016},
-  note    = {VERIFY}
+  doi     = {10.1109/TGRS.2015.2473818}
 }
 @misc{staniewicz2026opera,
-  author = {Staniewicz, Scott and others},
-  title  = {{OPERA} Surface Displacement from {Sentinel-1}: algorithm and production},
-  year   = {2025}, howpublished = {arXiv:2511.12051},
-  note   = {VERIFY title, authors, year}
+  author = {Staniewicz, Scott and Mirzaee, Sara and Fattahi, Heresh and Oliver-Cabrera, Talib and Havazli, Emre and Gunter, Geoffrey and Jeon, Se-Yeon and Bato, Mary Grace and Kim, Jinwoo and Sangha, Simran S. and Chapman, Bruce and Handwerger, Alexander L. and Govorcin, Marin and Agram, Piyush and Bekaert, David},
+  title  = {Near-Real-Time {InSAR} Phase Estimation for Large-Scale Surface Displacement Monitoring},
+  year   = {2025}, howpublished = {arXiv:2511.12051}
 }
-@misc{dolphin,
-  author = {Staniewicz, Scott and others},
-  title  = {dolphin: {InSAR} phase linking and time series library, version 0.43.0},
-  howpublished = {\url{https://github.com/isce-framework/dolphin}},
-  year   = {2026}, note = {VERIFY citation recommended by the project}
+@article{dolphin,
+  author  = {Staniewicz, Scott and Mirzaee, Sara and Gunter, Geoffrey and Oliver-Cabrera, Talib and Havazli, Emre and Fattahi, Heresh},
+  title   = {Dolphin: A {Python} package for large-scale {InSAR} {PS/DS} processing},
+  journal = {Journal of Open Source Software},
+  volume  = {9}, number = {103}, pages = {6997}, year = {2024},
+  doi     = {10.21105/joss.06997},
+  note    = {Version 0.43.0 used in this work}
 }
-@misc{miaplpy,
-  author = {Mirzaee, Sara and Amelung, Falk and Fattahi, Heresh},
-  title  = {{MiaplPy}: Miami {InSAR} time-series software in {Python}},
-  howpublished = {\url{https://github.com/insarlab/MiaplPy}}, year = {2023}, note = {VERIFY}
+@article{miaplpy,
+  author  = {Mirzaee, Sara and Amelung, Falk and Fattahi, Heresh},
+  title   = {Non-linear phase linking using joined distributed and persistent scatterers},
+  journal = {Computers \& Geosciences},
+  volume  = {171}, pages = {105291}, year = {2023},
+  doi     = {10.1016/j.cageo.2022.105291}
 }
 @misc{fringe,
-  author = {Fattahi, Heresh and others},
+  author = {Fattahi, Heresh and Agram, Piyush S. and Tymofyeyeva, Ekaterina and Bekaert, David P.},
   title  = {{FRInGE}: Full-Resolution {InSAR} timeseries using Generalized Eigenvectors},
-  howpublished = {\url{https://github.com/isce-framework/fringe}}, year = {2019}, note = {VERIFY}
+  howpublished = {AGU Fall Meeting, abstract G11B-0514},
+  year   = {2019}
 }
 @misc{abdelfattah2026magmajacobi,
   author = {Abdelfattah, Ahmad and Fasi, Massimiliano},
-  title  = {Batched {Jacobi} Hermitian eigensolvers for small matrices on {GPUs}},
-  year   = {2026}, howpublished = {arXiv:2601.17979},
-  note   = {VERIFY exact title; implemented in MAGMA 2.10.0}
+  title  = {An Efficient Batch Solver for the Singular Value Decomposition on {GPUs}},
+  year   = {2026}, howpublished = {arXiv:2601.17979}
 }
-@misc{hasegawa2023eigengbatched,
-  author = {Imamura, Toshiyuki and others},
-  title  = {{EigenG-Batched}: batched eigensolvers for small matrices on {GPUs}},
-  year   = {2023}, howpublished = {arXiv:2308.03310 (ScalAH'22)},
-  note   = {VERIFY authors/title}
+@misc{magma210,
+  author = {{Innovative Computing Laboratory, University of Tennessee}},
+  title  = {{MAGMA} 2.10.0: Matrix Algebra on {GPU} and Multicore Architectures},
+  year   = {2026}, howpublished = {\url{https://github.com/icl-utk-edu/magma}},
+  note   = {Batched routine \texttt{magma\_cheevj\_batched\_strided\_small\_sm}}
+}
+@inproceedings{hasegawa2023eigengbatched,
+  author    = {Hasegawa, Yuta and Imamura, Toshiyuki and Ina, Takuya and Onodera, Naoyuki and Asahi, Yuuichi and Idomura, Yasuhiro},
+  title     = {{GPU} Optimization of Lattice {Boltzmann} Method with Local Ensemble Transform {Kalman} Filter},
+  booktitle = {IEEE/ACM Workshop on Latest Advances in Scalable Algorithms for Large-Scale Heterogeneous Systems (ScalAH)},
+  pages     = {10--17}, year = {2022}, note = {arXiv:2308.03310}
 }
 @inproceedings{wcycle2022,
-  author    = {Xiao, Junmin and others},
+  author    = {Xiao, Junmin and Pang, Yunfei and Xue, Qing and Shui, Chaoyang and Meng, Ke and Ma, Hui and Li, Mingyi and Zhang, Xiaoyang},
   title     = {{W-Cycle SVD}: A Multilevel Algorithm for Batched {SVD} on {GPUs}},
   booktitle = {SC22: International Conference for High Performance Computing, Networking, Storage and Analysis},
-  year      = {2022}, note = {VERIFY}
+  pages     = {1--16}, year = {2022}, doi = {10.1109/SC41404.2022.00087}
 }
 @misc{cusolver,
   author = {{NVIDIA}}, title = {{cuSOLVER} Library Documentation},
@@ -84,16 +93,17 @@
   howpublished = {\url{https://docs.nvidia.com/cuda/cusolverdx/}}, year = {2026}
 }
 @inproceedings{ppopp23tcevd,
-  author    = {Zhang, Shaoshuai and others},
-  title     = {Tensor-core accelerated symmetric eigenvalue decomposition},
-  booktitle = {Proceedings of the 28th ACM SIGPLAN Symposium on Principles and Practice of Parallel Programming (PPoPP)},
-  year      = {2023}, doi = {10.1145/3572848.3577516}, note = {VERIFY title/authors}
+  author    = {Zhang, Shaoshuai and Shah, Ruchi and Ootomo, Hiroyuki and Yokota, Rio and Wu, Panruo},
+  title     = {Fast Symmetric Eigenvalue Decomposition via {WY} Representation on Tensor Core},
+  booktitle = {Proceedings of the 28th ACM SIGPLAN Annual Symposium on Principles and Practice of Parallel Programming (PPoPP)},
+  pages     = {301--312}, year = {2023}, doi = {10.1145/3572848.3577516}
 }
 @article{ogita2018refine,
   author  = {Ogita, Takeshi and Aishima, Kensuke},
   title   = {Iterative refinement for symmetric eigenvalue decomposition},
   journal = {Japan Journal of Industrial and Applied Mathematics},
-  volume  = {35}, pages = {1007--1035}, year = {2018}
+  volume  = {35}, number = {3}, pages = {1007--1035}, year = {2018},
+  doi     = {10.1007/s13160-018-0310-3}
 }
 @inproceedings{markidis2018tensor,
   author    = {Markidis, Stefano and Chien, Steven Wei Der and Laure, Erwin and Peng, Ivy Bo and Vetter, Jeffrey S.},
@@ -108,10 +118,11 @@
   volume  = {36}, number = {4}, pages = {475--491}, year = {2022},
   doi     = {10.1177/10943420221090256}
 }
-@misc{ozaki2025ii,
-  author = {Ozaki, Katsuhisa and Uchino, Yuki and Imamura, Toshiyuki},
-  title  = {Ozaki Scheme {II}: A {GEMM}-oriented emulation of floating-point matrix multiplication using an integer modular technique},
-  year   = {2025}, howpublished = {arXiv:2504.08009}, note = {VERIFY}
+@article{ozaki2025ii,
+  author  = {Ozaki, Katsuhisa and Uchino, Yuki and Imamura, Toshiyuki},
+  title   = {Ozaki Scheme {II}: A {GEMM}-oriented emulation of floating-point matrix multiplication using an integer modular technique},
+  journal = {The International Journal of High Performance Computing Applications},
+  year    = {2026}, note = {arXiv:2504.08009}
 }
 @inproceedings{henry2019bf16,
   author    = {Henry, Greg and Tang, Ping Tak Peter and Heinecke, Alexander},
@@ -119,11 +130,11 @@
   booktitle = {IEEE 26th Symposium on Computer Arithmetic (ARITH)},
   pages     = {69--76}, year = {2019}
 }
-@article{fukaya2014cholqr2,
-  author  = {Fukaya, Takeshi and Nakatsukasa, Yuji and Yanagisawa, Yuka and Yamamoto, Yusaku},
-  title   = {{CholeskyQR2}: A Simple and Communication-Avoiding Algorithm for Computing a Tall-Skinny {QR} Factorization on a Large-Scale Parallel System},
+@inproceedings{fukaya2014cholqr2,
+  author    = {Fukaya, Takeshi and Nakatsukasa, Yuji and Yanagisawa, Yuka and Yamamoto, Yusaku},
+  title     = {{CholeskyQR2}: A Simple and Communication-Avoiding Algorithm for Computing a Tall-Skinny {QR} Factorization on a Large-Scale Parallel System},
   booktitle = {5th Workshop on Latest Advances in Scalable Algorithms for Large-Scale Systems (ScalA)},
-  pages   = {31--38}, year = {2014}, note = {VERIFY entry type}
+  pages     = {31--38}, year = {2014}, doi = {10.1109/ScalA.2014.11}
 }
 @article{daviskahan1970,
   author  = {Davis, Chandler and Kahan, W. M.},
@@ -141,7 +152,14 @@
   howpublished = {\url{https://www.amd.com/content/dam/amd/en/documents/instinct-tech-docs/white-papers/amd-cdna-4-architecture-whitepaper.pdf}}
 }
 @misc{kokkoskernels,
-  author = {Rajamanickam, Sivasankaran and others},
+  author = {Rajamanickam, Sivasankaran and Acer, Seher and Berger-Vergiat, Luc and Dang, Vinh and Ellingwood, Nathan and Harvey, Evan and Kelley, Brian and Trott, Christian R. and Wilke, Jeremiah and Yamazaki, Ichitaro},
   title  = {Kokkos Kernels: Performance Portable Sparse/Dense Linear Algebra and Graph Kernels},
-  year   = {2021}, howpublished = {arXiv:2103.11991}, note = {VERIFY}
+  year   = {2021}, howpublished = {arXiv:2103.11991}
+}
+@article{touzi1999coherence,
+  author  = {Touzi, Ridha and Lopes, Armand and Bruniquel, J{\'e}r{\^o}me and Vachon, Paris W.},
+  title   = {Coherence Estimation for {SAR} Imagery},
+  journal = {IEEE Transactions on Geoscience and Remote Sensing},
+  volume  = {37}, number = {1}, pages = {135--149}, year = {1999},
+  doi     = {10.1109/36.739146}
 }

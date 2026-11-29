@@ -1,4 +1,4 @@
-\begin{table}[t]
+\begin{table*}[t]
 \centering
 \caption{\tceig vs dolphin's GPU EVD path (jitted covariance + vmapped power iteration) and its default EMI estimator. $\delta\phi_{99}$: 99th-percentile max phase error over dates, dolphin against \texttt{numpy.linalg.eigh}, \tceig against the vendor full eigensolver (\texttt{heevj}).}
 \label{tab:dolphin}
@@ -26,4 +26,4 @@ T4 & 64, low & 87.5 & 94.8 & 373.0 & 3.1e+00 & -- \\
 T4 & 64, mod. & 30.1 & 48.0 & 143.5 & 1.3e-05 & -- \\
 \bottomrule
 \end{tabular}
-\end{table}
+\end{table*}

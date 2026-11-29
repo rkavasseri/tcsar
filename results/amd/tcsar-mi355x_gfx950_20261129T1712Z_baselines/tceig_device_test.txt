@@ -1,0 +1,30 @@
+ok   matrix N=8 K=1 P=1 spectra #0                      it=  6 C=0.0e+00 dlam=1.1e-07 sin=5.2e-07 (<= 2.3e-05) res=4.9e-07 dphi=0.0e+00
+ok   matrix N=16 K=1 P=1 spectra #0                     it=  6 C=0.0e+00 dlam=6.3e-08 sin=1.5e-07 (<= 3.1e-05) res=1.5e-07 dphi=0.0e+00
+ok   matrix N=16 K=3 P=1 spectra #0                     it=  6 C=0.0e+00 dlam=6.4e-08 sin=7.7e-07 (<= 1.2e-04) res=1.8e-07 dphi=0.0e+00
+ok   matrix N=32 K=1 P=1 spectra #0                     it=  6 C=0.0e+00 dlam=1.2e-07 sin=2.4e-06 (<= 5.3e-05) res=2.2e-06 dphi=0.0e+00
+ok   matrix N=32 K=4 P=1 spectra #0                     it=  4 C=0.0e+00 dlam=1.8e-07 sin=3.3e-05 (<= 4.3e-04) res=5.4e-06 dphi=0.0e+00
+ok   matrix N=48 K=1 P=1 spectra #0                     it=  6 C=0.0e+00 dlam=2.5e-10 sin=4.8e-07 (<= 7.6e-05) res=4.4e-07 dphi=0.0e+00
+ok   matrix N=64 K=1 P=1 spectra #0                     it=  6 C=0.0e+00 dlam=1.8e-07 sin=1.8e-06 (<= 9.2e-05) res=1.7e-06 dphi=0.0e+00
+ok   matrix N=64 K=2 P=1 spectra #0                     it=  6 C=0.0e+00 dlam=6.1e-08 sin=7.2e-07 (<= 1.8e-04) res=3.3e-07 dphi=0.0e+00
+ok   phase_link N=16 P=1 herk=fp32 rjac win=7x7 g0=0.80 tau=6 |v_i| dphi=1.2e-06 (<= 1.5e-04) dlam=2.1e-07 nonconv=0/784
+ok   phase_link N=32 P=1 herk=fp32 rjac win=9x9 g0=0.70 tau=4 |v_i| dphi=5.3e-06 (<= 6.5e-04) dlam=3.8e-07 nonconv=0/1296
+ok   phase_link N=48 P=1 herk=fp32 rjac win=11x11 g0=0.90 tau=10 |v_i| dphi=1.8e-06 (<= 2.0e-04) dlam=3.2e-07 nonconv=0/1936
+ok   phase_link N=64 P=1 herk=fp32 rjac win=11x15 g0=0.60 tau=3 |v_i| dphi=4.9e-06 (<= 1.7e-03) dlam=2.2e-07 nonconv=0/2640
+ok   matrix N=8 K=1 P=4 spectra #0                      it=  6 C=0.0e+00 dlam=1.1e-07 sin=5.2e-07 (<= 2.3e-05) res=4.9e-07 dphi=0.0e+00
+ok   matrix N=16 K=1 P=4 spectra #0                     it=  6 C=0.0e+00 dlam=6.3e-08 sin=1.5e-07 (<= 3.1e-05) res=1.5e-07 dphi=0.0e+00
+ok   matrix N=16 K=3 P=4 spectra #0                     it=  6 C=0.0e+00 dlam=6.4e-08 sin=7.7e-07 (<= 1.2e-04) res=1.8e-07 dphi=0.0e+00
+ok   matrix N=32 K=1 P=2 spectra #0                     it=  6 C=0.0e+00 dlam=1.2e-07 sin=2.4e-06 (<= 5.3e-05) res=2.2e-06 dphi=0.0e+00
+ok   phase_link N=16 P=4 herk=fp32 rjac win=7x7 g0=0.80 tau=6 |v_i| dphi=1.2e-06 (<= 1.5e-04) dlam=2.1e-07 nonconv=0/784
+ok   phase_link N=32 P=2 herk=fp32 rjac win=9x9 g0=0.70 tau=4 |v_i| dphi=5.3e-06 (<= 6.5e-04) dlam=3.8e-07 nonconv=0/1296
+ok   phase_link N=16 P=1 herk=fp32 pjac win=7x7 g0=0.80 tau=6 |v_i| dphi=1.1e-06 (<= 1.5e-04) dlam=1.9e-07 nonconv=0/784
+ok   phase_link N=64 P=1 herk=fp32 pjac win=11x15 g0=0.60 tau=3 |v_i| dphi=4.9e-06 (<= 1.7e-03) dlam=3.2e-07 nonconv=0/2640
+ok   phase_link N=16 P=1 herk=fp32 sjac win=7x7 g0=0.80 tau=6 |v_i| dphi=1.2e-06 (<= 1.5e-04) dlam=3.2e-07 nonconv=0/784
+ok   phase_link N=64 P=1 herk=fp32 sjac win=11x15 g0=0.60 tau=3 |v_i| dphi=4.8e-06 (<= 1.7e-03) dlam=2.5e-07 nonconv=0/2640
+ok   phase_link N=16 P=4 herk=fp16x3 rjac win=7x7 g0=0.80 tau=6 |v_i| dphi=1.2e-06 (<= 1.5e-04) dlam=2.1e-07 nonconv=0/784
+ok   phase_link N=16 P=1 herk=fp16x3 rjac win=7x7 g0=0.80 tau=6 |v_i| dphi=1.2e-06 (<= 1.5e-04) dlam=2.1e-07 nonconv=0/784
+ok   phase_link N=24 P=1 herk=fp16x3 rjac win=9x9 g0=0.70 tau=4 |v_i| dphi=5.1e-06 (<= 6.2e-04) dlam=1.9e-07 nonconv=0/1296
+ok   phase_link N=32 P=1 herk=fp16x3 rjac win=9x9 g0=0.70 tau=4 |v_i| dphi=5.3e-06 (<= 6.5e-04) dlam=2.6e-07 nonconv=0/1296
+ok   phase_link N=48 P=1 herk=fp16x3 rjac win=11x11 g0=0.90 tau=10 |v_i| dphi=1.8e-06 (<= 2.0e-04) dlam=3.1e-07 nonconv=0/1936
+ok   phase_link N=64 P=1 herk=fp16x3 rjac win=11x15 g0=0.60 tau=3 |v_i| dphi=4.8e-06 (<= 1.7e-03) dlam=3.9e-07 nonconv=0/2640
+ok   phase_link N=32 P=1 herk=bf16x3 rjac win=9x9 g0=0.70 tau=4 |v_i| dphi=5.4e-06 (<= 2.1e-01) dlam=2.7e-06 nonconv=0/1296
+305 / 305 passed

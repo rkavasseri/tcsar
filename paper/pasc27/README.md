@@ -15,9 +15,11 @@ https://pasc-conference.org/editions/pasc27/submission/
 
 ## Build
 ```
-python3 figures/make_tables.py   # tables from ../../results and ../../tceig/results
-latexmk -pdf main.tex            # needs acmart (TeX Live), or upload this folder to Overleaf
+python3 figures/make_tables.py        # tables from ../../results and ../../tceig/results
+python3 figures/make_fig_time.py      # Figure 2
+BIBINPUTS=.: latexmk -pdf main.tex    # needs acmart + libertine/newtx/inconsolata (TeX Live / TinyTeX)
 ```
+`draft.pdf` is the latest local build (7 pages including references).
 
 ## Where the numbers come from
 | Table | Source (raw JSON lines, committed) |
@@ -29,13 +31,15 @@ latexmk -pdf main.tex            # needs acmart (TeX Live), or upload this folde
 ## Status and to-do before submission
 1. [x] Skeleton: all sections, abstract (250 words), bib with VERIFY marks, generated tables.
 2. [x] Baselines on AMD: MAGMA 2.10, hipSOLVER, rocSOLVER, on MI325X and MI355X.
-3. [ ] dolphin on AMD (run in progress), then update the abstract numbers.
-4. [ ] Figure 1 (kernel dataflow) and Figure 2 (time per pixel vs N).
+3. [x] dolphin on AMD, including the matched-accuracy sweep; abstract updated.
+4. [x] Figure 1 (kernel dataflow) and Figure 2 (time per pixel vs N).
 5. [ ] Real-data row: one Sentinel-1 burst stack through dolphin vs `tceig`.
-6. [ ] FP16x3 bound derivation (Accuracy section); register-study table.
-7. [ ] Check every VERIFY entry in `refs.bib`.
-8. [ ] Authors, ORCID iDs, AI-use statement, artifact DOI (Zenodo) and license.
-9. [ ] Page budget: aim for 9.5 pages; move detail to the artifact README.
+6. [x] FP16x3 bound derivation; register-study table; cycle-profile paragraph.
+7. [x] Every bib entry verified (arXiv API, Crossref, project citation files).
+8. [ ] Authors, ORCID iDs, acknowledgements, artifact DOI (Zenodo) and license;
+   confirm the drafted AI-use statement (Conclusion).
+9. [x] Builds locally: 7 pages including references, so there is room for the
+   Sentinel-1 section.
 
 ## Claims discipline (from the literature review)
 - **Allowed:** "to our knowledge, the first published fused, matrix-core batched

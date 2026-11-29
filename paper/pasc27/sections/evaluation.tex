@@ -2,10 +2,14 @@
 \label{sec:eval}
 
 \subsection{Setup}
-\paragraph{Hardware and software.} AMD Instinct MI325X (CDNA3, gfx942) and MI355X
-(CDNA4, gfx950), ROCm~7.2, one GPU per run, DigitalOcean AMD Developer Cloud; NVIDIA T4
-(sm\_75, CUDA 12) as a portability and correctness check. \todo{exact ROCm/driver/hipcc
-versions from env.txt; CPU; clocks not pinned}.
+\paragraph{Hardware and software.} One AMD Instinct MI325X (CDNA3, gfx942, 304 CUs) or
+MI355X (CDNA4, gfx950, 256 CUs) per run, exposed as a virtual function on a single-GPU
+cloud instance (AMD EPYC 9575F host, 20 or 24 vCPUs); ROCm~7.2.0, HIP~7.2.26015,
+AMD clang~22 (roc-7.2.0), \texttt{-O3}; clocks not pinned. Library baselines: hipBLAS,
+hipSOLVER and rocSOLVER from ROCm~7.2.0; MAGMA~2.10.0 built from source for the target
+(OpenBLAS host BLAS); dolphin~0.43.0 on JAX~0.10.0 with the ROCm~7.2 plugin. An NVIDIA T4
+(sm\_75; Google Colab's default CUDA toolkit; JAX~0.11.1) serves as a portability and
+correctness check.
 \paragraph{Problems.} 131{,}072 pixels ($256\times512$; 8{,}192 on the T4), $N=16,32,48,64$
 dates with windows $7\times7$, $9\times9$, $11\times11$, $11\times15$. Every pixel draws its
 $N$ samples i.i.d.\ from one exponential-decorrelation coherence model with random date
@@ -16,12 +20,12 @@ eigengap). \todo{real Sentinel-1 stack (e.g.\ a dolphin test burst) for one end-
 batched CGEMM (hipBLAS / cuBLAS) for $ZZ^H/W$, normalize to coherence. They differ in the
 solver:
 \begin{itemize}
-\item \textbf{heevj}: hipSOLVER / cuSOLVER \texttt{CheevjBatched} (full spectrum; cuSOLVER $n\le32$);
-\item \textbf{heevx}: rocSOLVER \texttt{cheevx\_strided\_batched}, leading pair only (partial spectrum);
-\item \textbf{MAGMA}: MAGMA~2.10 \texttt{magma\_cheevj\_batched\_strided\_small\_sm}
-      (shared-memory two-sided Jacobi~\cite{abdelfattah2026magmajacobi}), library defaults;
+\item \textbf{heevj}: hipSOLVER / cuSOLVER \texttt{Cheevj}\allowbreak\texttt{Batched} (full spectrum; cuSOLVER $n\le32$);
+\item \textbf{heevx}: rocSOLVER \texttt{cheevx\_}\allowbreak\texttt{strided\_batched}, leading pair only (partial spectrum);
+\item \textbf{MAGMA}: MAGMA~2.10 batched Hermitian Jacobi\\ (\texttt{cheevj\_batched\_}\allowbreak\texttt{strided\_small\_sm})
+      (shared-memory two-sided Jacobi~\cite{magma210}), library defaults;
 \item \textbf{dolphin}: dolphin~0.43~\cite{dolphin} on JAX, its jitted
-      \texttt{estimate\_stack\_covariance} followed by \texttt{eigh\_largest\_stack} (vmapped
+      \texttt{estimate\_stack\_}\allowbreak\texttt{covariance} followed by \texttt{eigh\_largest\_}\allowbreak\texttt{stack} (vmapped
       power iteration, tol $10^{-5}$, $\le50$ iterations), one jitted function; we also report
       its default EMI estimator.
 \end{itemize}
@@ -67,14 +71,21 @@ matches \tceig's takes 200 iterations at $N=16$ and 1{,}000 at $N=32,48$, and ma
 2.5$\times$, 12.1$\times$ and 11.6$\times$ slower than \tceig; at $N=64$ even 200 iterations
 leave 0.2~rad, already 2.4$\times$ slower (Table~\ref{tab:matched}).
 \input{generated/table_matched}
-\todo{explain: power iteration's convergence rate is $|\lambda_2/\lambda_1|$; with
-$\le50$ iterations it stalls at low coherence. \tceig's residual stopping test raises
-the iteration count only where needed (mean 16--37) and agrees with a full eigensolver to
-$10^{-4}$--$10^{-3}$~rad p99. At matched accuracy power iteration would need many more
-iterations.}
+The mechanism is the convergence rate. Power iteration reduces the error in the leading
+eigenvector by $|\lambda_2/\lambda_1|$ per step, which approaches one when coherence is low
+and the spectrum is flat; a fixed cap then returns an unconverged vector for a sizeable
+fraction of pixels, and because a vectorized loop runs until its slowest pixel finishes,
+raising the cap raises the cost for every pixel. \tceig converges at the rate
+$|\lambda_{B+1}/\lambda_1|$ of a $B=K+3$-dimensional subspace, with Rayleigh--Ritz
+extracting the leading pair, and stops per pixel on its residual test: mean 16--36
+iterations at low coherence, 6--8 at moderate coherence.
 
 \subsection{Where the time goes}
-\todo{one paragraph from the cycle profile (tceig\_profile): at $N=16$ the serial
-$4\times4$ Jacobi is about 60\% of the time and HERK 25\%; at $N=64$ HERK is about 45\% and
-the Jacobi 19\%. This explains why FP16x3 HERK helps most at large $N$ and why low coherence
-(more iterations) narrows the gap to MAGMA at $N=16$.} % VERIFY against latest profile
+An in-kernel cycle profile (clock reads between phases, one block per problem, FP32 HERK,
+moderate coherence) shows the balance shifting with $N$. At $N=16$ the $B\times B$
+Rayleigh--Ritz Jacobi takes 52--53\% of the cycles, CholQR2 17--19\% and HERK 11--13\% on
+both GPUs. At $N=64$ HERK takes 37\% (MI325X) and 47\% (MI355X), the Jacobi 15\%, and
+CholQR2 14\%. Matrix-core HERK therefore pays off at large $N$, and at small $N$ the serial
+Jacobi bounds the kernel. At low coherence the iteration count grows (mean 36.5 at
+$N=64$) and the per-iteration work dominates: CholQR2 25--31\%, $V\leftarrow CV$ and the
+Jacobi 32--37\%, HERK 12--16\%. Raw profiles are in the artifact.
