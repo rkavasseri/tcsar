@@ -1,0 +1,42 @@
+\section{Design}
+\label{sec:design}
+% Figure 1 (TODO): dataflow of one block: global window -> LDS staging -> MFMA HERK
+% (upper tiles, fp32 accum) -> coherence normalize in LDS -> subspace iteration
+% (C*V on vector units, CholQR2, Rayleigh-Ritz Jacobi in registers) -> phasors.
+
+\subsection{Overview}
+One block solves one problem (or $P$ packed problems). The kernel runs as a sequence
+of barrier-separated phases; the identical phase sequence executes on the host, one
+phase at a time for all threads, which lets the CPU test-suite run the real algorithm,
+including emulated MMA tiles with exact 16-bit rounding.
+
+\subsection{Window gather and HERK}
+\paragraph{Vector path (FP32).} Each thread owns a $4\times4$ register tile of the upper
+triangle of $C$; window samples are staged through LDS in chunks with coalesced global
+loads.
+\paragraph{Matrix-core path (FP16x3).} $C=ZZ^H$ is formed from $16\times16\times16$ tile
+products through \texttt{tccore::mma} (MFMA on AMD, WMMA on NVIDIA), upper-triangle
+tiles only, accumulated in FP32 registers across the window. Each 16-sample step takes
+12 MMAs per tile: hi/lo splits of real and imaginary parts, with
+$\Re C \mathrel{+}= Z_rZ_r^T+Z_iZ_i^T$ and $\Im C \mathrel{+}= Z_iZ_r^T-Z_rZ_i^T$, lo$\times$lo
+dropped.
+\paragraph{Range management.} A first pass finds each date's maximum magnitude and
+scales its row by an exact power of two so 16-bit operands stay in range; the scaling is
+undone exactly on output, so dates whose power differs by 40~dB keep full accuracy.
+Operands are staged once in a [sample][date] layout used for both the $A$ side
+(column-major load) and the $B$ side, aliasing LDS that is free during HERK.
+
+\subsection{Leading eigenpairs}
+Subspace iteration on $B=K+3$ vectors: $V\leftarrow CV$, re-orthonormalized every
+iteration by CholQR2~\cite{fukaya2014cholqr2} (columns pre-scaled to unit norm; a
+collapsed column is refilled with a fresh random vector, which handles rank-deficient
+windows $W<N$). Every second iteration a Rayleigh--Ritz step solves the $B\times B$
+projected problem by cyclic Jacobi, held entirely in registers for $B\le4$.
+\paragraph{Stopping rule.} Iterate until $\|Cv_k-\lambda_kv_k\|\le\tau\lambda_1$ for all
+$k<K$, evaluated explicitly; $\tau=16u\cdot\{4,6,8\}$ for $N\le16/36/64$.
+
+\subsection{Registers decide performance}
+\todo{summarize the MI325X/MI355X register study: LDS-resident Jacobi (135 VGPR, 3 waves)
+is 1.3--2.2$\times$ slower than the register-resident Jacobi capped at 198 VGPR (2 waves);
+\texttt{amdgpu\_waves\_per\_eu} cap gives 1.6--1.9$\times$; packing $P>1$ problems per block
+lowers occupancy (0.68--0.98$\times$). Table from tceig/README.md.}

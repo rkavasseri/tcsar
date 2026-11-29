@@ -1,0 +1,62 @@
+\section{Evaluation}
+\label{sec:eval}
+
+\subsection{Setup}
+\paragraph{Hardware and software.} AMD Instinct MI325X (CDNA3, gfx942) and MI355X
+(CDNA4, gfx950), ROCm~7.2, one GPU per run, DigitalOcean AMD Developer Cloud; NVIDIA T4
+(sm\_75, CUDA 12) as a portability and correctness check. \todo{exact ROCm/driver/hipcc
+versions from env.txt; CPU; clocks not pinned}.
+\paragraph{Problems.} 131{,}072 pixels ($256\times512$; 8{,}192 on the T4), $N=16,32,48,64$
+dates with windows $7\times7$, $9\times9$, $11\times11$, $11\times15$. Every pixel draws its
+$N$ samples i.i.d.\ from one exponential-decorrelation coherence model with random date
+phases~\cite{ferretti2011squeesar}: \emph{moderate} ($\gamma_0=0.8$, $\gamma_\infty=0.2$,
+$\tau=6$) and \emph{low} coherence ($\gamma_0=0.5$, $\gamma_\infty=0$, $\tau=2$, small
+eigengap). \todo{real Sentinel-1 stack (e.g.\ a dolphin test burst) for one end-to-end row.}
+\paragraph{Pipelines.} All library pipelines share the same formation stage: gather windows,
+batched CGEMM (hipBLAS / cuBLAS) for $ZZ^H/W$, normalize to coherence. They differ in the
+solver:
+\begin{itemize}
+\item \textbf{heevj}: hipSOLVER / cuSOLVER \texttt{CheevjBatched} (full spectrum; cuSOLVER $n\le32$);
+\item \textbf{heevx}: rocSOLVER \texttt{cheevx\_strided\_batched}, leading pair only (partial spectrum);
+\item \textbf{MAGMA}: MAGMA~2.10 \texttt{magma\_cheevj\_batched\_strided\_small\_sm}
+      (shared-memory two-sided Jacobi~\cite{abdelfattah2026magmajacobi}), library defaults;
+\item \textbf{dolphin}: dolphin~0.43~\cite{dolphin} on JAX, its jitted
+      \texttt{estimate\_stack\_covariance} followed by \texttt{eigh\_largest\_stack} (vmapped
+      power iteration, tol $10^{-5}$, $\le50$ iterations), one jitted function; we also report
+      its default EMI estimator.
+\end{itemize}
+\tceig runs the full pipeline from the SLC stack to phasors in one kernel (FP16x3 HERK,
+register Jacobi, defaults). Times are medians of 11 runs (event timing, warm caches,
+JIT compiled); all pipelines run in the same session on the same GPU.
+
+\subsection{Speed}
+\input{generated/table_amd}
+\todo{Figure 2: time per pixel vs N, one panel per GPU, log scale, all pipelines.}
+
+\paragraph{Observations.}
+\begin{itemize}
+\item \tceig is the fastest pipeline in every configuration on both GPUs. Against
+MAGMA, the strongest library solver, the gain is 1.06--9.6$\times$ (MI325X) and
+1.2--10.6$\times$ (MI355X); it is smallest at $N=16$ with low coherence, where
+iteration counts are highest (mean 16, max 26) and MAGMA's single-sweep-per-step
+Jacobi is efficient, and grows with $N$.
+\item MAGMA's solver cannot run $N=64$ in single-complex on CDNA3: the matrix and its
+eigenvectors exceed 64~KiB of LDS, and all matrices return errors; it runs on CDNA4
+(160~KiB).
+\item Part of the gain over full-spectrum solvers comes from computing only $K$
+eigenpairs; the partial-spectrum rocSOLVER \texttt{heevx} isolates this effect and
+is still 3--30$\times$ slower.
+\end{itemize}
+
+\subsection{Accuracy at low coherence}
+\input{generated/table_dolphin}
+\todo{explain: power iteration's convergence rate is $|\lambda_2/\lambda_1|$; with
+$\le50$ iterations it stalls at low coherence. \tceig's residual stopping test raises
+the iteration count only where needed (mean 16--37) and agrees with a full eigensolver to
+$10^{-4}$--$10^{-3}$~rad p99. At matched accuracy power iteration would need many more
+iterations.}
+
+\subsection{Matrix cores and registers}
+\todo{Table: FP32 vs FP16x3 HERK (1.02--1.08$\times$ at equal occupancy; 1.79$\times$ at
+$N=16$ on T4), register cap (1.6--1.9$\times$), LDS Jacobi vs register Jacobi, packing.
+Profile split: at $N=16$ the $4\times4$ Jacobi is 62\% of time; at $N=64$ HERK 45\%.}

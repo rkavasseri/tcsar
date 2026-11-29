@@ -1,0 +1,125 @@
+#!/usr/bin/env python3
+"""Generate the paper's tables from the committed raw results (JSON lines).
+
+  python3 paper/pasc27/figures/make_tables.py      # from the repo root
+Writes paper/pasc27/generated/table_amd.tex and table_dolphin.tex.
+"""
+import glob
+import json
+import os
+import sys
+from collections import defaultdict
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
+OUT = os.path.join(ROOT, "paper", "pasc27", "generated")
+
+AMD_RUNS = {  # label -> results dir (same-session baselines)
+    "MI325X": "results/amd/tcsar-mi325x_gfx942_20261129T1631Z_baselines",
+    "MI355X": "results/amd/tcsar-mi355x_gfx950_20261129T1712Z_baselines",
+}
+LIBS = ("vendor", "vendor_partial", "magma", "dolphin_jax")
+
+
+def load(path):
+    rows = []
+    for f in glob.glob(os.path.join(ROOT, path)):
+        for line in open(f):
+            line = line.strip()
+            if line.startswith("{"):
+                rows.append(json.loads(line))
+    return rows
+
+
+def group(rows):
+    g = defaultdict(dict)
+    for r in rows:
+        g[(r["N"], r["g0"])][r["impl"]] = r
+    return g
+
+
+def best_fused(d):
+    c = [v for k, v in d.items() if k not in LIBS and v.get("ms", -1) > 0]
+    return min(c, key=lambda v: v["ms"]) if c else None
+
+
+def cell(lib, fused):
+    if not lib or lib.get("ms", -1) <= 0:
+        return "--"
+    if lib.get("info_bad", 0) or lib.get("status", 0):
+        return r"fails"
+    return rf"{lib['ms']:.1f} ({lib['ms'] / fused['ms']:.1f}$\times$)"
+
+
+def table_amd():
+    lines = [r"\begin{table*}[t]", r"\centering",
+             r"\caption{Time (ms) for 131{,}072 pixels, from the SLC stack to phasors; in parentheses, "
+             r"slowdown relative to \tceig. All pipelines in the same session on the same GPU. "
+             r"``fails'': the solver returned errors for the batch.}",
+             r"\label{tab:amd}", r"\small",
+             r"\begin{tabular}{llrrrrr}", r"\toprule",
+             r"GPU & $N$, coherence & \tceig & MAGMA 2.10 & hipSOLVER heevj & rocSOLVER heevx & dolphin (JAX) \\",
+             r"\midrule"]
+    for label, path in AMD_RUNS.items():
+        g = group(load(os.path.join(path, "tceig_bench.jsonl")) + load(os.path.join(path, "dolphin.jsonl")))
+        for (n, g0) in sorted(g):
+            d = g[(n, g0)]
+            f = best_fused(d)
+            if not f:
+                continue
+            dol = d.get("dolphin_jax")
+            dcell = "--"
+            if dol and dol.get("cov_evd_ms"):
+                dcell = rf"{dol['cov_evd_ms']:.1f} ({dol['cov_evd_ms'] / f['ms']:.1f}$\times$)"
+            coh = "moderate" if g0 > 0.6 else "low"
+            lines.append(rf"{label} & {n}, {coh} & {f['ms']:.1f} & {cell(d.get('magma'), f)} & "
+                         rf"{cell(d.get('vendor'), f)} & {cell(d.get('vendor_partial'), f)} & {dcell} \\")
+        lines.append(r"\midrule")
+    lines[-1] = r"\bottomrule"
+    lines += [r"\end{tabular}", r"\end{table*}"]
+    return "\n".join(lines)
+
+
+def table_dolphin():
+    """Speed and accuracy vs dolphin; uses AMD dolphin rows if present, else the T4 run."""
+    srcs = [(lab, os.path.join(p, "dolphin.jsonl"), os.path.join(p, "tceig_bench.jsonl")) for lab, p in AMD_RUNS.items()]
+    srcs.append(("T4", "tceig/results/t4_dolphin_vs_fused_small.jsonl", "tceig/results/t4_dolphin_vs_fused_small.jsonl"))
+    lines = [r"\begin{table}[t]", r"\centering",
+             r"\caption{\tceig vs dolphin's GPU EVD path (jitted covariance + vmapped power iteration) and its "
+             r"default EMI estimator. $\delta\phi_{99}$: 99th-percentile max phase error over dates against an "
+             r"exact eigensolver.}",
+             r"\label{tab:dolphin}", r"\small", r"\begin{tabular}{llrrrr}", r"\toprule",
+             r"GPU & $N$, coh. & \tceig ms & dolphin EVD ms & EMI ms & dolphin $\delta\phi_{99}$ \\", r"\midrule"]
+    any_rows = False
+    for lab, dpath, tpath in srcs:
+        rows = load(dpath) + (load(tpath) if tpath != dpath else [])
+        g = group(rows)
+        got = False
+        for (n, g0) in sorted(g):
+            d = g[(n, g0)]
+            dol, f = d.get("dolphin_jax"), best_fused(d)
+            if not dol or not f or not dol.get("cov_evd_ms"):
+                continue
+            coh = "mod." if g0 > 0.6 else "low"
+            emi = f"{dol['cov_emi_ms']:.1f}" if dol.get("cov_emi_ms") else "--"
+            lines.append(rf"{lab} & {n}, {coh} & {f['ms']:.1f} & {dol['cov_evd_ms']:.1f} & {emi} & "
+                         rf"{dol['dphi_p99_vs_eigh']:.1e} \\")
+            got = any_rows = True
+        if got:
+            lines.append(r"\midrule")
+    if any_rows:
+        lines[-1] = r"\bottomrule"
+    lines += [r"\end{tabular}", r"\end{table}"]
+    return "\n".join(lines)
+
+
+def main():
+    os.makedirs(OUT, exist_ok=True)
+    for name, fn in (("table_amd.tex", table_amd), ("table_dolphin.tex", table_dolphin)):
+        with open(os.path.join(OUT, name), "w") as fh:
+            fh.write(fn() + "\n")
+        print("wrote", os.path.join(OUT, name))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

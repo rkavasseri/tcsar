@@ -1,0 +1,12 @@
+\section{Conclusion}
+\label{sec:conclusion}
+A fused, matrix-core, residual-certified batched eigensolver turns phase linking from a
+chain of library calls into one kernel, and on AMD Instinct GPUs it is faster than every
+library alternative we measured while staying accurate where power iteration is not.
+\paragraph{Limitations.} Synthetic stacks (\todo{unless the Sentinel-1 row lands});
+$N\le64$ (storage layout for $N=128$ is open); EVD estimator only (EMI via inverse
+iteration is future work); results on two AMD generations and one NVIDIA GPU.
+\paragraph{Availability.} \todo{repository URL / Zenodo DOI, license, scripts that
+regenerate every table from raw JSON.}
+\paragraph{Methods note (PASC AI policy).} \todo{describe AI assistance used in
+development and writing, as required by the PASC27 guidelines.}

@@ -1,0 +1,62 @@
+\section{Introduction}
+\label{sec:intro}
+
+% Para 1: science need.
+Interferometric SAR (InSAR) time series measure ground deformation at millimetre
+precision over continental areas~\cite{ferretti2011squeesar,ansari2018emi}.
+Operational pipelines such as NASA/JPL OPERA process every Sentinel-1 burst
+repeatedly as new acquisitions arrive~\cite{staniewicz2026opera}. Their
+distributed-scatterer step, \emph{phase linking}, estimates for every pixel a
+single phase history that best explains the $N\times N$ sample coherence matrix of
+its statistically homogeneous neighbourhood~\cite{guarnieri2008pta,ferretti2011squeesar}.
+The work is $O(N^2 W + N^3)$ per pixel for $W$ window samples, repeated for
+$10^5$--$10^7$ pixels per scene, and in production it runs on CPUs: phase
+linking plus persistent-scatterer selection takes about 90 minutes per mini-stack in
+OPERA's displacement product~\cite{staniewicz2026opera}. % VERIFY wording/figure
+
+% Para 2: why GPUs and why it is hard.
+The problem looks like a perfect fit for GPUs: millions of independent, small,
+dense Hermitian eigenproblems. In practice it is awkward for library-based
+implementations:
+\begin{itemize}
+  \item the windows must be materialized and a batched GEMM run before any solver
+        sees the data;
+  \item vendor batched eigensolvers compute the \emph{full} spectrum, although phase
+        linking needs one eigenvector, and some are limited in size (cuSOLVER's
+        \texttt{syevjBatched} supports $n\le 32$~\cite{cusolver});
+  \item the cheap alternative, vectorized power iteration (as in dolphin~\cite{dolphin}),
+        converges slowly exactly where InSAR is hardest: low coherence and small
+        eigengaps.
+\end{itemize}
+
+% Para 3: what we do.
+We present \tceig, a fused GPU kernel for batched leading-eigenpair problems with the
+structure of phase linking. One thread block per pixel (or several, packed) gathers the
+window once, forms the coherence matrix in on-chip memory on matrix cores
+(MFMA on AMD, WMMA on NVIDIA) with a split-precision rank-$k$ update, and runs a
+subspace iteration whose Rayleigh--Ritz step is a register-resident Jacobi solver. It
+stops on an explicit residual test, so every returned eigenpair carries an accuracy
+certificate. The kernel is written once against a small single-source abstraction
+(\texttt{tccore}) and compiles for HIP and CUDA; the same code runs under host
+emulation, so CPU tests exercise the real algorithm.
+
+% Para 4: contributions.
+Our contributions are:
+\begin{enumerate}
+  \item A fused HERK + coherence normalization + leading-eigenpair kernel that never
+        writes the coherence matrix to memory (\S\ref{sec:design}).
+  \item A split-precision FP16x3 Hermitian rank-$k$ update on matrix cores with exact
+        power-of-two row scaling, whose measured error equals FP32 even for 40~dB
+        row-power spreads, with a bound (\S\ref{sec:accuracy}).
+  \item A per-pixel accuracy guarantee (eigenvalue error and Davis--Kahan eigenvector
+        bound) enforced by the stopping rule rather than assumed.
+  \item An evaluation on AMD Instinct MI325X (CDNA3) and MI355X (CDNA4) against
+        hipSOLVER, rocSOLVER, MAGMA~2.10 and dolphin/JAX, and a register-pressure study
+        showing that occupancy, not arithmetic, decides performance on these GPUs
+        (\S\ref{sec:eval}).
+\end{enumerate}
+To our knowledge, this is the first published fused, matrix-core batched Hermitian
+eigensolver for InSAR phase linking, and the first InSAR phase-linking evaluation on
+AMD CDNA GPUs. We base this on a search of the GPU phase-linking, batched-eigensolver
+and tensor-core eigensolver literature (\S\ref{sec:related}). % keep the scope statement
+Code, scripts and raw results are available~\todo{Zenodo DOI}.

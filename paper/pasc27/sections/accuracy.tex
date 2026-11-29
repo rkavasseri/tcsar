@@ -1,0 +1,24 @@
+\section{Accuracy}
+\label{sec:accuracy}
+With $u=2^{-24}$, stopping tolerance $\tau$ and eigengap $\mathrm{gap}_k$ at $\lambda_k$:
+\begin{align}
+|\lambda_k-\lambda_k^{\mathrm{ref}}| &\le 2\tau\lambda_1 + 4uN\lambda_1,\\
+\sin\theta_k &\le 2(\tau+4uN)\lambda_1/\mathrm{gap}_k \quad\text{(Davis--Kahan~\cite{daviskahan1970})},\\
+\max|C-C^{\mathrm{ref}}|_{\mathrm{FP32}} &\le 8u\sqrt{W}\max|C^{\mathrm{ref}}|,\\
+\max|C-C^{\mathrm{ref}}|_{\mathrm{FP16x3}} &\le (8u\sqrt{W}+16u)\max|C^{\mathrm{ref}}|.
+\end{align}
+\todo{derivation sketch for the FP16x3 bound (dropped lo*lo term, scaling exact), and the
+end-to-end check: leading vector of the computed vs exact covariance via Davis--Kahan with
+$\|\Delta C\|_2\le N\max|\Delta C|$.}
+
+\paragraph{Verification.} All bounds hold in every test against a long-double cyclic
+Jacobi reference: 626/626 host checks and 305/305 device checks on MI325X, covering
+exponential-decorrelation stacks (high/moderate/low coherence, short/long memory),
+rank-deficient windows ($W<N$), prescribed spectra (geometric, clustered, rank $K+1$),
+40~dB row-power spreads, and $N=24$ padded to 32. Measured FP16x3 HERK error is
+2--4$\times10^{-7}$, the same as FP32. % VERIFY counts against latest runs
+
+\paragraph{Why not lower precision?} BF16x3 is TF32-class (measured $\approx10^{-5}$);
+pure FP16/BF16 HERK is not accurate enough for the stopping rule at $N\ge32$.
+\todo{one sentence relating $10^{-5}$ HERK error to coherence estimation noise at
+$W\approx50$--$165$ (sampling error $\sim1/\sqrt{W}$).}

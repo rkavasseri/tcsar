@@ -1,0 +1,29 @@
+\section{Related work}
+\label{sec:related}
+\paragraph{Phase linking software.} SqueeSAR~\cite{ferretti2011squeesar}, PTA~\cite{guarnieri2008pta}
+and EMI~\cite{ansari2018emi} define the estimators. Among open-source codes, dolphin
+(JPL/OPERA) has a GPU path via JAX: vmapped power iteration for EVD and vmapped
+shift-inverse iteration for EMI~\cite{dolphin}; OPERA production runs on CPUs
+\cite{staniewicz2026opera}. MiaplPy and FRInGE are CPU codes~\cite{miaplpy,fringe}. % VERIFY FRInGE
+We found no published CUDA/HIP phase-linking kernel and no InSAR work on AMD CDNA.
+
+\paragraph{Batched small eigensolvers.} cuSOLVER's \texttt{syevjBatched} is efficient
+only up to $n=32$~\cite{hasegawa2023eigengbatched}; EigenG-Batched (real FP32,
+Householder + QL, warp per matrix) beats it by 1.7--118$\times$~\cite{hasegawa2023eigengbatched};
+MAGMA's shared-memory batched Jacobi supports complex and is 4.2--229$\times$ faster
+than rocSOLVER \texttt{dsyevd} on MI300A~\cite{abdelfattah2026magmajacobi}; batched
+one-sided Jacobi SVD (W-cycle)~\cite{wcycle2022}; cuSolverDx provides device-callable
+\texttt{heev}~\cite{cusolverdx}, the nearest conceptual precedent for fusion. None uses
+matrix cores, and none fuses matrix formation with the solver.
+
+\paragraph{Tensor-core and mixed-precision eigensolvers.} Tensor-core band reduction and
+tridiagonalization target large single matrices~\cite{ppopp23tcevd}; Ogita--Aishima
+refinement on GPUs is GEMM-based but not batched~\cite{ogita2018refine}. Split-precision GEMM
+emulation on tensor cores~\cite{markidis2018tensor,ootomo2022sgemm} and the Ozaki scheme
+\cite{ozaki2025ii} are the arithmetic basis for our HERK; we apply it inside a fused
+small-matrix kernel with exact row scaling.
+
+\paragraph{Portability layers.} Kokkos/Kokkos Kernels provide portable batched dense
+routines on vector units~\cite{kokkoskernels}; our \texttt{tccore} layer instead exposes
+MFMA/WMMA tiles inside a fused kernel. \todo{one sentence on calling \tceig's block API from
+a Kokkos team kernel.}

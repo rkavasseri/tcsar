@@ -1,0 +1,39 @@
+\section{Background}
+\label{sec:background}
+
+\subsection{Phase linking}
+For a pixel with $N$ coregistered acquisitions and a window of $W$ samples
+$z_w\in\mathbb{C}^N$, the sample covariance is $\hat C = \frac1W\sum_w z_w z_w^{H}$,
+and the sample coherence is $\Gamma = D^{-1/2}\hat C D^{-1/2}$ with $D=\mathrm{diag}(\hat C)$.
+Phase linking estimates phases $\phi\in\mathbb{R}^N$ (referenced to one date) such that
+$\Gamma \approx |\Gamma| \circ e^{j(\phi\phi^{T}\text{-like})}$; common estimators are
+\begin{itemize}
+  \item \textbf{EVD}: the phases of the leading eigenvector of $\Gamma$ (or of a weighted
+        variant)~\cite{fornaro2015caesar,cao2016evd}; % VERIFY citations
+  \item \textbf{EMI}: the phases of the eigenvector of $|\Gamma|^{-1}\circ\Gamma$ with the
+        smallest eigenvalue~\cite{ansari2018emi};
+  \item \textbf{PTA / MLE}: iterative maximum likelihood~\cite{guarnieri2008pta}.
+\end{itemize}
+We target the EVD family: one (or a few) leading eigenpairs per pixel. The
+same kernel structure supports EMI by an inverse-iteration variant
+(\S\ref{sec:conclusion}). Typical sizes are $N=15$--$30$ in production mini-stacks
+\cite{staniewicz2026opera} and up to 64 or more for long stacks; windows hold
+$W=49$--$165$ samples.
+
+\subsection{AMD Instinct matrix cores}
+CDNA3 (MI300X/MI325X, gfx942) and CDNA4 (MI355X, gfx950) execute dense
+$16\times16\times16$ FP16/BF16 matrix-multiply-accumulate (MFMA) instructions with FP32
+accumulation at 1.3 and 2.5~PFLOP/s, against 163 and 157~TFLOP/s for FP32 matrix
+operations~\cite{amdcdna3,amdcdna4}. Each compute unit has 64~KiB (CDNA3) or
+160~KiB (CDNA4) of local data share (LDS) per workgroup, and a 512-entry vector
+register file per SIMD lane shared by all resident waves, so occupancy falls in steps
+as per-thread register use grows. % VERIFY exact LDS / VGPR numbers against ISA docs
+
+\subsection{Split-precision emulation}
+A value $x$ in FP32 is split as $x = x_h + x_l$ with $x_h=\mathrm{fl}_{16}(x)$ and
+$x_l=\mathrm{fl}_{16}(x - x_h)$; products are recovered from three 16-bit products
+($x_h y_h + x_h y_l + x_l y_h$), accumulated in FP32~\cite{markidis2018tensor,ootomo2022sgemm}.
+With FP16 (11 significand bits) two terms give about 22 bits, close to FP32; with BF16
+(8 bits) the same scheme gives about 16 bits, i.e.\ TF32-class
+accuracy~\cite{henry2019bf16}. Range must be managed for FP16, which we do by exact
+power-of-two scaling (\S\ref{sec:design}).

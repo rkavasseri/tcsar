@@ -1,0 +1,50 @@
+% PASC27 full paper (ACM sigconf, 10 pages excl. references; +1 page at revision).
+% Deadline: 12 Dec 2026 AoE. Primary domain: Computational Methods and Applied
+% Mathematics; secondary: Climate, Weather, and Earth Sciences.
+% Build: latexmk -pdf main.tex   (needs acmart; or upload this folder to Overleaf)
+% Tables are generated: python3 figures/make_tables.py  (writes generated/*.tex)
+\documentclass[sigconf]{acmart}
+% For submission, check the portal for single- vs double-blind; if double-blind,
+% use \documentclass[sigconf,anonymous,review]{acmart} and anonymize the artifact link.
+
+\usepackage{booktabs}
+\usepackage{siunitx}
+\usepackage{xspace}
+\newcommand{\tceig}{\texttt{tceig}\xspace}
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+
+\setcopyright{rightsretained} % placeholder; set from the ACM rights form
+\acmConference[PASC '27]{Platform for Advanced Scientific Computing Conference}{June 28--30, 2027}{Lugano, Switzerland}
+\acmYear{2027}
+
+\begin{document}
+
+% Title: <= 20 words (portal limit).
+\title{Fused Matrix-Core Phase Linking: A Batched Hermitian Eigensolver for InSAR on AMD Instinct GPUs}
+
+\author{Author Name} % TODO: authors, ORCID iDs (mandatory), affiliations
+\affiliation{\institution{TODO}\country{TODO}}
+\email{TODO}
+
+\input{sections/abstract}
+
+\keywords{batched eigensolver, Hermitian, InSAR, phase linking, matrix cores, mixed precision, GPU, AMD Instinct}
+
+\maketitle
+
+\input{sections/introduction}
+\input{sections/background}
+\input{sections/design}
+\input{sections/accuracy}
+\input{sections/evaluation}
+\input{sections/related}
+\input{sections/conclusion}
+
+\begin{acks}
+\todo{acknowledgements; compute credits; AI-use statement goes in Methods (PASC policy).}
+\end{acks}
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{refs}
+
+\end{document}
