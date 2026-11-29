@@ -1,0 +1,39 @@
+magmablas_hip/sgetf2_kernels_var.hip.cpp:393:1: warning: loop not unrolled: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering [-Wpass-failed=transform-warning]
+magmablas_hip/sgetf2_kernels_var.hip.cpp:393:1: warning: loop not unrolled: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering [-Wpass-failed=transform-warning]
+magmablas_hip/sgetf2_kernels_var.hip.cpp:393:1: warning: loop not unrolled: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering [-Wpass-failed=transform-warning]
+magmablas_hip/sgetf2_kernels_var.hip.cpp:393:1: warning: loop not unrolled: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering [-Wpass-failed=transform-warning]
+magmablas_hip/sgetf2_kernels_var.hip.cpp:393:1: warning: loop not unrolled: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering [-Wpass-failed=transform-warning]
+magmablas_hip/sgetf2_kernels_var.hip.cpp:393:1: warning: loop not unrolled: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering [-Wpass-failed=transform-warning]
+magmablas_hip/sgetf2_kernels_var.hip.cpp:393:1: warning: loop not unrolled: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering [-Wpass-failed=transform-warning]
+magmablas_hip/sgetf2_kernels_var.hip.cpp:393:1: warning: loop not unrolled: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering [-Wpass-failed=transform-warning]
+magmablas_hip/sgetf2_kernels_var.hip.cpp:393:1: warning: loop not unrolled: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering [-Wpass-failed=transform-warning]
+magmablas_hip/sgetf2_kernels_var.hip.cpp:393:1: warning: loop not unrolled: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering [-Wpass-failed=transform-warning]
+magmablas_hip/sgetf2_kernels_var.hip.cpp:393:1: warning: loop not unrolled: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering [-Wpass-failed=transform-warning]
+magmablas_hip/sgetf2_kernels_var.hip.cpp:393:1: warning: loop not unrolled: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering [-Wpass-failed=transform-warning]
+magmablas_hip/sgetf2_kernels_var.hip.cpp:393:1: warning: loop not unrolled: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering [-Wpass-failed=transform-warning]
+magmablas_hip/sgetf2_kernels_var.hip.cpp:393:1: warning: loop not unrolled: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering [-Wpass-failed=transform-warning]
+magmablas_hip/sgetf2_kernels_var.hip.cpp:393:1: warning: loop not unrolled: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering [-Wpass-failed=transform-warning]
+magmablas_hip/sgetf2_kernels_var.hip.cpp:393:1: warning: loop not unrolled: the optimizer was unable to perform the requested transformation; the transformation might be disabled or specified as part of an unsupported transformation ordering [-Wpass-failed=transform-warning]
+16 warnings generated when compiling for gfx942.
+1 warning generated when compiling for gfx942.
+1 warning generated when compiling for gfx942.
+magmablas_hip/dgetf2_nopiv_kernels_var.hip.cpp:53:9: warning: expression result unused [-Wunused-value]
+   53 |         *info++;
+      |         ^~~~~~~
+magmablas_hip/cgetf2_nopiv_kernels_var.hip.cpp:53:9: warning: expression result unused [-Wunused-value]
+   53 |         *info++;
+      |         ^~~~~~~
+1 warning generated when compiling for host.
+1 warning generated when compiling for host.
+19 warnings generated when compiling for gfx942.
+1 warning generated when compiling for gfx942.
+magmablas_hip/sgetf2_nopiv_kernels_var.hip.cpp:53:9: warning: expression result unused [-Wunused-value]
+   53 |         *info++;
+      |         ^~~~~~~
+1 warning generated when compiling for host.
+19 warnings generated when compiling for gfx942.
+19 warnings generated when compiling for gfx942.
+===== shared library lib/libmagma.so
+hipcc -fPIC -fopenmp -shared -o lib/libmagma.so \
+	-L./lib -L/usr/lib -L/opt/rocm/lib -lopenblas -lhipblas -lhipsparse
+

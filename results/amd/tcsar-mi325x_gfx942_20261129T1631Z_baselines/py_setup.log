@@ -1,0 +1,32 @@
+Jax plugin configuration error: Exception when calling jax_plugins.xla_rocm7.initialize()
+Traceback (most recent call last):
+  File "/root/venv/lib/python3.12/site-packages/jax/_src/xla_bridge.py", line 520, in discover_pjrt_plugins
+    plugin_module.initialize()
+  File "/root/venv/lib/python3.12/site-packages/jax_plugins/xla_rocm7/__init__.py", line 88, in initialize
+    c_api = xb.register_plugin(
+            ^^^^^^^^^^^^^^^^^^^
+  File "/root/venv/lib/python3.12/site-packages/jax/_src/xla_bridge.py", line 662, in register_plugin
+    c_api = xla_client.load_pjrt_plugin_dynamically(plugin_name, library_path)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/venv/lib/python3.12/site-packages/jaxlib/xla_client.py", line 115, in load_pjrt_plugin_dynamically
+    return _xla.load_pjrt_plugin(plugin_name, library_path, c_api=None)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax.errors.JaxRuntimeError: INTERNAL: Failed to open /root/venv/lib/python3.12/site-packages/jax_plugins/xla_rocm7/xla_rocm_plugin.so: librocm_sysdeps_drm.so.2: cannot open shared object file: No such file or directory
+0.12.1 [CpuDevice(id=0)] 0.43.0
+Jax plugin configuration error: Exception when calling jax_plugins.xla_rocm7.initialize()
+Traceback (most recent call last):
+  File "/root/venv/lib/python3.12/site-packages/jax/_src/xla_bridge.py", line 520, in discover_pjrt_plugins
+    plugin_module.initialize()
+  File "/root/venv/lib/python3.12/site-packages/jax_plugins/xla_rocm7/__init__.py", line 88, in initialize
+    c_api = xb.register_plugin(
+            ^^^^^^^^^^^^^^^^^^^
+  File "/root/venv/lib/python3.12/site-packages/jax/_src/xla_bridge.py", line 662, in register_plugin
+    c_api = xla_client.load_pjrt_plugin_dynamically(plugin_name, library_path)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/venv/lib/python3.12/site-packages/jaxlib/xla_client.py", line 115, in load_pjrt_plugin_dynamically
+    return _xla.load_pjrt_plugin(plugin_name, library_path, c_api=None)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax.errors.JaxRuntimeError: INTERNAL: Failed to open /root/venv/lib/python3.12/site-packages/jax_plugins/xla_rocm7/xla_rocm_plugin.so: librocm_sysdeps_drm.so.2: cannot open shared object file: No such file or directory
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+AssertionError
