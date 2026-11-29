@@ -10,8 +10,13 @@ https://pasc-conference.org/editions/pasc27/submission/
   secondary *Climate, Weather, and Earth Sciences*.
 - **Other requirements:** ORCID iDs for all authors; presentation in person
   (Lugano, 28–30 Jun 2027); an AI-use statement in the methods section.
-- **Review:** single- or double-blind? Check the portal before deciding on
-  anonymization and whether to make the repo public before review.
+- **Review:** not double-blind (author named; ORCID 0000-0002-4444-8136). The
+  repository can be made public and linked before submission.
+- **AI use:** must be described in the methods section if used in the research
+  (ACM Policy on Authorship); writing assistance needs no disclosure. Done in
+  Evaluation → Setup.
+- **Portal:** https://submissions.pasc-conference.org/ (author details are required
+  at submission; ORCID is mandatory for publication).
 
 ## Build
 ```
@@ -37,8 +42,9 @@ BIBINPUTS=.: latexmk -pdf main.tex    # needs acmart + libertine/newtx/inconsola
 5. [ ] Real-data row: one Sentinel-1 burst stack through dolphin vs `tceig`.
 6. [x] FP16x3 bound derivation; register-study table; cycle-profile paragraph.
 7. [x] Every bib entry verified (arXiv API, Crossref, project citation files).
-8. [ ] Authors, ORCID iDs, acknowledgements, artifact DOI (Zenodo) and license;
-   confirm the drafted AI-use statement (Conclusion).
+8. [x] Author, affiliation, ORCID; AI-use statement moved to the methods.
+   [ ] Still open: acknowledgements and compute credits, co-authors (if any),
+   license, Zenodo DOI, and an optional email in the paper.
 9. [x] Builds locally: 7 pages including references, so there is room for the
    Sentinel-1 section.
 

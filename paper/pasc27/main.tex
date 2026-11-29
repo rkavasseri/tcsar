@@ -4,8 +4,8 @@
 % Build: latexmk -pdf main.tex   (needs acmart; or upload this folder to Overleaf)
 % Tables are generated: python3 figures/make_tables.py  (writes generated/*.tex)
 \documentclass[sigconf]{acmart}
-% For submission, check the portal for single- vs double-blind; if double-blind,
-% use \documentclass[sigconf,anonymous,review]{acmart} and anonymize the artifact link.
+% PASC27 review is not double-blind: the submission carries author names and may link the
+% repository directly.
 
 \usepackage{booktabs}
 \usepackage{siunitx}
@@ -24,9 +24,14 @@
 % Title: <= 20 words (portal limit).
 \title{Fused Matrix-Core Phase Linking: A Batched Hermitian Eigensolver for InSAR on AMD Instinct GPUs}
 
-\author{Author Name} % TODO: authors, ORCID iDs (mandatory), affiliations
-\affiliation{\institution{TODO}\country{TODO}}
-\email{TODO}
+\author{Rajesh Kavasseri}
+\orcid{0000-0002-4444-8136}
+\affiliation{%
+  \institution{South Dakota State University}
+  \city{Brookings}
+  \state{South Dakota}
+  \country{USA}}
+% \email{...}  % optional; add if you want a contact address printed (the portal collects contact details)
 
 \input{sections/abstract}
 
