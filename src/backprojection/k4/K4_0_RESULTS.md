@@ -13,6 +13,12 @@ point targets. Sizes are n² pixels × n pulses × n wavenumbers, for n = 64,
 n ≤ 128 and over 2,048 random pixels plus the target pixels for n = 256.
 Data: `results/k4_0_study_*.jsonl`.
 
+> **Update (K4.1):** the size independence below holds only while the
+> aperture grows with n (n ≤ 256 here). From n = 512 the aperture is set by
+> resolution, and errors plateau higher. (dL = 1, q = 5) reaches only
+> −46 to −54 dB there, and the −60 dB config becomes (dL = 1, q = 6). See
+> K4_1_RESULTS.md §2.
+
 ## 1. Accuracy depends only on (relative depth, q)
 dL = log₂n − L is the number of levels above the 1-pixel leaves. r = q².
 

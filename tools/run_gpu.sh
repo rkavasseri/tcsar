@@ -9,7 +9,7 @@
 set -uo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
 mode="${1:-}"
-inc=(-I"$root/tccore/include" -I"$root/tcfft/include" -I"$root/tcfft/tests" -I"$root/src/k3_fastconv/include" -I"$root/tceig/include" -I"$root/tceig/tests" -I"$root/src/rda_azimuth/include" -I"$root/src/backprojection/include" -I"$root/src/backprojection/tests")
+inc=(-I"$root/tccore/include" -I"$root/tcfft/include" -I"$root/tcfft/tests" -I"$root/src/k3_fastconv/include" -I"$root/tceig/include" -I"$root/tceig/tests" -I"$root/src/rda_azimuth/include" -I"$root/src/backprojection/include" -I"$root/src/backprojection/tests" -I"$root/src/backprojection/k4")
 
 if command -v hipcc >/dev/null 2>&1 && { command -v rocminfo >/dev/null 2>&1 || [ -d /opt/rocm ]; }; then
   backend=amd
@@ -81,9 +81,11 @@ build rda_device_test "$root/src/rda_azimuth/tests/device_test.cu" || failed+=(b
 build rda_bench "$root/src/rda_azimuth/bench/bench_azimuth.cu" $fftlib || failed+=(build:rda_bench)
 build bp_device_test "$root/src/backprojection/tests/device_test.cu" || failed+=(build:bp_device_test)
 build bp_bench "$root/src/backprojection/bench/bench_backprojection.cu" || failed+=(build:bp_bench)
+build k4_device_test "$root/src/backprojection/k4/k4_device_test.cu" || failed+=(build:k4_device_test)
+build k4_bench "$root/src/backprojection/k4/bench_k4.cu" || failed+=(build:k4_bench)
 
 passed=()
-for t in tcfft_device_test k3_device_test tceig_device_test rda_device_test bp_device_test; do
+for t in tcfft_device_test k3_device_test tceig_device_test rda_device_test bp_device_test k4_device_test; do
   built $t || continue
   echo "== run $t"
   "$out/$t" > "$out/$t.txt" 2>&1; rc=$?
@@ -100,6 +102,7 @@ bench() {  # bench <test that must pass> <binary> <label> <output file> [args]
 bench k3_device_test k3_bench "benchmark K3 (fused range compression vs vendor FFT pipelines)" k3_bench.jsonl $mode
 bench rda_device_test rda_bench "benchmark RDA azimuth (fused RCMC + filter + IFFT vs vendor pipeline)" rda_bench.jsonl $mode
 bench bp_device_test bp_bench "benchmark K8 back-projection (naive FP64 vs tiled FP32-differential)" bp_bench.jsonl $mode
+bench k4_device_test k4_bench "benchmark K4.1 butterfly back-projection (FP32) vs K8 tiled" k4_bench.jsonl $mode
 bench tceig_device_test tceig_bench "benchmark tceig (fused phase linking vs BLAS + batched heevj)" tceig_bench.jsonl $mode
 bench tceig_device_test tceig_profile "tceig per-phase cycle profile" tceig_profile.txt
 if [ ${#failed[@]} -ne 0 ]; then echo "FAILURES: ${failed[*]}"; status=1; fi

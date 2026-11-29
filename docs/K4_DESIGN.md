@@ -7,6 +7,11 @@
 > - the estimated crossover vs K8 is n ≈ 900 with matrix cores and
 >   n ≈ 3.5k on vector units alone;
 > - decision: **GO** for K4.1 / K4.2.
+>
+> **K4.1 is done** (`src/backprojection/k4/K4_1_RESULTS.md`):
+> - the GPU FP32 output matches K4.0 at a ratio of 1.00;
+> - at n ≥ 512 the −60 dB config is (dL = 1, q = 6);
+> - phase evaluation, not MACs, is the projected bottleneck.
 
 **Goal (DESIGN.md K4, milestone M5):** a back-projection whose heavy work runs
 as complex GEMMs on matrix cores. Deliver rank, accuracy and speed curves,

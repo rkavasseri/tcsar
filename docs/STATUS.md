@@ -11,7 +11,7 @@ Build order: K3, RDA azimuth, tceig, back-projection.
 | tceig E1 | Met for N = 16–64. N = 128 open (storage layout) |
 | tceig E2 | 2.0–14.4× vs the best rocSOLVER solver (heevj or heevx) on gfx942 and gfx950. MAGMA not on the image, so not measured |
 | Back-projection K8 (src/backprojection) | **Done (baseline).** Passes on host, T4, gfx942 and gfx950. Tiled 366–401 Gbp/s (MI325X), 489–525 Gbp/s (MI355X); 1.2–1.5× over naive FP64 on AMD |
-| Back-projection K4 (matrix-core butterfly) | Design agreed. **K4.0 done:** FP64 reference butterfly; −60 dB at q ≤ 6 (size-independent); estimated crossover vs K8 n ≈ 900 with matrix cores. GO for K4.1 (GPU FP32), then K4.2 (MFMA) |
+| Back-projection K4 (matrix-core butterfly) | **K4.0 done** (FP64 reference). **K4.1 done** (GPU FP32, GEMM-shaped levels): matches K4.0 at ratio 1.00, FP32 arithmetic 3–5e-7, 12/12 on T4. Accuracy plateaus from n = 512: the −60 dB config there is (dL = 1, q = 6, r = 36), ~2× K4.0's MAC estimate. Revised projection vs K8: ~1.5× / 2.7× / 9× at n = 2k / 4k / 8k, **phase-bound**. AMD timing not yet run. See src/backprojection/k4/K4_1_RESULTS.md |
 | MFMA verification | gfx942 (MI325X) and gfx950 (MI355X): all tcfft matrix rows pass |
 
 **Next steps:**
@@ -19,9 +19,11 @@ Build order: K3, RDA azimuth, tceig, back-projection.
    - fuse the forward azimuth FFT too, with transpose-aware tiling;
    - or stage the RCMC neighbourhood in LDS;
    - plus a gfx942 correctness re-run.
-2. K4.1: GPU FP32 butterfly (one kernel per level), checked against K4.0.
-   Then K4.2: child→parent r × r GEMMs on MFMA (r = 16 exact tile, or 25 / 36
-   padded). M5 crossover vs K8 tiled (400–525 Gbp/s on AMD).
+2. K4: first AMD timing of K4.1 (needs an approved run). Then K4.2:
+   - FP32-offset phases per unit (the dominant cost);
+   - MFMA for the r × 4r / r × r products, with r = 36 padded to 48 for
+     −60 dB and r = 16 for −58 dB.
+   Then the M5 crossover vs K8 tiled (400–525 Gbp/s on AMD).
 3. MAGMA baseline when a host has it installed.
 
 **AMD runs:** automated orchestrator (poll `/v2/sizes`, create, run
