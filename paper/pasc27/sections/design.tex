@@ -1,11 +1,17 @@
 \section{Design}
 \label{sec:design}
-% Figure 1 (TODO): dataflow of one block: global window -> LDS staging -> MFMA HERK
-% (upper tiles, fp32 accum) -> coherence normalize in LDS -> subspace iteration
-% (C*V on vector units, CholQR2, Rayleigh-Ritz Jacobi in registers) -> phasors.
+\begin{figure*}[t]
+  \centering
+  \input{figures/fig_dataflow}
+  \caption{One \tceig thread block solves one pixel's problem from the SLC stack to phasors.
+  The covariance $C$ is formed on matrix cores (shaded) in LDS and never written to global
+  memory; the Rayleigh--Ritz solver runs in registers (dashed); iteration stops on an explicit
+  residual test, which certifies every returned eigenpair.}
+  \label{fig:dataflow}
+\end{figure*}
 
 \subsection{Overview}
-One block solves one problem (or $P$ packed problems). The kernel runs as a sequence
+One block solves one problem (or $P$ packed problems; Figure~\ref{fig:dataflow}). The kernel runs as a sequence
 of barrier-separated phases; the identical phase sequence executes on the host, one
 phase at a time for all threads, which lets the CPU test-suite run the real algorithm,
 including emulated MMA tiles with exact 16-bit rounding.

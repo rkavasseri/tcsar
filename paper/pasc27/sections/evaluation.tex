@@ -31,7 +31,16 @@ JIT compiled); all pipelines run in the same session on the same GPU.
 
 \subsection{Speed}
 \input{generated/table_amd}
-\todo{Figure 2: time per pixel vs N, one panel per GPU, log scale, all pipelines.}
+Figure~\ref{fig:time} shows the same data per pixel.
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig_time.pdf}
+  \caption{Time per pixel against the number of dates $N$ (log scale; lower is better),
+  131{,}072 pixels, all pipelines in the same session. \tceig is the lowest curve in every
+  panel. MAGMA's shared-memory solver cannot hold $N=64$ single-complex matrices in CDNA3's
+  64~KiB LDS.}
+  \label{fig:time}
+\end{figure*}
 
 \paragraph{Observations.}
 \begin{itemize}

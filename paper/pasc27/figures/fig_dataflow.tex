@@ -1,0 +1,40 @@
+% Figure 1: one tceig block (one pixel), from the SLC stack to phasors in one kernel.
+% Included by sections/design.tex; also compiles standalone via fig_dataflow_standalone.tex.
+\begin{tikzpicture}[
+  font=\sffamily\scriptsize,
+  >=stealth,
+  box/.style={draw=black!70, rounded corners=1.5pt, align=center, inner sep=3pt, minimum height=8.5mm, fill=white},
+  mc/.style={box, fill=black!10},          % matrix cores
+  reg/.style={box, dashed},                 % registers only
+  mem/.style={draw=black!55, align=center, inner sep=2.5pt, minimum height=8.5mm, fill=white, double, double distance=0.8pt},
+  lab/.style={font=\sffamily\tiny, text=black!65, align=center},
+  flow/.style={->, thick, black!75},
+]
+% global memory
+\node[mem] (in) {SLC stack\\[-1pt]$N\times$ rows$\times$cols};
+% kernel steps
+\node[box, right=4mm of in] (g) {gather\\[-1pt]window $Z$\\[-1pt]{\tiny ($N\times W$)}};
+\node[box, right=3mm of g] (s) {row scale\\[-1pt]by $2^{e_i}$};
+\node[mc,  right=3mm of s] (h) {HERK $ZZ^H$\\[-1pt]FP16x3 MFMA\\[-1pt]{\tiny FP32 accum.}};
+\node[box, right=3mm of h] (n) {coherence\\[1pt]$D^{-1/2}CD^{-1/2}$};
+\node[box, right=3mm of n] (it) {subspace iter.\\[1pt]$V\!\leftarrow\!CV$,\\CholQR2};
+\node[reg, right=3mm of it] (rr) {Rayleigh--Ritz\\[-1pt]Jacobi\\[-1pt]{\tiny $B\times B$, regs}};
+\node[mem, right=4mm of rr] (out) {phasors,\\[-1pt]$\lambda_1$, iters};
+% flow
+\draw[flow] (in) -- (g);
+\draw[flow] (g) -- (s);
+\draw[flow] (s) -- (h);
+\draw[flow] (h) -- (n);
+\draw[flow] (n) -- (it);
+\draw[flow] (it) -- (rr);
+\draw[flow] (rr) -- (out);
+% convergence loop
+\draw[flow, rounded corners=3pt] (rr.south) -- ++(0,-3.2mm) -| node[lab, pos=0.25, below] {until $\|Cv_k-\lambda_kv_k\|\le\tau\lambda_1$} (it.south);
+% LDS bracket
+\begin{scope}[on background layer]
+  \node[draw=black!40, dotted, rounded corners=3pt, fit=(g)(s)(h)(n)(it)(rr), inner xsep=2mm, inner ysep=5.5mm, yshift=-1.2mm] (blk) {};
+\end{scope}
+\node[lab, anchor=south west] at (blk.north west) {one thread block per pixel: $C$ (and $V$) live in LDS; $C$ is never written to global memory};
+\node[lab, anchor=north] at (in.south) {global};
+\node[lab, anchor=north] at (out.south) {global};
+\end{tikzpicture}
