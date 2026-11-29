@@ -72,6 +72,32 @@ the levels. That is expected on the T4:
 Data: `results/t4_k4_1_bench_small.jsonl`, which also records the
 per-stage split.
 
+## 3b. First AMD timing (MI355X, gfx950, 2026-11-29): K4 already beats K8 at n = 4096
+Run `results/amd/tcsar-mi355x_gfx950_20261129T1528Z`: all device tests pass,
+including k4_device_test 24/24. The table shows FP32 vector units only, with
+no MFMA yet. Sampled accuracy is measured against the direct FP64 sum.
+
+| n (n² px, n pulses) | config | K4 ms | K8 tiled ms | **K4 vs K8** | accuracy |
+|---|---|---|---|---|---|
+| 512 | (1, 6) | 1.32 | 0.385 | 0.29× | −63.9 dB |
+| 1024 | (1, 6) | 4.81 | 2.42 | 0.50× | −72.3 dB |
+| 2048 | (1, 6) | 20.98 | 16.27 | 0.78× | −63.3 dB |
+| **4096** | **(1, 6)** | **88.8** | **128.6** | **1.45×** | **−61.6 dB** |
+| 4096 | (0, 4) | 104.1 | 128.6 | 1.24× | −62.6 dB |
+| 4096 | (0, 5) | 271 | 128.6 | 0.47× | −85.3 dB |
+
+- **Crossover on vector units is about n ≈ 3k.** K4.0 estimated 3.5k.
+  K8 grows as n³ (8× per doubling) and K4 as about 4.2× per doubling, so
+  the lead widens with n: by extrapolation, about 2.7× at n = 8192.
+- **Phase mode makes no difference on MI355X**: FP64 phases and offset
+  phases are within ±3%, because FP64 runs at full rate there. The
+  offset-phase gain (2×) is T4-only. It still matters on FP64-weak GPUs.
+- **The levels are MAC/issue-bound**, at 2.4–3.4 complex-real GMAC/s ×10³
+  (about 4% of MI355X FP32 peak). They take 80% of the time at n = 4096,
+  for example 70 of 89 ms for (1, 6). This is exactly what K4.2 (MFMA)
+  targets: if the levels ran 5× faster, n = 4096 would take about 30 ms,
+  roughly **4× vs K8**.
+
 ## 4. What this means for K4.2 (the win)
 1. **Phases first, then MFMA.** Inside a level, each side varies only over
    the small box: the source box for l ≤ L/2, the target box above. So the

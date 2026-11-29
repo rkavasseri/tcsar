@@ -1,0 +1,3 @@
+== run k4_device_test
+24 / 24 passed
+   ok lines: 24, rc=0
