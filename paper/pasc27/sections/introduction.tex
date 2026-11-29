@@ -51,7 +51,8 @@ Our contributions are:
   \item A per-pixel accuracy guarantee (eigenvalue error and Davis--Kahan eigenvector
         bound) enforced by the stopping rule rather than assumed.
   \item An evaluation on AMD Instinct MI325X (CDNA3) and MI355X (CDNA4) against
-        hipSOLVER, rocSOLVER, MAGMA~2.10 and dolphin/JAX, and a register-pressure study
+        hipSOLVER, rocSOLVER, MAGMA~2.10 and dolphin/JAX, comparing speed at matched
+        accuracy, and a register-pressure study
         showing that occupancy, not arithmetic, decides performance on these GPUs
         (\S\ref{sec:eval}).
 \end{enumerate}

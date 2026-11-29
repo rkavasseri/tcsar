@@ -15,7 +15,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
 sys.path.insert(0, os.path.dirname(__file__))
-from make_tables import AMD_RUNS, best_fused, group, load  # noqa: E402
+from make_tables import AMD_RUNS, DOLPHIN_RUNS, best_fused, group, load  # noqa: E402
 
 OUT = os.path.join(os.path.dirname(__file__), "fig_time.pdf")
 TEXT, MUTED, GRID = "#1f1f1f", "#6b6b6b", "#e6e6e6"
@@ -49,7 +49,10 @@ def main():
                          "xtick.color": MUTED, "ytick.color": MUTED, "pdf.fonttype": 42})
     panels = []
     for gpu, path in AMD_RUNS.items():
-        g = group(load(os.path.join(path, "tceig_bench.jsonl")) + load(os.path.join(path, "dolphin.jsonl")))
+        rows = load(os.path.join(path, "tceig_bench.jsonl"))
+        if gpu in DOLPHIN_RUNS:  # dolphin rows from their own same-session run
+            rows += [r for r in load(os.path.join(DOLPHIN_RUNS[gpu], "dolphin.jsonl"))]
+        g = group(rows)
         for g0, coh in ((0.8, "moderate coherence"), (0.5, "low coherence")):
             panels.append((f"{gpu}, {coh}", g, g0))
     fig, axes = plt.subplots(1, len(panels), figsize=(7.0, 2.05), sharey=True)

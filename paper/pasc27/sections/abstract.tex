@@ -12,13 +12,12 @@ Hermitian rank-$k$ update whose error matches FP32, and computes only the leadin
 eigenpairs by subspace iteration with Rayleigh--Ritz projection and register-resident
 Jacobi rotations, with an explicit residual stopping test and a Davis--Kahan accuracy
 guarantee. The same source compiles for HIP and CUDA and runs under host emulation for
-testing. On AMD Instinct MI325X (CDNA3) and MI355X (CDNA4), for $N=16$--$64$ dates and
-131{,}072 pixels, the fused kernel is 1.06--9.6$\times$ faster than MAGMA~2.10's batched
+testing. On AMD Instinct MI325X and MI355X, for $N=16$--$64$ dates and 131{,}072
+pixels, the fused kernel is 1.06--9.6$\times$ faster than MAGMA~2.10's batched
 shared-memory Jacobi eigensolver[*], 2--40$\times$ faster than hipSOLVER's batched
-Jacobi, and 3--29$\times$ faster than rocSOLVER's partial-spectrum solver. It also
-handles $N=64$, which MAGMA's solver cannot fit on CDNA3. Against the JAX
-power iteration of the dolphin InSAR package, it is faster in every case measured and
-stays accurate where power iteration fails to converge: at low coherence the fused
-kernel agrees with a full eigensolver to $10^{-4}$~rad, while power iteration leaves
-phase errors above 0.4~rad at the 99th percentile[*].
+Jacobi, and 2--30$\times$ faster than rocSOLVER's partial-spectrum solver. It also handles $N=64$, which MAGMA's solver cannot fit on CDNA3. Against the JAX
+power iteration of the dolphin InSAR package it runs at parity or faster at moderate
+coherence (1.0--1.3$\times$). At low coherence, power iteration stops at its iteration cap
+with phase errors of 0.4--3~rad, while the fused kernel converges to
+$10^{-4}$--$10^{-3}$~rad in 1.3--1.45$\times$ its time[*].
 \end{abstract}

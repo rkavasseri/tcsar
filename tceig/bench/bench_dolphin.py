@@ -137,15 +137,54 @@ def run(n, rows, cols, wr, wc, g0, ginf, tau, reps, out):
         out.flush()
 
 
+def run_matched(n, rows, cols, wr, wc, g0, ginf, tau, reps, out, caps):
+    """Matched-accuracy sweep: dolphin's power iteration with the iteration cap raised
+    (tol tightened to 1e-7 so the cap is what stops it); time and phase error per cap."""
+    stubbed = _ensure_osgeo()
+    import jax
+    import jax.numpy as jnp
+    from dolphin.phase_link import covariance
+    from dolphin.phase_link._eigenvalues import power_iteration
+    from dolphin._types import HalfWindow, Strides
+
+    hw, st = HalfWindow(y=wr // 2, x=wc // 2), Strides(y=1, x=1)
+    slc = jnp.asarray(make_stack(n, rows, cols, g0, ginf, tau, 1234 + n))
+    C = jax.block_until_ready(jax.jit(lambda s: covariance.estimate_stack_covariance(s, hw, st))(slc))
+    cov_ms = median_ms(lambda: jax.jit(lambda s: covariance.estimate_stack_covariance(s, hw, st))(slc), reps)
+    Cn = np.asarray(C).reshape(-1, n, n)
+    idx = np.random.default_rng(0).choice(Cn.shape[0], size=min(4096, Cn.shape[0]), replace=False)
+    _, V = np.linalg.eigh(Cn[idx].astype(np.complex128))
+    for cap in caps:
+        f = jax.jit(lambda A, cap=cap: jax.vmap(jax.vmap(lambda M: power_iteration(M, tol=1e-7, max_iters=cap)))(A))
+        ms = median_ms(lambda: f(C), reps)
+        _, v = f(C)
+        p50, p99 = phase_err(np.asarray(v).reshape(-1, n)[idx], V[:, :, -1])
+        rec = {"bench": "phase_link", "impl": "dolphin_power_matched", "N": n, "window": f"{wr}x{wc}",
+               "pixels": rows * cols, "g0": g0, "ginf": ginf, "tau": tau, "max_iters": cap, "tol": 1e-7,
+               "cov_ms": cov_ms, "evd_ms": ms, "cov_evd_ms": cov_ms + ms, "dphi_p50_vs_eigh": p50,
+               "dphi_p99_vs_eigh": p99, "device": str(jax.devices()[0]), "jax": jax.__version__, "gdal_stubbed": stubbed}
+        line = json.dumps(rec)
+        print(line, flush=True)
+        if out:
+            out.write(line + "\n")
+            out.flush()
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--small", action="store_true")
     ap.add_argument("--tiny", action="store_true", help="smoke test (CPU ok)")
+    ap.add_argument("--matched", action="store_true",
+                    help="low-coherence matched-accuracy sweep over power-iteration caps instead of the default bench")
     ap.add_argument("--reps", type=int, default=11)
     ap.add_argument("--out", default=None)
     a = ap.parse_args()
     rows, cols = (16, 16) if a.tiny else (64, 128) if a.small else (256, 512)
     out = open(a.out, "w") if a.out else None
+    if a.matched:
+        for n, wr, wc in ((16, 7, 7), (32, 9, 9), (48, 11, 11), (64, 11, 15)):
+            run_matched(n, rows, cols, wr, wc, 0.5, 0.0, 2.0, a.reps, out, (50, 200, 1000, 5000))
+        return 0
     for hard in (0, 1):
         g0, ginf, tau = (0.5, 0.0, 2.0) if hard else (0.8, 0.2, 6.0)
         for n, wr, wc in ((16, 7, 7), (32, 9, 9), (48, 11, 11), (64, 11, 15)):

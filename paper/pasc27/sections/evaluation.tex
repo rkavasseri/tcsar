@@ -44,8 +44,8 @@ Figure~\ref{fig:time} shows the same data per pixel.
 
 \paragraph{Observations.}
 \begin{itemize}
-\item \tceig is the fastest pipeline in every configuration on both GPUs. Against
-MAGMA, the strongest library solver, the gain is 1.06--9.6$\times$ (MI325X) and
+\item \tceig is faster than every library pipeline in every configuration on both GPUs.
+Against MAGMA, the strongest library solver, the gain is 1.06--9.6$\times$ (MI325X) and
 1.2--10.6$\times$ (MI355X); it is smallest at $N=16$ with low coherence, where
 iteration counts are highest (mean 16, max 26) and MAGMA's single-sweep-per-step
 Jacobi is efficient, and grows with $N$.
@@ -59,6 +59,11 @@ is still 3--30$\times$ slower.
 
 \subsection{Accuracy at low coherence}
 \input{generated/table_dolphin}
+On MI355X, dolphin's XLA-compiled EVD path is the strongest competitor: at moderate
+coherence the two run at parity (\tceig 1.0--1.3$\times$ faster); at low coherence dolphin is
+1.3--1.45$\times$ faster \emph{because it stops at its 50-iteration cap without converging},
+leaving 0.4--3~rad phase errors (Table~\ref{tab:dolphin}). \todo{matched-accuracy experiment:
+time dolphin's power iteration with the iteration cap raised until its error matches \tceig's.}
 \todo{explain: power iteration's convergence rate is $|\lambda_2/\lambda_1|$; with
 $\le50$ iterations it stalls at low coherence. \tceig's residual stopping test raises
 the iteration count only where needed (mean 16--37) and agrees with a full eigensolver to

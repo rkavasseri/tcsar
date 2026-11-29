@@ -17,6 +17,10 @@ AMD_RUNS = {  # label -> results dir (same-session baselines)
     "MI325X": "results/amd/tcsar-mi325x_gfx942_20261129T1631Z_baselines",
     "MI355X": "results/amd/tcsar-mi355x_gfx950_20261129T1712Z_baselines",
 }
+# Same-session dolphin vs tceig runs (dolphin needs its own session: JAX + GPU memory).
+DOLPHIN_RUNS = {
+    "MI355X": "results/amd/tcsar-mi355x_gfx950_20261129T1731Z_dolphin",
+}
 LIBS = ("vendor", "vendor_partial", "magma", "dolphin_jax")
 
 
@@ -81,14 +85,14 @@ def table_amd():
 
 def table_dolphin():
     """Speed and accuracy vs dolphin; uses AMD dolphin rows if present, else the T4 run."""
-    srcs = [(lab, os.path.join(p, "dolphin.jsonl"), os.path.join(p, "tceig_bench.jsonl")) for lab, p in AMD_RUNS.items()]
+    srcs = [(lab, os.path.join(p, "dolphin.jsonl"), os.path.join(p, "tceig_bench.jsonl")) for lab, p in DOLPHIN_RUNS.items()]
     srcs.append(("T4", "tceig/results/t4_dolphin_vs_fused_small.jsonl", "tceig/results/t4_dolphin_vs_fused_small.jsonl"))
     lines = [r"\begin{table}[t]", r"\centering",
              r"\caption{\tceig vs dolphin's GPU EVD path (jitted covariance + vmapped power iteration) and its "
-             r"default EMI estimator. $\delta\phi_{99}$: 99th-percentile max phase error over dates against an "
-             r"exact eigensolver.}",
-             r"\label{tab:dolphin}", r"\small", r"\begin{tabular}{llrrrr}", r"\toprule",
-             r"GPU & $N$, coh. & \tceig ms & dolphin EVD ms & EMI ms & dolphin $\delta\phi_{99}$ \\", r"\midrule"]
+             r"default EMI estimator. $\delta\phi_{99}$: 99th-percentile max phase error over dates, dolphin against "
+             r"\texttt{numpy.linalg.eigh}, \tceig against the vendor full eigensolver (\texttt{heevj}).}",
+             r"\label{tab:dolphin}", r"\small", r"\begin{tabular}{llrrrrr}", r"\toprule",
+             r"GPU & $N$, coh. & \tceig ms & dolphin EVD ms & EMI ms & dolphin $\delta\phi_{99}$ & \tceig $\delta\phi_{99}$ \\", r"\midrule"]
     any_rows = False
     for lab, dpath, tpath in srcs:
         rows = load(dpath) + (load(tpath) if tpath != dpath else [])
@@ -101,8 +105,10 @@ def table_dolphin():
                 continue
             coh = "mod." if g0 > 0.6 else "low"
             emi = f"{dol['cov_emi_ms']:.1f}" if dol.get("cov_emi_ms") else "--"
+            tv = d.get("vendor", {}).get("dphi_p99_vs_fp32", -1)
+            tcell = f"{tv:.1e}" if tv and tv > 0 else "--"
             lines.append(rf"{lab} & {n}, {coh} & {f['ms']:.1f} & {dol['cov_evd_ms']:.1f} & {emi} & "
-                         rf"{dol['dphi_p99_vs_eigh']:.1e} \\")
+                         rf"{dol['dphi_p99_vs_eigh']:.1e} & {tcell} \\")
             got = any_rows = True
         if got:
             lines.append(r"\midrule")
