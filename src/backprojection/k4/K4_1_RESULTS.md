@@ -86,7 +86,11 @@ no MFMA yet. Sampled accuracy is measured against the direct FP64 sum.
 | 4096 | (0, 4) | 104.1 | 128.6 | 1.24× | −62.6 dB |
 | 4096 | (0, 5) | 271 | 128.6 | 0.47× | −85.3 dB |
 
-- **Crossover on vector units is about n ≈ 3k.** K4.0 estimated 3.5k.
+**MI325X (gfx942), same run day** (`results/amd/tcsar-mi325x_gfx942_20261129T1618Z`,
+all device tests pass): (1, 6) gives 0.50× / 0.87× / **1.65×** at n = 1024 / 2048 / 4096
+(103.5 vs 170.2 ms at n = 4096, −61.6 dB). (0, 4) gives 1.33× at 4096.
+
+- **Crossover on vector units is about n ≈ 3k** on both architectures. K4.0 estimated 3.5k.
   K8 grows as n³ (8× per doubling) and K4 as about 4.2× per doubling, so
   the lead widens with n: by extrapolation, about 2.7× at n = 8192.
 - **Phase mode makes no difference on MI355X**: FP64 phases and offset

@@ -11,7 +11,7 @@ Build order: K3, RDA azimuth, tceig, back-projection.
 | tceig E1 | Met for N = 16–64. N = 128 open (storage layout) |
 | tceig E2 | 2.0–14.4× vs the best rocSOLVER solver (heevj or heevx) on gfx942 and gfx950. MAGMA not on the image, so not measured |
 | Back-projection K8 (src/backprojection) | **Done (baseline).** Passes on host, T4, gfx942 and gfx950. Tiled 366–401 Gbp/s (MI325X), 489–525 Gbp/s (MI355X); 1.2–1.5× over naive FP64 on AMD |
-| Back-projection K4 (matrix-core butterfly) | **K4.0 done** (FP64 reference). **K4.1 done** (GPU FP32, GEMM-shaped levels): matches K4.0 at ratio 1.00, FP32 arithmetic 3–5e-7, 12/12 on T4. Accuracy plateaus from n = 512: the −60 dB config there is (dL = 1, q = 6, r = 36), ~2× K4.0's MAC estimate. **MI355X: K4 (FP32 vector, no MFMA yet) beats K8 tiled at n = 4096, 1.45× at −61.6 dB**; crossover about n ≈ 3k. The levels are MAC-bound at ~4% of FP32 peak, which is exactly what K4.2 (MFMA) targets. See src/backprojection/k4/K4_1_RESULTS.md §3b |
+| Back-projection K4 (matrix-core butterfly) | **K4.0 done** (FP64 reference). **K4.1 done** (GPU FP32, GEMM-shaped levels): matches K4.0 at ratio 1.00, FP32 arithmetic 3–5e-7, 12/12 on T4. Accuracy plateaus from n = 512: the −60 dB config there is (dL = 1, q = 6, r = 36), ~2× K4.0's MAC estimate. **MI355X: K4 (FP32 vector, no MFMA yet) beats K8 tiled at n = 4096: 1.45× (MI355X) and 1.65× (MI325X) at −61.6 dB**; crossover about n ≈ 3k. The levels are MAC-bound at ~4% of FP32 peak, which is exactly what K4.2 (MFMA) targets. See src/backprojection/k4/K4_1_RESULTS.md §3b |
 | MFMA verification | gfx942 (MI325X) and gfx950 (MI355X): all tcfft matrix rows pass |
 
 **Next steps:**
