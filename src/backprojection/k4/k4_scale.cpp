@@ -16,9 +16,9 @@ int main(int argc, char** argv) {
         std::vector<cd> ref;
         for (auto& q : px) ref.push_back(direct_pixel(P, q.first, q.second));
         const unsigned Lmax = unsigned(std::log2(double(n)));
-        const config cs[] = {{0, 4}, {0, 5}, {0, 6}, {1, 5}, {1, 6}, {1, 7}, {1, 8}, {2, 8}};
+        const config cs[] = {{0, 4}, {0, 5}, {1, 6}};
         for (const config& c : cs) {
-            const plan pl(to_geom(P), Lmax - c.dL, c.q);
+            for (bool exact : {true, false}) { const plan pl(to_geom(P), Lmax - c.dL, c.q, exact);
             const auto img = pl.run_host(f.data());
             long double num = 0, den = 0;
             for (std::size_t k = 0; k < px.size(); ++k) {
@@ -26,8 +26,8 @@ int main(int argc, char** argv) {
                 num += std::norm(cd(v.re, v.im) - ref[k]); den += std::norm(ref[k]);
             }
             const double e = double(std::sqrt(num / den));
-            std::printf("{\"n\":%u,\"ds\":%.3f,\"dL\":%u,\"q\":%u,\"rel_l2\":%.2e,\"db\":%.1f}\n", n, P.ds, c.dL, c.q, e, 20 * std::log10(e));
-            std::fflush(stdout);
+            std::printf("{\"phase\":\"%s\",\"n\":%u,\"ds\":%.3f,\"dL\":%u,\"q\":%u,\"rel_l2\":%.2e,\"db\":%.1f}\n", exact ? "fp64" : "offset", n, P.ds, c.dL, c.q, e, 20 * std::log10(e));
+            std::fflush(stdout); }
         }
     }
 }

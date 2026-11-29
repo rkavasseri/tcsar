@@ -77,3 +77,4 @@ __device__ inline unsigned atomicMax(unsigned* p, unsigned v) { return __atomic_
 __device__ inline double sqrt(double x) { return __builtin_sqrt(x); }
 __device__ inline double floor(double x) { return __builtin_floor(x); }
 __device__ inline float floorf(float x) { return __builtin_floorf(x); }
+__device__ inline float fmaf(float a, float b, float c) { return __builtin_fmaf(a, b, c); }

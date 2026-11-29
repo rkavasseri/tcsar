@@ -90,9 +90,10 @@ static void run(unsigned n) {
     const unsigned Lmax = unsigned(std::log2(double(n)));
     // Production-relevant configs (accuracy plateaus from n = 512, K4_1_RESULTS.md):
     // (0,4) -58 dB, (1,6) -64..-72 dB (cheapest at -60 dB), (0,5) -82..-88 dB.
-    for (const config& c : {config{0, 4}, config{1, 6}, config{0, 5}}) {
+    for (const config& c : {config{0, 4}, config{1, 6}, config{0, 5}})
+      for (bool exact : {true, false}) {
         const unsigned L = Lmax - c.dL;
-        const plan pl(to_geom(P), L, c.q);
+        const plan pl(to_geom(P), L, c.q, exact);
         const std::size_t nc = pl.coef_count(), npx = std::size_t(n) * n;
         float* dM;
         cf *df, *dw, *d0, *d1, *di;
@@ -129,10 +130,10 @@ static void run(unsigned n) {
         }
         const double rel = double(std::sqrt(num / den));
         const double r = c.q * c.q, macs = 16.0 * r * r * double(pl.pairs() / 4) * L;  // level MACs
-        std::printf("{\"bench\":\"k4_butterfly\",\"n\":%u,\"L\":%u,\"q\":%u,\"r\":%u,\"k4_ms\":%.3f,\"k8_tiled_ms\":%.3f,"
+        std::printf("{\"bench\":\"k4_butterfly\",\"phase\":\"%s\",\"n\":%u,\"L\":%u,\"q\":%u,\"r\":%u,\"k4_ms\":%.3f,\"k8_tiled_ms\":%.3f,"
                     "\"speedup_vs_k8\":%.3f,\"rel_l2_sampled\":%.2e,\"db\":%.1f,\"leaf_ms\":%.3f,\"level_src_ms\":%.3f,"
                     "\"switch_ms\":%.3f,\"level_tgt_ms\":%.3f,\"final_ms\":%.3f,\"level_gmacs_per_s\":%.1f,\"coef_mb\":%.1f}\n",
-                    n, L, c.q, c.q * c.q, t4, t8, t8 / t4, rel, 20 * std::log10(rel), leaf, lsrc, sw, ltgt, fin,
+                    exact ? "fp64" : "fp64ref+fp32off", n, L, c.q, c.q * c.q, t4, t8, t8 / t4, rel, 20 * std::log10(rel), leaf, lsrc, sw, ltgt, fin,
                     macs / ((lsrc + ltgt) * 1e-3) * 1e-9, double(nc) * sizeof(cf) * 1e-6);
         std::fflush(stdout);
         (void)RT(Free)(dM); (void)RT(Free)(df); (void)RT(Free)(dw); (void)RT(Free)(d0); (void)RT(Free)(d1); (void)RT(Free)(di);

@@ -25,7 +25,8 @@ int main() {
             const unsigned L = Lmax - c.dL;
             butterfly B(P, L, c.q);
             const std::vector<cd> u = B.run();
-            const plan pl(to_geom(P), L, c.q);
+          for (bool exact : {true, false}) {
+            const plan pl(to_geom(P), L, c.q, exact);
             float* dM;
             cf *df, *dw, *d0, *d1, *di;
             const std::size_t nc = pl.coef_count(), npx = std::size_t(n) * n;
@@ -42,7 +43,7 @@ int main() {
             CK(RT(DeviceSynchronize)());
             std::vector<cf> img(npx);
             CK(RT(Memcpy)(img.data(), di, npx * sizeof(cf), RT(MemcpyDeviceToHost)));
-            T.check("device", n, L, c.q, img, ref, rel_l2_cd(u, ref), u, P, ts);
+            T.check(exact ? "device/fp64ph" : "device/offph", n, L, c.q, img, ref, rel_l2_cd(u, ref), u, P, ts);
             // Device vs host emulation: same math, FP32 rounding differences only.
             const std::vector<cf> h = pl.run_host(f.data());
             std::vector<cd> hd(h.size());
@@ -51,8 +52,10 @@ int main() {
             const bool ok = dh <= 1e-5;
             ++T.total;
             T.failures += !ok;
-            std::printf("%s k4.1 device==host n=%u L=%u q=%u rel_l2=%.2e (<= 1e-5)\n", ok ? "ok  " : "FAIL", n, L, c.q, dh);
+            std::printf("%s k4 device==host %s n=%u L=%u q=%u rel_l2=%.2e (<= 1e-5)\n", ok ? "ok  " : "FAIL",
+                        exact ? "fp64ph" : "offph", n, L, c.q, dh);
             (void)RT(Free)(dM); (void)RT(Free)(df); (void)RT(Free)(dw); (void)RT(Free)(d0); (void)RT(Free)(d1); (void)RT(Free)(di);
+          }
         }
     }
     std::printf("%d / %d passed\n", T.total - T.failures, T.total);

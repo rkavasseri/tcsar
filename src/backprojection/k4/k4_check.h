@@ -78,7 +78,7 @@ struct tally {
         const bool pass = e <= 2.0 * ref_err && foc == int(ts.size());
         ++total;
         failures += !pass;
-        std::printf("%s k4.1 %-6s n=%-4u L=%-2u q=%u r=%-2u rel_l2=%.2e (k4.0 %.2e, ratio %.2f <= 2) %.1f dB arith %.1e focus %d/%zu\n",
+        std::printf("%s k4 %-13s n=%-4u L=%-2u q=%u r=%-2u rel_l2=%.2e (k4.0 %.2e, ratio %.2f <= 2) %.1f dB arith %.1e focus %d/%zu\n",
                     pass ? "ok  " : "FAIL", what, n, L, q, q * q, e, ref_err, e / ref_err, 20 * std::log10(e), arith, foc, ts.size());
         std::fflush(stdout);
     }

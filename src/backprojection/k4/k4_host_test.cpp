@@ -20,8 +20,10 @@ int main() {
             butterfly B(P, L, c.q);
             const std::vector<cd> u = B.run();
             const double ref_err = rel_l2_cd(u, ref);
-            const plan pl(to_geom(P), L, c.q);
-            T.check("host", n, L, c.q, pl.run_host(f.data()), ref, ref_err, u, P, ts);
+            for (bool exact : {true, false}) {
+                const plan pl(to_geom(P), L, c.q, exact);
+                T.check(exact ? "host/fp64ph" : "host/offph", n, L, c.q, pl.run_host(f.data()), ref, ref_err, u, P, ts);
+            }
         }
     }
     std::printf("%d / %d passed\n", T.total - T.failures, T.total);
