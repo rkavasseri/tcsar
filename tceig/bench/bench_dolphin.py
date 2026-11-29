@@ -60,7 +60,31 @@ def phase_err(v, vref):
     return float(np.median(d)), float(np.quantile(d, 0.99))
 
 
+def _ensure_osgeo():
+    """dolphin imports GDAL (osgeo) at package import for its raster I/O; the
+    functions timed here never use it. If GDAL's Python bindings are missing,
+    install an inert stub so the import succeeds. Returns True if stubbed."""
+    if getattr(_ensure_osgeo, "stubbed", None) is not None:
+        return _ensure_osgeo.stubbed
+    _ensure_osgeo.stubbed = False
+    try:
+        import osgeo  # noqa: F401
+        return False
+    except ImportError:
+        _ensure_osgeo.stubbed = True
+        import types
+        from unittest import mock
+        osgeo = types.ModuleType("osgeo")
+        for name in ("gdal", "gdal_array", "gdalconst", "osr", "ogr"):
+            m = mock.MagicMock(name=f"osgeo.{name}")
+            setattr(osgeo, name, m)
+            sys.modules[f"osgeo.{name}"] = m
+        sys.modules["osgeo"] = osgeo
+        return True
+
+
 def run(n, rows, cols, wr, wc, g0, ginf, tau, reps, out):
+    stubbed = _ensure_osgeo()
     import jax
     import jax.numpy as jnp
     from dolphin.phase_link import covariance
@@ -78,7 +102,8 @@ def run(n, rows, cols, wr, wc, g0, ginf, tau, reps, out):
         covariance.estimate_stack_covariance(s, hw, st), use_evd=False, compute_crlb=False))
 
     rec = {"bench": "phase_link", "impl": "dolphin_jax", "N": n, "window": f"{wr}x{wc}", "pixels": rows * cols,
-           "g0": g0, "ginf": ginf, "tau": tau, "jax": jax.__version__, "device": str(jax.devices()[0])}
+           "g0": g0, "ginf": ginf, "tau": tau, "jax": jax.__version__, "device": str(jax.devices()[0]),
+           "gdal_stubbed": stubbed}
     try:
         import dolphin
         rec["dolphin"] = dolphin.__version__
@@ -115,10 +140,11 @@ def run(n, rows, cols, wr, wc, g0, ginf, tau, reps, out):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--small", action="store_true")
+    ap.add_argument("--tiny", action="store_true", help="smoke test (CPU ok)")
     ap.add_argument("--reps", type=int, default=11)
     ap.add_argument("--out", default=None)
     a = ap.parse_args()
-    rows, cols = (64, 128) if a.small else (256, 512)
+    rows, cols = (16, 16) if a.tiny else (64, 128) if a.small else (256, 512)
     out = open(a.out, "w") if a.out else None
     for hard in (0, 1):
         g0, ginf, tau = (0.5, 0.0, 2.0) if hard else (0.8, 0.2, 6.0)
