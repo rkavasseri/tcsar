@@ -118,9 +118,42 @@ def table_dolphin():
     return "\n".join(lines)
 
 
+MATCHED = {  # MI355X low-coherence matched-accuracy sweep (evd_ms from here, cov_ms from DOLPHIN_RUNS)
+    "MI355X": "results/amd/tcsar-mi355x_gfx950_20261129T1751Z_dolphin_matched",
+}
+
+
+def table_matched():
+    lines = [r"\begin{table}[t]", r"\centering",
+             r"\caption{Matched accuracy at low coherence (MI355X, 131{,}072 pixels): dolphin's power iteration "
+             r"with its iteration cap raised. Time = covariance + power iteration; $\delta\phi_{99}$ against an exact "
+             r"eigensolver. \tceig: residual-certified, same session.}",
+             r"\label{tab:matched}", r"\small", r"\begin{tabular}{rrrrr}", r"\toprule",
+             r"$N$ & cap & dolphin ms & dolphin $\delta\phi_{99}$ & \tceig ms ($\delta\phi_{99}$) \\", r"\midrule"]
+    for gpu, path in MATCHED.items():
+        cov = {r["N"]: r["cov_ms"] for r in load(os.path.join(DOLPHIN_RUNS[gpu], "dolphin.jsonl")) if r["g0"] < 0.6}
+        t = group(load(os.path.join(path, "tceig_bench.jsonl")))
+        rows = sorted(load(os.path.join(path, "dolphin_matched.jsonl")), key=lambda r: (r["N"], r["max_iters"]))
+        last = None
+        for r in rows:
+            d = t[(r["N"], 0.5)]
+            f = best_fused(d)
+            if last is not None and r["N"] != last:
+                lines.append(r"\addlinespace")
+            tv = d.get("vendor", {}).get("dphi_p99_vs_fp32", -1)
+            first = r["N"] != last
+            tcell = rf"{f['ms']:.1f} ({tv:.0e})" if first else ""
+            lines.append(rf"{r['N'] if first else ''} & {r['max_iters']} & {cov[r['N']] + r['evd_ms']:.1f} & "
+                         rf"{r['dphi_p99_vs_eigh']:.0e} & {tcell} \\")
+            last = r["N"]
+    lines += [r"\bottomrule", r"\end{tabular}", r"\end{table}"]
+    return "\n".join(lines)
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
-    for name, fn in (("table_amd.tex", table_amd), ("table_dolphin.tex", table_dolphin)):
+    for name, fn in (("table_amd.tex", table_amd), ("table_dolphin.tex", table_dolphin),
+                     ("table_matched.tex", table_matched)):
         with open(os.path.join(OUT, name), "w") as fh:
             fh.write(fn() + "\n")
         print("wrote", os.path.join(OUT, name))

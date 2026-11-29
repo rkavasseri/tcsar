@@ -149,8 +149,9 @@ def run_matched(n, rows, cols, wr, wc, g0, ginf, tau, reps, out, caps):
 
     hw, st = HalfWindow(y=wr // 2, x=wc // 2), Strides(y=1, x=1)
     slc = jnp.asarray(make_stack(n, rows, cols, g0, ginf, tau, 1234 + n))
-    C = jax.block_until_ready(jax.jit(lambda s: covariance.estimate_stack_covariance(s, hw, st))(slc))
-    cov_ms = median_ms(lambda: jax.jit(lambda s: covariance.estimate_stack_covariance(s, hw, st))(slc), reps)
+    cov = jax.jit(lambda s: covariance.estimate_stack_covariance(s, hw, st))  # jit once (timing)
+    C = jax.block_until_ready(cov(slc))
+    cov_ms = median_ms(lambda: cov(slc), reps)
     Cn = np.asarray(C).reshape(-1, n, n)
     idx = np.random.default_rng(0).choice(Cn.shape[0], size=min(4096, Cn.shape[0]), replace=False)
     _, V = np.linalg.eigh(Cn[idx].astype(np.complex128))

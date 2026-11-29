@@ -1,0 +1,29 @@
+\begin{table}[t]
+\centering
+\caption{Matched accuracy at low coherence (MI355X, 131{,}072 pixels): dolphin's power iteration with its iteration cap raised. Time = covariance + power iteration; $\delta\phi_{99}$ against an exact eigensolver. \tceig: residual-certified, same session.}
+\label{tab:matched}
+\small
+\begin{tabular}{rrrrr}
+\toprule
+$N$ & cap & dolphin ms & dolphin $\delta\phi_{99}$ & \tceig ms ($\delta\phi_{99}$) \\
+\midrule
+16 & 50 & 7.5 & 4e-01 & 9.7 (1e-04) \\
+ & 200 & 24.6 & 9e-05 &  \\
+ & 1000 & 116.3 & 1e-05 &  \\
+ & 5000 & 574.8 & 1e-05 &  \\
+\addlinespace
+32 & 50 & 24.1 & 2e+00 & 32.6 (4e-04) \\
+ & 200 & 82.7 & 9e-03 &  \\
+ & 1000 & 394.3 & 3e-05 &  \\
+ & 5000 & 1526.6 & 3e-05 &  \\
+\addlinespace
+48 & 50 & 47.0 & 3e+00 & 60.0 (8e-04) \\
+ & 200 & 149.4 & 1e-01 &  \\
+ & 1000 & 695.5 & 4e-05 &  \\
+ & 5000 & 2323.6 & 4e-05 &  \\
+\addlinespace
+64 & 50 & 92.3 & 3e+00 & 134.9 (1e-03) \\
+ & 200 & 316.6 & 2e-01 &  \\
+\bottomrule
+\end{tabular}
+\end{table}
