@@ -23,6 +23,9 @@ for arch in gfx942 gfx950; do
     -I"$root/tceig/include" -DTCEIG_CODEGEN_MMA "$here/codegen_stub/tceig_kernels.cpp" -o "$out/tceig_$arch.s"
   "$clang" -x hip --offload-arch=$arch --cuda-device-only -nogpulib -nogpuinc "${common[@]}" "${inc[@]}" \
     -I"$root/src/rda_azimuth/include" -DRDA_CODEGEN_MMA "$here/codegen_stub/rda_kernels.cpp" -o "$out/rda_$arch.s"
+  "$clang" -x hip --offload-arch=$arch --cuda-device-only -nogpulib -nogpuinc "${common[@]}" "${inc[@]}" \
+    -I"$root/src/backprojection/include" "$here/codegen_stub/bp_kernels.cpp" -o "$out/bp_$arch.s"
+  echo "$arch: backprojection ok, kernels: $(grep -cE '^\s+\.name:\s+_Z' "$out/bp_$arch.s")"
   echo "$arch: rda ok, MFMA ops: $(grep -cE v_mfma "$out/rda_$arch.s")"
   echo "$arch: tceig ok, MFMA ops: $(grep -cE v_mfma "$out/tceig_$arch.s")"
   echo "$arch: ok, wave sizes: $(grep -E 'wavefront_size:' "$out/$arch.s" | awk '{print $2}' | sort -u | tr '\n' ' ')"
@@ -41,6 +44,9 @@ for arch in sm_75 sm_90; do
     -Xclang -target-feature -Xclang +ptx80 "${common[@]}" "${inc[@]}" -I"$root/tceig/include" -DTCEIG_NO_MATRIX "$here/codegen_stub/tceig_kernels.cpp" -o "$out/tceig_$arch.ptx"
   "$clang" -x cuda -D__CUDACC__ --cuda-gpu-arch=$arch --cuda-device-only -nocudainc -nocudalib \
     -Xclang -target-feature -Xclang +ptx80 "${common[@]}" "${inc[@]}" -DTCFFT_NO_MATRIX -I"$root/src/rda_azimuth/include" "$here/codegen_stub/rda_kernels.cpp" -o "$out/rda_$arch.ptx"
+  "$clang" -x cuda -D__CUDACC__ --cuda-gpu-arch=$arch --cuda-device-only -nocudainc -nocudalib \
+    -Xclang -target-feature -Xclang +ptx80 "${common[@]}" "${inc[@]}" -I"$root/src/backprojection/include" "$here/codegen_stub/bp_kernels.cpp" -o "$out/bp_$arch.ptx"
+  echo "$arch: backprojection ok, entries: $(grep -cE '\.entry' "$out/bp_$arch.ptx")"
   echo "$arch: rda ok, entries: $(grep -cE '\.entry' "$out/rda_$arch.ptx")"
   echo "$arch: tceig ok, entries: $(grep -cE '\.entry' "$out/tceig_$arch.ptx")"
   echo "$arch: ok, entries: $(grep -cE '\.entry' "$out/$arch.ptx")"

@@ -14,21 +14,39 @@
 struct tid_t {
 #if defined(__HIP__)
   __device__ unsigned get_x() const { return __builtin_amdgcn_workitem_id_x(); }
+  __device__ unsigned get_y() const { return __builtin_amdgcn_workitem_id_y(); }
 #else
   __device__ unsigned get_x() const { return __nvvm_read_ptx_sreg_tid_x(); }
+  __device__ unsigned get_y() const { return __nvvm_read_ptx_sreg_tid_y(); }
 #endif
   __declspec(property(get = get_x)) unsigned x;
+  __declspec(property(get = get_y)) unsigned y;
 };
 extern const __device__ tid_t threadIdx;
 struct bid_t {
 #if defined(__HIP__)
   __device__ unsigned get_x() const { return __builtin_amdgcn_workgroup_id_x(); }
+  __device__ unsigned get_y() const { return __builtin_amdgcn_workgroup_id_y(); }
 #else
   __device__ unsigned get_x() const { return __nvvm_read_ptx_sreg_ctaid_x(); }
+  __device__ unsigned get_y() const { return __nvvm_read_ptx_sreg_ctaid_y(); }
 #endif
   __declspec(property(get = get_x)) unsigned x;
+  __declspec(property(get = get_y)) unsigned y;
 };
 extern const __device__ bid_t blockIdx;
+struct bdim_t {
+#if defined(__HIP__)
+  __device__ unsigned get_x() const { return __builtin_amdgcn_workgroup_size_x(); }
+  __device__ unsigned get_y() const { return __builtin_amdgcn_workgroup_size_y(); }
+#else
+  __device__ unsigned get_x() const { return __nvvm_read_ptx_sreg_ntid_x(); }
+  __device__ unsigned get_y() const { return __nvvm_read_ptx_sreg_ntid_y(); }
+#endif
+  __declspec(property(get = get_x)) unsigned x;
+  __declspec(property(get = get_y)) unsigned y;
+};
+extern const __device__ bdim_t blockDim;
 #if defined(__HIP__)
 __device__ inline void __syncthreads() { __builtin_amdgcn_fence(__ATOMIC_RELEASE, "workgroup"); __builtin_amdgcn_s_barrier(); __builtin_amdgcn_fence(__ATOMIC_ACQUIRE, "workgroup"); }
 extern "C" __device__ float __ocml_sincospi_f32(float, __attribute__((address_space(5))) float*);
@@ -58,3 +76,4 @@ extern "C" __device__ float sqrtf(float);
 __device__ inline unsigned atomicMax(unsigned* p, unsigned v) { return __atomic_fetch_max(p, v, __ATOMIC_RELAXED); }
 __device__ inline double sqrt(double x) { return __builtin_sqrt(x); }
 __device__ inline double floor(double x) { return __builtin_floor(x); }
+__device__ inline float floorf(float x) { return __builtin_floorf(x); }

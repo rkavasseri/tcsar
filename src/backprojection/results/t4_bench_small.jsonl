@@ -1,0 +1,2 @@
+{"bench":"backprojection","nx":256,"ny":256,"pulses":512,"n_range":524,"window_half":23,"naive_ms":20.736,"naive_gbps":1.62,"tiled_ms":1.040,"tiled_gbps":32.25,"speedup":19.93,"rel_l2_tiled_vs_naive":1.96e-06,"lds":13312}
+{"bench":"backprojection","nx":512,"ny":512,"pulses":1024,"n_range":999,"window_half":23,"naive_ms":100.234,"naive_gbps":2.68,"tiled_ms":4.718,"tiled_gbps":56.89,"speedup":21.24,"rel_l2_tiled_vs_naive":3.63e-06,"lds":13312}

@@ -20,7 +20,8 @@
 >    default. Registers: the register-resident Ritz Jacobi plus a 4-waves/EU
 >    cap is fastest on both gfx942 and gfx950 (now the default; up to 35–37×
 >    vs hipSOLVER at N = 64). Lower-register variants were slower.
-> 4. Back-projection: K8, then K4.
+> 4. Back-projection: K8, then K4. K8 v1 built (naive FP64 + tiled
+>    FP32-differential; T4 57 Gbp/s, 21× over naive). K4 next.
 >
 > F2 showed that standalone batched FFTs are memory-bound. Matrix cores pay
 > off inside fused or compute-bound kernels, so F2's speed criterion now
