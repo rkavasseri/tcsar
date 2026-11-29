@@ -5,6 +5,9 @@
 //   CheevjBatched (full EVD) -> extract leading vector phasors
 // With -DTCEIG_BENCH_ROCSOLVER (AMD, -lrocsolver -lrocblas) also times a
 // partial-spectrum vendor baseline: rocSOLVER cheevx for the leading pair only.
+// With -DTCEIG_BENCH_MAGMA (-lmagma; MAGMA >= 2.10) also times MAGMA's batched
+// shared-memory Hermitian Jacobi (magma_cheevj_batched_strided_small_sm, library
+// defaults) after the same formation.
 // Fused variants: defaults (register Jacobi, 4x4 HERK tiles, AMD register
 // cap), FP16x3 matrix-core HERK, uncapped (AMD), and the low-register
 // alternatives (LDS Jacobi + 2x2 tiles, parallel Jacobi).
@@ -24,6 +27,10 @@
 // Partial-spectrum baseline: rocSOLVER heevx (eigenpairs selected by index),
 // strided batched. Built only when the rocSOLVER headers/libraries link.
 #include <rocsolver/rocsolver.h>
+#endif
+#if defined(TCEIG_BENCH_MAGMA)
+#include <magma_v2.h>
+#define MAGMA_QUEUE_FROM(dev, bl, q) magma_queue_create_from_hip(dev, nullptr, bl, nullptr, q)
 #endif
 #define RT(x) hip##x
 using vcomplex = hipFloatComplex;
@@ -46,6 +53,10 @@ using vcomplex = hipFloatComplex;
 #else
 #include <cublas_v2.h>
 #include <cusolverDn.h>
+#if defined(TCEIG_BENCH_MAGMA)
+#include <magma_v2.h>
+#define MAGMA_QUEUE_FROM(dev, bl, q) magma_queue_create_from_cuda(dev, nullptr, bl, nullptr, q)
+#endif
 #define RT(x) cuda##x
 using vcomplex = cuComplex;
 #define BL_HANDLE cublasHandle_t
@@ -133,6 +144,21 @@ __global__ void extract_vec(const cf* V, unsigned n, std::size_t count, std::siz
     const std::size_t p = e / n;
     const unsigned i = unsigned(e % n);
     const cf* v = V + p * vstride;
+    const cf r = v[0], x = v[i];
+    const cf z = {r.re * x.re + r.im * x.im, r.re * x.im - r.im * x.re};
+    const float m = sqrtf(z.re * z.re + z.im * z.im);
+    out[e] = m > 0 ? cf{z.re / m, z.im / m} : cf{1, 0};
+}
+// Phasors of the eigenvector with the largest eigenvalue (any eigenvalue order).
+__global__ void extract_argmax(const cf* V, const float* lam, unsigned n, std::size_t count, cf* out) {
+    const std::size_t e = std::size_t(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (e >= count * n) return;
+    const std::size_t p = e / n;
+    const unsigned i = unsigned(e % n);
+    unsigned k = 0;
+    for (unsigned j = 1; j < n; ++j)
+        if (lam[p * n + j] > lam[p * n + k]) k = j;
+    const cf* v = V + p * n * n + std::size_t(k) * n;
     const cf r = v[0], x = v[i];
     const cf z = {r.re * x.re + r.im * x.im, r.re * x.im - r.im * x.re};
     const float m = sqrtf(z.re * z.re + z.im * z.im);
@@ -368,6 +394,52 @@ static void run(unsigned rows, unsigned cols, unsigned wr, unsigned wc, double g
             }
         }
 #endif
+#if defined(TCEIG_BENCH_MAGMA)
+        {
+            // Same formation, then MAGMA batched Jacobi (full spectrum, library defaults).
+            int dev = 0;
+            CK(RT(GetDevice)(&dev));
+            magma_queue_t q;
+            MAGMA_QUEUE_FROM(dev, bl, &q);
+            magma_int_t* minfo;
+            CK(RT(Malloc)(&minfo, chunk * sizeof(magma_int_t)));
+            magma_int_t mstat = 0;
+            auto mstage = [&](std::size_t first, std::size_t cnt, int which) {
+                if (which & 1) stage(first, cnt, 1);
+                if (which & 2) {
+                    mstat = magma_cheevj_batched_strided_small_sm(
+                        MagmaVec, MagmaLower, magma_int_t(N), reinterpret_cast<magmaFloatComplex*>(C), magma_int_t(N),
+                        magma_int_t(N) * N, lam, magma_int_t(N), minfo, magma_int_t(cnt), q);
+                    extract_argmax<<<blocks(cnt * N), 256>>>(C, lam, N, cnt, dvph + first * N);
+                }
+            };
+            auto mall = [&](int which) {
+                for (std::size_t f = 0; f < P; f += chunk) mstage(f, std::min(chunk, P - f), which);
+            };
+            double t_m = -1, t_m_eig = -1, q50 = -1, q99 = -1;
+            int bad = 0;
+            mall(3);
+            CK(RT(DeviceSynchronize)());
+            if (mstat == 0) {
+                t_m = median_ms([&] { mall(3); });
+                t_m_eig = t_m - t_gemm;
+                std::vector<magma_int_t> hi(std::min(chunk, P));
+                CK(RT(Memcpy)(hi.data(), minfo, hi.size() * sizeof(magma_int_t), RT(MemcpyDeviceToHost)));
+                for (magma_int_t x : hi) bad += x != 0;
+                std::vector<cf> bm(P * N);
+                CK(RT(Memcpy)(bm.data(), dvph, bm.size() * sizeof(cf), RT(MemcpyDeviceToHost)));
+                phase_diff(ref_ph, bm, N, q50, q99);
+            }
+            std::printf("{\"bench\":\"phase_link\",\"impl\":\"magma\",\"N\":%u,\"window\":\"%ux%u\","
+                        "\"pixels\":%zu,\"g0\":%.2f,\"ginf\":%.2f,\"tau\":%.1f,"
+                        "\"vendor\":\"blas+magma(cheevj_batched_strided_small_sm)\",\"status\":%d,"
+                        "\"ms\":%.4f,\"form_ms\":%.4f,\"eig_ms\":%.4f,\"info_bad\":%d,"
+                        "\"dphi_p50_vs_fp32\":%.2e,\"dphi_p99_vs_fp32\":%.2e}\n",
+                        N, wr, wc, P, g0, ginf, tau, int(mstat), t_m, t_gemm, t_m_eig, bad, q50, q99);
+            (void)RT(Free)(minfo);
+            magma_queue_destroy(q);
+        }
+#endif
         (void)RT(Free)(Z); (void)RT(Free)(R); (void)RT(Free)(C); (void)RT(Free)(lam); (void)RT(Free)(info); (void)RT(Free)(work);
     }
     std::printf("{\"bench\":\"phase_link\",\"impl\":\"vendor\",\"N\":%u,\"window\":\"%ux%u\",\"pixels\":%zu,"
@@ -391,6 +463,9 @@ static void run(unsigned rows, unsigned cols, unsigned wr, unsigned wc, double g
 
 int main(int argc, char** argv) {
     const bool small = argc > 1 && std::strcmp(argv[1], "--small") == 0;
+#if defined(TCEIG_BENCH_MAGMA)
+    magma_init();
+#endif
     SV_HANDLE sv;
     BL_HANDLE bl;
     SK(SV_CREATE(&sv));
