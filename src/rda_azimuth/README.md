@@ -47,10 +47,12 @@ tcsar::rda::azimuth_kernel<Inv><<<n_rg, Inv::block_threads, Inv::lds_bytes>>>(d_
 - **Correctness:**
   - gfx950 (MI355X): 4 of 4 device checks pass, FP32 and FP16x3, relative L2
     1.2–1.9e-7, all targets focused.
-  - gfx942 (MI325X): the run used the earlier FP32 migration shift, which
-    flipped 1/64-pixel interpolation bins (relative L2 1e-5). That is fixed
-    (`434d846`), and the device scenario is now also in the host test. gfx942
-    has not been re-run since the fix.
+  - gfx942 (MI325X): an early run used an FP32 migration shift, which flipped
+    1/64-pixel interpolation bins (relative L2 1e-5). That is fixed
+    (`434d846`), and the device scenario is now also in the host test.
+    Re-run 2026-11-29: 4/4 pass (1.2–1.9e-7).
+  - Speed on MI325X: fused 0.84–0.96× vs vendor, slightly slower. This
+    confirms the MI355X finding below.
 - **Speed on MI355X** (`bench/bench_azimuth.cu`, 8192 range bins). Raw data:
   `../../results/amd/tcsar-gfx950_gfx950_20261128T2130Z/rda_bench.jsonl`.
 

@@ -1,0 +1,2 @@
+source: a7c863e
+host: DigitalOcean AMD Developer Cloud (gfx942), ROCm 7.2 image

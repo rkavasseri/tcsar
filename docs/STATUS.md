@@ -7,11 +7,11 @@ Build order: K3, RDA azimuth, tceig, back-projection.
 | Item | State |
 |---|---|
 | K3 fused range compression | **Done, criterion met** (≥1.5×): 1.53–1.84× vs best hipFFT pipeline on gfx942 and gfx950 |
-| RDA azimuth (src/rda_azimuth) | v1 correct (gfx950 4/4; gfx942 re-run pending after the FP64-shift fix). **Speed: 1.01–1.11× only.** RCMC gather dominates; fusing the IFFT alone is not enough. Next: fuse the forward FFT too, or a cheaper RCMC |
+| RDA azimuth (src/rda_azimuth) | v1 correct on gfx942 and gfx950 (4/4 each). **Speed: 0.84–1.11× vs vendor, not a win.** RCMC gather dominates; fusing the IFFT alone is not enough. v2 (fuse the forward FFT too, or a cheaper RCMC) is a known gap |
 | tceig E1 | Met for N = 16–64. N = 128 open (storage layout) |
 | tceig E2 | 2.0–14.4× vs the best rocSOLVER solver (heevj or heevx) on gfx942 and gfx950. MAGMA not on the image, so not measured |
-| Back-projection K8 (src/backprojection) | v1 built: naive FP64 and tiled FP32-differential kernels. Host and T4 device pass (tiled 2.4e-6 vs long-double reference, all targets focused). T4: tiled 57 Gbp/s, 21× over naive. AMD pending |
-| Back-projection K4 (matrix-core butterfly) | Not started (next) |
+| Back-projection K8 (src/backprojection) | **Done (baseline).** Passes on host, T4, gfx942 and gfx950. Tiled 366–401 Gbp/s (MI325X), 489–525 Gbp/s (MI355X); 1.2–1.5× over naive FP64 on AMD |
+| Back-projection K4 (matrix-core butterfly) | Design note `docs/K4_DESIGN.md`, awaiting review (formulation, −60 dB target, start with the K4.0 CPU study) |
 | MFMA verification | gfx942 (MI325X) and gfx950 (MI355X): all tcfft matrix rows pass |
 
 **Next steps:**
@@ -19,8 +19,9 @@ Build order: K3, RDA azimuth, tceig, back-projection.
    - fuse the forward azimuth FFT too, with transpose-aware tiling;
    - or stage the RCMC neighbourhood in LDS;
    - plus a gfx942 correctness re-run.
-2. AMD run of K8 (in run_gpu.sh), then K4 design: low-rank butterfly on
-   matrix cores, and the M5 crossover versus K8.
+2. K4: after the design note is reviewed, K4.0 (CPU reference butterfly and
+   rank/accuracy study), then the GPU stages. M5 crossover vs K8 tiled
+   (about 400–525 Gbp/s on AMD).
 3. MAGMA baseline when a host has it installed.
 
 **AMD runs:** automated orchestrator (poll `/v2/sizes`, create, run

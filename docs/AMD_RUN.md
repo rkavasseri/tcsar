@@ -96,3 +96,7 @@ alongside the code.
   - RDA azimuth fused vs vendor: 1.01–1.11× (FP32).
   - Results: `results/amd/tcsar-gfx942_gfx942_20261128T2026Z/`,
     `results/amd/tcsar-gfx950_gfx950_20261128T2130Z/`.
+- **2026-11-29 01:22Z MI325X + 01:31Z MI355X** (orchestrator, `a7c863e`).
+  All checks pass on both, including RDA on gfx942 after the fix and the new
+  K8 back-projection. K8 tiled: 366–401 Gbp/s (gfx942), 489–525 Gbp/s
+  (gfx950). Results: `results/amd/tcsar-gfx94?_*_20261129T01??Z/`.

@@ -1,0 +1,26 @@
+In file included from /root/tcsar/src/backprojection/tests/device_test.cu:7:
+In file included from /root/tcsar/src/backprojection/tests/scenario.h:6:
+/root/tcsar/src/backprojection/include/tcsar/backprojection.h:171:1: remark: Function Name: _ZN5tcsar2bp15bp_naive_kernelEPKN6tccore7complexIfEEPKNS0_4pos3ENS0_8geometryEPS3_ [-Rpass-analysis=kernel-resource-usage]
+  171 | __global__ void bp_naive_kernel(const cf* __restrict__ data, const pos3* __restrict__ plat, geometry g, cf* __restrict__ img) {
+      | ^
+/root/tcsar/src/backprojection/include/tcsar/backprojection.h:171:1: remark:     TotalSGPRs: 38 [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/src/backprojection/include/tcsar/backprojection.h:171:1: remark:     VGPRs: 30 [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/src/backprojection/include/tcsar/backprojection.h:171:1: remark:     AGPRs: 0 [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/src/backprojection/include/tcsar/backprojection.h:171:1: remark:     ScratchSize [bytes/lane]: 0 [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/src/backprojection/include/tcsar/backprojection.h:171:1: remark:     Dynamic Stack: False [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/src/backprojection/include/tcsar/backprojection.h:171:1: remark:     Occupancy [waves/SIMD]: 8 [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/src/backprojection/include/tcsar/backprojection.h:171:1: remark:     SGPRs Spill: 0 [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/src/backprojection/include/tcsar/backprojection.h:171:1: remark:     VGPRs Spill: 0 [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/src/backprojection/include/tcsar/backprojection.h:171:1: remark:     LDS Size [bytes/block]: 0 [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/src/backprojection/include/tcsar/backprojection.h:189:1: remark: Function Name: _ZN5tcsar2bp15bp_tiled_kernelILj32EEEvPKN6tccore7complexIfEEPKNS0_4pos3ENS0_8geometryEPS4_ [-Rpass-analysis=kernel-resource-usage]
+  189 | bp_tiled_kernel(const cf* __restrict__ data, const pos3* __restrict__ plat, geometry g, cf* __restrict__ img) {
+      | ^
+/root/tcsar/src/backprojection/include/tcsar/backprojection.h:189:1: remark:     TotalSGPRs: 50 [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/src/backprojection/include/tcsar/backprojection.h:189:1: remark:     VGPRs: 62 [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/src/backprojection/include/tcsar/backprojection.h:189:1: remark:     AGPRs: 0 [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/src/backprojection/include/tcsar/backprojection.h:189:1: remark:     ScratchSize [bytes/lane]: 0 [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/src/backprojection/include/tcsar/backprojection.h:189:1: remark:     Dynamic Stack: False [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/src/backprojection/include/tcsar/backprojection.h:189:1: remark:     Occupancy [waves/SIMD]: 8 [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/src/backprojection/include/tcsar/backprojection.h:189:1: remark:     SGPRs Spill: 0 [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/src/backprojection/include/tcsar/backprojection.h:189:1: remark:     VGPRs Spill: 0 [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/src/backprojection/include/tcsar/backprojection.h:189:1: remark:     LDS Size [bytes/block]: 0 [-Rpass-analysis=kernel-resource-usage]

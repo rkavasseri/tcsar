@@ -51,9 +51,18 @@ back-projections per second (pixels × pulses / time).
 |---|---|---|---|---|---|
 | T4 | 256² × 512 | 1.6 Gbp/s | 32 Gbp/s | 19.9× | 2.0e-6 |
 | T4 | 512² × 1024 | 2.7 Gbp/s | 57 Gbp/s | 21.2× | 3.6e-6 |
+| MI325X (gfx942) | 1024² × 2048 | 303 Gbp/s | 366 Gbp/s | 1.21× | 2.5e-6 |
+| MI325X (gfx942) | 2048² × 2048 | 331 Gbp/s | 401 Gbp/s | 1.21× | 3.4e-6 |
+| MI355X (gfx950) | 1024² × 2048 | 336 Gbp/s | 489 Gbp/s | 1.46× | 2.5e-6 |
+| MI355X (gfx950) | 2048² × 2048 | 358 Gbp/s | 525 Gbp/s | 1.46× | 3.4e-6 |
 
-The T4 has weak FP64 (1/32 rate), which inflates the speedup. AMD runs
-(gfx942/gfx950) are pending in `tools/run_gpu.sh`.
+The T4's weak FP64 (1/32 rate) inflates its speedup. On AMD, FP64 is strong,
+so the naive kernel is already fast. The tiled kernel's gain there (1.2–1.5×)
+comes from fewer FP64 operations and staged windows. Device checks pass on
+both AMD architectures (2/2, the same errors as host and T4).
+
+Raw data: `../../results/amd/tcsar-gfx942_gfx942_20261129T0122Z/` and
+`../../results/amd/tcsar-gfx950_gfx950_20261129T0131Z/`.
 
 ## Next: K4 (matrix-core butterfly back-projection)
 Factor the oscillatory kernel exp(j k R) between a subaperture and an image
