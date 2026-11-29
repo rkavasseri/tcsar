@@ -1,0 +1,14 @@
+[0s] start
+[10s] apt rc=0
+[14s] python env rc=1
+[20s] magma build rc=2
+sed -i -e "s/CUBLAS/hipBLAS/g" sparse_hip/control/magma_zmio.cpp
+sed -i -e "s/\.cuh/.hip.hpp/g" sparse_hip/control/magma_zmconvert.cpp 
+sed -i -e "s/CUBLAS/hipBLAS/g" sparse_hip/control/magma_zmconvert.cpp
+sed -i -e "s/\.cuh/.hip.hpp/g" sparse_hip/blas/zmergecg.hip.cpp
+Makefile:257: *** GPU_TARGET, currently gfx950, must contain one or more of the targets for AMDGPUs (https://llvm.org/docs/AMDGPUUsage.html#target-triples), or valid gfx[0-9][0-9][0-9][0-9]?. Please edit your make.inc file.  Stop.
+[30s] bench build: nomagma
+[212s] tceig bench rc=0
+[212s] dolphin skipped: no GPU jax
+[559s] run_gpu rc=0
+[559s] done
