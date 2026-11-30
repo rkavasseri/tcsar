@@ -296,8 +296,8 @@ the fused kernel: 1e-5 to 1e-3 rad.
 Raw data: `../results/amd/tcsar-gfx942_gfx942_20261128T2026Z/` and
 `../results/amd/tcsar-gfx950_gfx950_20261128T2130Z/`.
 - FP16x3 HERK on top of the register-Jacobi defaults: 1.04–1.16×.
-- The E2 target is ≥2× over MAGMA. Against rocSOLVER's best solver it holds
-  everywhere (2.0–14.4×). MAGMA is still not installed on the image.
+- Against rocSOLVER's best solver the E2 target (≥2×) holds everywhere
+  (2.0–14.4×). MAGMA 2.10 was measured later (2026-11-29): see E2 below.
 
 ## Status against the milestones (docs/DESIGN.md §7)
 - **E1** (fused HERK + subspace iteration, leading K vectors, N = 16–128):
@@ -306,14 +306,16 @@ Raw data: `../results/amd/tcsar-gfx942_gfx942_20261128T2026Z/` and
 - **E2** (≥2× over MAGMA batched full `heevj` on the phase-linking shape):
   the covariance build on matrix cores is done. The kernel is 2.0–14.4× faster
   than the best rocSOLVER solver (heevj or heevx) on gfx942 and gfx950.
-  **MAGMA itself has not been measured:** it is not on the DigitalOcean ROCm
-  image.
+  **MAGMA 2.10** (`magma_cheevj_batched_strided_small_sm`, built from
+  source): the fused kernel is 1.06–9.6× faster on MI325X and 1.2–10.6× on
+  MI355X; MAGMA's solver does not fit N = 64 in CDNA3 LDS. The ≥2× target
+  holds against MAGMA at moderate coherence and at N ≥ 48; at low coherence
+  with N = 16–32 the margin is 1.1–1.8×. Raw
+  data: `../results/amd/*_baselines/`.
   - The bench now also times rocSOLVER `cheevx_strided_batched` for the
     leading pair only (`-DTCEIG_BENCH_ROCSOLVER`, on by default in
     `tools/run_gpu.sh` for AMD). This is the fairest vendor comparison,
     because it, like the fused kernel, skips the full spectrum.
-  - `run_gpu.sh` records whether MAGMA is installed. A MAGMA baseline gets
-    wired once a host has it.
 - **E3** (full Jacobi) stays gated on E2.
 
 **Deferred on purpose (tuning, not milestones):** convergence acceleration

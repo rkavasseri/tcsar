@@ -1,25 +1,5 @@
 # Running on AMD (MI300X / MI350-class)
 
-## Access preflight — November 27, 2026
-
-The PAT in this checkout's `.env` authenticates against
-`https://api.devcloud.amd.com/v2/`; the account is active and no instances exist.
-The catalog advertises one- and eight-GPU MI300X configurations, but both have
-empty region lists and no region lists a GPU SKU. The read-only check therefore
-found no eligible GPU region for this account. No launch was attempted.
-This does not distinguish temporary capacity, account entitlement or an API
-catalog issue, and does not establish a global service outage.
-
-Refresh without displaying credentials:
-
-```sh
-python3 tools/amd_preflight.py --output results/amd/preflight.json
-```
-
-The next hardware target is **one MI300X (gfx942), 192 GiB**, starting with
-`tools/run_gpu.sh --small`. AMD MFMA correctness must pass before accepting
-performance results. AMD execution and speedup claims remain pending.
-
 ## Access
 Any ROCm 6.x host with a CDNA3/CDNA4 GPU (gfx942 / gfx950) works. One option
 is the AMD Developer Cloud or AMD AI Developer Program credits (MI300X
@@ -42,19 +22,13 @@ The script:
 Needs `hipcc`, hipFFT, hipBLAS and hipSOLVER (standard ROCm installs), and
 about 6 GB of device memory for the full sizes.
 
-## What the first session must establish
-1. **MFMA lane layout:** the `tcfft_device_test` matrix rows (`mma`) pass on
-   gfx942. (Verified on gfx950/MI355X on 2026-11-28; gfx942 still pending.)
-2. **K3 headline:** fused range compression vs hipFFT/rocFFT pipelines
-   (`k3_bench.jsonl`, `speedup_vs_best_vendor`).
-3. **tceig headline:** fused phase linking vs hipBLAS + hipSOLVER
-   `CheevjBatched` (`tceig_bench.jsonl`). On AMD the vendor eigensolver has no
-   n ≤ 32 limit, so N = 48/64 get a real comparison.
-   `tceig_profile.txt` gives the per-phase breakdown on CDNA.
-4. **Resource usage:** `build_*.log` lists VGPR/AGPR/scratch per kernel
-   (`-Rpass-analysis=kernel-resource-usage`). Any scratch use on the matrix
-   path is a tuning target. For tceig, check VGPRs: the stub build shows
-   about 200+ (one wave per SIMD).
+## Correctness gates
+`run_gpu.sh` benchmarks only after every correctness check passes:
+1. **MFMA lane layout:** the `tcfft_device_test` matrix rows (`mma`).
+2. **Kernels:** tcfft, K3, RDA azimuth, back-projection (K8, K4) and tceig
+   device tests against host references.
+3. **Resource usage:** `build_*.log` lists VGPR/AGPR/scratch per kernel
+   (`-Rpass-analysis=kernel-resource-usage`).
 
 Copy the results directory back, or commit it, so the numbers are recorded
 alongside the code.
@@ -100,3 +74,14 @@ alongside the code.
   All checks pass on both, including RDA on gfx942 after the fix and the new
   K8 back-projection. K8 tiled: 366–401 Gbp/s (gfx942), 489–525 Gbp/s
   (gfx950). Results: `results/amd/tcsar-gfx94?_*_20261129T01??Z/`.
+- **2026-11-29, MI325X + MI355X baselines:** MAGMA 2.10
+  (`magma_cheevj_batched_strided_small_sm`), hipSOLVER `heevj` and rocSOLVER
+  `heevx` against tceig, plus register usage and the in-kernel profile.
+  Results: `results/amd/*_20261129T1631Z_baselines/`,
+  `results/amd/*_20261129T1712Z_baselines/`.
+- **2026-11-29, MI355X, dolphin 0.43 on JAX 0.10 (ROCm):** default and
+  matched-accuracy comparisons. Results: `results/amd/*_1731Z_dolphin/`,
+  `results/amd/*_1751Z_dolphin_matched/` (read its `NOTE.md`).
+- **2026-11-30, MI325X, real data:** OPERA CSLC-S1 stack (64 dates, 512×1024
+  pixels) through tceig and dolphin. Results:
+  `results/amd/real_longbeach_mi325x/`.
