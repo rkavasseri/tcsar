@@ -33,13 +33,14 @@ BIBINPUTS=.: latexmk -pdf main.tex    # needs acmart + libertine/newtx/inconsola
 | `table_dolphin` (speed and accuracy vs dolphin) | `results/amd/tcsar-mi355x_gfx950_20261129T1731Z_dolphin/`, `tceig/results/t4_dolphin_vs_fused_small.jsonl` |
 | `table_matched` (matched accuracy) | `results/amd/tcsar-mi355x_gfx950_20261129T1751Z_dolphin_matched/` (see its NOTE.md) |
 | `table_registers` and the profile paragraph | `register_usage.jsonl` and `tceig_profile.txt` in the two baseline directories |
+| `table_real` (Sentinel-1 Long Beach stack) | `results/amd/real_longbeach_mi325x/`, `tceig/results/real_t4/` |
 
 ## Status and to-do before submission
-1. [x] Skeleton: all sections, abstract (245 words), generated tables.
+1. [x] Skeleton: all sections, abstract (≤250 words), generated tables.
 2. [x] Baselines on AMD: MAGMA 2.10, hipSOLVER, rocSOLVER, on MI325X and MI355X.
 3. [x] dolphin on AMD, including the matched-accuracy sweep; abstract updated.
 4. [x] Figure 1 (kernel dataflow) and Figure 2 (time per pixel vs N).
-5. [ ] Real-data row: one Sentinel-1 burst stack through dolphin vs `tceig`.
+5. [x] Real-data row: Long Beach OPERA CSLC-S1 stack on MI325X (dolphin vs `tceig`) and T4.
 6. [x] FP16x3 bound derivation; register-study table; cycle-profile paragraph.
 7. [x] Every bib entry verified (arXiv API, Crossref, project citation files).
 8. [x] Author, affiliation, ORCID; AI-use statement moved to the methods.

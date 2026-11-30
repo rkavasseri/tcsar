@@ -1,0 +1,6 @@
+[0s] start
+[11s] build rc=0
+[26s] tceig real rc=0
+[31s] python env rc=0
+[55s] compare rc=0
+[55s] done

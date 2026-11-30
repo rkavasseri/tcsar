@@ -102,9 +102,7 @@ against an exact eigensolver on 4{,}096 random interior pixels.
 \input{generated/table_real}
 \tceig converges on every pixel for every $N$, in 7.7--8.1 iterations on average with a
 tail up to 62, and agrees with the exact eigenvectors to $4\times10^{-5}$~rad at the 99th
-percentile. \todo{AMD rows: speedup over dolphin and dolphin's p99 error at each $N$ on
-MI355X; on the T4 at $N=16$ \tceig is 1.8$\times$ faster with a p99 error 150$\times$
-smaller, and dolphin exceeds the T4's 15~GB at $N\ge32$.}
+percentile. On the MI325X the fused kernel is 1.3$\times$, 1.5$\times$ and 1.8$\times$ faster than dolphin at $N=16$, 32 and 48, and the gap widens with $N$ because power iteration forms and stores every coherence matrix before iterating. dolphin's median error is comparable ($3$--$4\times10^{-6}$~rad), but its 99th percentile is $5.6\times10^{-3}$--$4.7\times10^{-2}$~rad, 160--230$\times$ larger than \tceig's: the real scene contains pixels with small eigengaps (10th-percentile relative gap 0.31), where the 50-iteration cap stops before convergence. At $N=64$ dolphin requests 98.5~GiB and fails on the 256~GB MI325X, while \tceig needs no per-pixel matrix storage and finishes in 0.31~s. The T4 shows the same picture: at $N=16$ \tceig is 1.8$\times$ faster, and dolphin exceeds the T4's 15~GB at $N\ge32$.
 
 \subsection{Where the time goes}
 An in-kernel cycle profile (clock reads between phases, one block per problem, FP32 HERK,
