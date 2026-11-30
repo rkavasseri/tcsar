@@ -1,11 +1,14 @@
-"""Fetch a real stack for tceig/bench/bench_real.cu: download N OPERA CSLC-S1 bursts
-window, save per-date .npy, delete the full file. Earthdata auth via ~/.netrc."""
+"""Fetch a real stack for tceig/bench/bench_real.cu: download N OPERA CSLC-S1
+bursts (8 in parallel), crop VV to a fixed window, save one .npy per date, and
+delete each full file. Earthdata auth via ~/.netrc. Then concatenate the crops
+(sorted by date) into a raw complex64 [date][row][col] file.
+  python3 fetch_cslc_stack.py <work_dir>"""
 import concurrent.futures as cf, json, os, subprocess, sys
 import asf_search as asf, h5py, numpy as np
 
 BURST, N = "T071_151230_IW2", 64
 R0, R1, C0, C1 = 1474, 1986, 3218, 4242          # 512 x 1024, Long Beach / Wilmington
-HERE = os.path.dirname(os.path.abspath(__file__))
+HERE = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else ".")
 DL, OUT, COOK = os.path.join(HERE, "dl"), os.path.join(HERE, "crop"), os.path.join(HERE, "cookies")
 
 r = asf.search(dataset=asf.DATASET.OPERA_S1, processingLevel="CSLC", operaBurstID=BURST,
@@ -43,6 +46,8 @@ def one(d):
         os.remove(h5)
     return d, "FAILED " + err
 
+os.makedirs(DL, exist_ok=True)
+os.makedirs(OUT, exist_ok=True)
 with cf.ThreadPoolExecutor(8) as ex:
     for d, st in ex.map(one, dates):
         print(d, st, flush=True)
