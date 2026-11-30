@@ -44,8 +44,9 @@ BIBINPUTS=.: latexmk -pdf main.tex    # needs acmart + libertine/newtx/inconsola
 6. [x] FP16x3 bound derivation; register-study table; cycle-profile paragraph.
 7. [x] Every bib entry verified (arXiv API, Crossref, project citation files).
 8. [x] Author, affiliation, ORCID; AI-use statement moved to the methods.
-   [ ] Still open: acknowledgements and compute credits, co-authors (if any),
-   Zenodo DOI (after the repo is public), and an optional email in the paper. License: Apache-2.0 (done).
+   [x] Sole author, no funding; license Apache-2.0; code DOI 10.5281/zenodo.24686298.
+   [ ] Still open: whether AMD GPU time was credits or paid (acknowledgement line in
+   main.tex), and an optional email in the paper.
 9. [x] Builds locally: 7 pages including references, so there is room for the
    Sentinel-1 section.
 
