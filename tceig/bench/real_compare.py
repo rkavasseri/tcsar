@@ -70,20 +70,25 @@ def main():
                 rec["tceig_dphi_p50_vs_eigh"], rec["tceig_dphi_p99_vs_eigh"] = phase_err(
                     ph[rr * a.cols + cc].astype(np.complex128), vref)
         if a.dolphin:
-            stubbed = _ensure_osgeo()
-            import jax
-            import jax.numpy as jnp
-            from dolphin._types import HalfWindow, Strides
-            from dolphin.phase_link import covariance
-            from dolphin.phase_link._eigenvalues import eigh_largest_stack
-            hw, st = HalfWindow(y=wr // 2, x=wc // 2), Strides(y=1, x=1)
-            slc = jnp.asarray(stack)
-            cov_evd = jax.jit(lambda s: eigh_largest_stack(covariance.estimate_stack_covariance(s, hw, st)))
-            rec["dolphin_cov_evd_ms"] = median_ms(lambda: cov_evd(slc), a.reps)
-            _, v = cov_evd(slc)
-            vd = np.asarray(v).reshape(a.rows * a.cols, n)[rr * a.cols + cc]
-            rec["dolphin_dphi_p50_vs_eigh"], rec["dolphin_dphi_p99_vs_eigh"] = phase_err(vd.astype(np.complex128), vref)
-            rec["dolphin_device"], rec["jax"], rec["gdal_stubbed"] = str(jax.devices()[0]), jax.__version__, stubbed
+            try:
+                stubbed = _ensure_osgeo()
+                import jax
+                import jax.numpy as jnp
+                from dolphin._types import HalfWindow, Strides
+                from dolphin.phase_link import covariance
+                from dolphin.phase_link._eigenvalues import eigh_largest_stack
+                hw, st = HalfWindow(y=wr // 2, x=wc // 2), Strides(y=1, x=1)
+                slc = jnp.asarray(stack)
+                cov_evd = jax.jit(lambda s: eigh_largest_stack(covariance.estimate_stack_covariance(s, hw, st)))
+                rec["dolphin_cov_evd_ms"] = median_ms(lambda: cov_evd(slc), a.reps)
+                _, v = cov_evd(slc)
+                vd = np.asarray(v).reshape(a.rows * a.cols, n)[rr * a.cols + cc]
+                rec["dolphin_dphi_p50_vs_eigh"], rec["dolphin_dphi_p99_vs_eigh"] = phase_err(
+                    vd.astype(np.complex128), vref)
+                rec["dolphin_device"], rec["jax"], rec["gdal_stubbed"] = str(jax.devices()[0]), jax.__version__, stubbed
+                del slc, v
+            except Exception as e:  # e.g. GPU out of memory: keep the tceig / reference results
+                rec["dolphin_error"] = f"{type(e).__name__}: {str(e)[:160]}"
         line = json.dumps(rec)
         print(line, flush=True)
         if out:
