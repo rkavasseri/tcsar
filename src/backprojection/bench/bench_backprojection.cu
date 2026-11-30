@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Rajesh Kavasseri
 // K8 back-projection benchmark: naive (FP64 geometry per pixel and pulse) vs
 // tiled (FP64 per tile and pulse, FP32 differential per pixel, LDS windows).
 // No vendor library implements back-projection; K8 is itself the baseline that

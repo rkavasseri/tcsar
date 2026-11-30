@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Rajesh Kavasseri
 // Device test: (1) the launch wrapper for every F1 size/precision/direction
 // with a ragged batch, and (2) a user-written kernel that calls the
 // device-callable Block API with a fused op between transforms

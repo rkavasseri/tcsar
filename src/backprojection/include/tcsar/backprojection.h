@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Rajesh Kavasseri
 // tcsar/backprojection.h (K8): gather time-domain back-projection.
 //
 //   img(x) = sum_p  s_p( (R_p(x) - r0) / dr ) * exp(+j 4 pi R_p(x) / lambda)

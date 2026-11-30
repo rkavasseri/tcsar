@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Rajesh Kavasseri
 // tceig test support: long-double reference eigensolver (cyclic complex
 // Jacobi, full spectrum), synthetic InSAR stacks and Hermitian matrices with
 // prescribed spectra. Independent of the library code.

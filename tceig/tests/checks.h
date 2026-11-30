@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Rajesh Kavasseri
 // Shared accuracy checks for host and device tests. A run produces, per
 // problem: the matrix the library formed, K eigenvalues and vectors, the
 // iteration count and convergence flag. Bounds (FP32, u = 2^-24):

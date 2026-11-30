@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Rajesh Kavasseri
 // Occupancy sweep for the matrix path: FFTsPerBlock / WavesPerFFT vs cuFFT.
 #include <cufft.h>
 #include <tcfft/launch.h>

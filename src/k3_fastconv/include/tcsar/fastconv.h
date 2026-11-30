@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Rajesh Kavasseri
 // tcsar/fastconv.h (K3): fused overlap-save fast convolution, e.g. SAR/radar
 // range (pulse) compression, in ONE kernel per call:
 //   gather segment -> FFT -> multiply by filter spectrum -> IFFT -> scatter

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Rajesh Kavasseri
 // tcfft/detail/stockham.h: one Stockham autosort stage, split into a read
 // phase (shared -> registers, twiddle, radix-R DFT) and a write phase
 // (registers -> shared). A barrier separates them, so a single shared

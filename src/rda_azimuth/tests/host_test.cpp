@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Rajesh Kavasseri
 // Host test of the fused RDA azimuth stage (host emulation of the kernel):
 //   accuracy: rel L2 / max error vs a long-double reference of the same
 //             algorithm (independent geometry, same interpolation table)

@@ -45,7 +45,7 @@ BIBINPUTS=.: latexmk -pdf main.tex    # needs acmart + libertine/newtx/inconsola
 7. [x] Every bib entry verified (arXiv API, Crossref, project citation files).
 8. [x] Author, affiliation, ORCID; AI-use statement moved to the methods.
    [ ] Still open: acknowledgements and compute credits, co-authors (if any),
-   license, Zenodo DOI, and an optional email in the paper.
+   Zenodo DOI (after the repo is public), and an optional email in the paper. License: Apache-2.0 (done).
 9. [x] Builds locally: 7 pages including references, so there is room for the
    Sentinel-1 section.
 

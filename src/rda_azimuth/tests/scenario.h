@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Rajesh Kavasseri
 // Point-target scenario for the RDA azimuth stage, plus an FP64/long-double
 // reference of the same algorithm (same interpolation table).
 #pragma once

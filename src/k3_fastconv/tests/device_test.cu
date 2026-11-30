@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Rajesh Kavasseri
 // K3 device test: fused overlap-save on GPU == direct convolution.
 // Builds with nvcc or hipcc (-x hip).
 #include <tcsar/fastconv.h>

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Rajesh Kavasseri
 // tcfft: device-callable FFT for matrix-core GPUs (AMD-first, portable).
 //
 // Two implementations behind one API, chosen by precision and size:

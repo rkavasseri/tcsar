@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Rajesh Kavasseri
 // K4.1 device test (CUDA or HIP): the FP32 butterfly on the GPU vs the direct
 // FP64 sum and the K4.0 FP64 butterfly, plus agreement with the host emulation.
 #include <cstdlib>

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Rajesh Kavasseri
 // Host accuracy test: runs the real tceig phase code under host emulation
 // (including packed blocks of several problems and the matrix-core HERK) and
 // checks it against long-double references:

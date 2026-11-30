@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Rajesh Kavasseri
 // tccore/wave.h: wave/warp-wide reductions that never assume 32 lanes.
 #pragma once
 

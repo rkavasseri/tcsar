@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Rajesh Kavasseri
 // tcfft/launch.h: thin host wrapper over the device-callable Block API.
 #pragma once
 

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Rajesh Kavasseri
 // Batched C2C throughput: tcfft (vector FP32, matrix FP16x3 / FP16) vs cuFFT
 // FP32. Device-resident data, out-of-place, 2^24 complex points per call.
 // Each tcfft result is checked against cuFFT before it is timed.

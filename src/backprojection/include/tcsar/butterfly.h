@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Rajesh Kavasseri
 // tcsar/butterfly.h (K4.1): GPU Chebyshev butterfly for frequency-domain
 // back-projection,
 //

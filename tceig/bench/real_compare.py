@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Rajesh Kavasseri
 """Real-stack comparison: tceig vs dolphin vs an exact eigensolver.
 
 Reads a raw complex64 stack [date][row][col] (e.g. a crop of OPERA CSLC-S1

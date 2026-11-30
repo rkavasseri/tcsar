@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Rajesh Kavasseri
 // Accuracy guarantees per precision (normwise, vs the long-double reference).
 // unit = effective significand rounding unit of the format the GEMM sees.
 //   rel_l2  <= l2_c  * unit * log2 N

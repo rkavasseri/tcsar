@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Rajesh Kavasseri
 // Host-emulation accuracy of the matrix path (F2): radix-16 GEMM stages with
 // per-tile BFP and 16-bit operands, against the long-double reference.
 #include <tcfft/host.h>

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Rajesh Kavasseri
 // Shared test utilities: independent long-double reference FFT, input
 // generators, and error statistics against that reference.
 #pragma once

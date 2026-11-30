@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Rajesh Kavasseri
 // Host emulation of tcsar::rda::azimuth_kernel (same per-sample code, tcfft
 // host emulator for the transform). For tests and CPU fallback.
 #pragma once

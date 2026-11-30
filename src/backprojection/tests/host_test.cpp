@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Rajesh Kavasseri
 // Host test of K8 back-projection: naive (FP64) and tiled (FP32 differential)
 // paths vs a long-double reference; point-target focus check.
 #include <cstdio>

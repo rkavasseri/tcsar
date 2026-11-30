@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Rajesh Kavasseri
 // tccore/mma.h: one wave computes a 16x16x16 real tile product
 //   C (16x16, fp32) += A (16x16, row-major) * B (16x16, row-major)
 // with 16-bit inputs (f16 or bf16) and fp32 accumulation.

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Rajesh Kavasseri
 // K4.1 checks shared by the host and device tests: the FP32 butterfly image
 // vs the direct FP64 sum, against the K4.0 FP64 butterfly's own error.
 // Exit criterion (K4_DESIGN.md): K4.1 error <= 2x the K4.0 error.

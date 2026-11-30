@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Rajesh Kavasseri
 // tcsar/rda_azimuth.h: fused Range-Doppler Algorithm azimuth stage.
 //
 // Input: range-compressed data already transformed along azimuth (the

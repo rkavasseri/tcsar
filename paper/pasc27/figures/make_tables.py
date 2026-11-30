@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Rajesh Kavasseri
 """Generate the paper's tables from the committed raw results (JSON lines).
 
   python3 paper/pasc27/figures/make_tables.py      # from the repo root

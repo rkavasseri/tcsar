@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Rajesh Kavasseri
 """F2 run on a Colab GPU: build + device test (all precisions the GPU supports)
 and the cuFFT throughput benchmark. Expects /content/tcfft-src.zip containing
 tcsar/tccore and tcsar/tcfft (git archive of the repo)."""

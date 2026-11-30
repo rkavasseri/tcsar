@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Rajesh Kavasseri
 // K4.1 accuracy vs problem size (sampled), host emulation; FP32 arithmetic error (~4e-7) is negligible.
 //   c++ -std=c++17 -O3 -I tccore/include -I src/backprojection/include -I src/backprojection/k4 k4_scale.cpp && ./a.out 128 256 512 1024
 #include "k4_check.h"

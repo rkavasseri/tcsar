@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Rajesh Kavasseri
 // Minimal device-runtime stub for tools/codegen_check.sh. Not a runtime.
 // Minimal device-runtime stub for codegen checks without vendor SDKs.
 #pragma once

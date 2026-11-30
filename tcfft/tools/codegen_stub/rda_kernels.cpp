@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Rajesh Kavasseri
 // RDA azimuth kernels for tools/codegen_check.sh (device code only).
 #include <tcsar/rda_azimuth.h>
 using I2 = tcfft::Block<tcfft::Size<2048>, tcfft::Prec<tcfft::FP32>, tcfft::Dir<tcfft::Inverse>>;

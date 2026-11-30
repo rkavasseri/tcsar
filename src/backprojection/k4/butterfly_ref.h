@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Rajesh Kavasseri
 // K4.0: FP64 reference butterfly (Chebyshev interpolation; Candes, Demanet,
 // Ying 2009; Demanet et al. 2012 for SAR) for the frequency-domain
 // back-projection operator

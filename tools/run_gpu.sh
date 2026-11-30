@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Rajesh Kavasseri
 # One-command GPU validation + benchmark for tcsar. Auto-detects ROCm (AMD)
 # or CUDA (NVIDIA), builds every device test and benchmark for the local GPU,
 # runs correctness first, benchmarks only if correctness passes, and writes

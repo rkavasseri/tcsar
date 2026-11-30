@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Rajesh Kavasseri
 // Device accuracy test (CUDA or HIP): same cases and bounds as the host test,
 // run through tceig::matrix_kernel and tceig::phase_link_kernel.
 #include <tceig/kernels.h>

@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Rajesh Kavasseri
 """Baseline: dolphin (JPL/OPERA, JAX) phase linking on GPU, same problems as
 bench_phase_link.cu.
 

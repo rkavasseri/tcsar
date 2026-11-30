@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Rajesh Kavasseri
 // K4.0 study: butterfly vs direct frequency-domain back-projection (FP64).
 // Sweeps Chebyshev order q (rank r = q^2) and tree depth L; reports relative
 // L2 error vs the direct sum (on all pixels, or a random subset for large

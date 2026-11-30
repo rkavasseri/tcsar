@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Rajesh Kavasseri
 // K3 test scenarios: rows of point-target echoes (delayed LFM chirps of
 // different amplitudes, 60 dB spread) plus noise, matched-filtered with
 // h = conj(reverse(chirp)). Reference: direct convolution in long double.

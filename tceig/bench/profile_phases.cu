@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Rajesh Kavasseri
 // Per-phase cycle profile of the fused phase-linking kernel (thread-0
 // clock64 deltas, see TCEIG_MARK in tceig.h). Numbers are per-block latency
 // including issue contention from co-resident blocks: use them for the

@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Rajesh Kavasseri
 """Build and run the tcfft device test on a Colab GPU runtime.
 
 From the tensar repo root:

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Rajesh Kavasseri
 // tccore/half.h: 16-bit storage formats, round-to-nearest conversions, bit
 // casts, and compile-time encoders for constant tables.
 #pragma once

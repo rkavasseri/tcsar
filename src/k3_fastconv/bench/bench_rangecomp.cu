@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Rajesh Kavasseri
 // K3 benchmark: fused range compression (one kernel) vs the vendor-library
 // pipelines a user must build on rocFFT/hipFFT (AMD) or cuFFT (NVIDIA):
 //   A  "full":    pad rows -> batched FFT(nfft) -> multiply -> batched IFFT -> crop

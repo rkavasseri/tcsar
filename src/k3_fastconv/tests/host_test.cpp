@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Rajesh Kavasseri
 // K3 host-emulation test: fused overlap-save == direct convolution.
 #include <tcsar/fastconv_host.h>
 

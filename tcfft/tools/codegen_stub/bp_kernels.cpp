@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Rajesh Kavasseri
 // K8 back-projection and K4.1 butterfly kernels for tools/codegen_check.sh (device code only).
 #define TCSAR_KERNELS_ONLY 1
 #include <tcsar/backprojection.h>

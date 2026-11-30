@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Rajesh Kavasseri
 // tccore/complex.h: minimal complex type and accurate twiddle generation.
 #pragma once
 

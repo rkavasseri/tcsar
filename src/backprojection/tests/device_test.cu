@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Rajesh Kavasseri
 // Device test of K8 back-projection (CUDA or HIP): naive and tiled kernels vs
 // the long-double reference; point-target focus check.
 #include <cstdio>

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Rajesh Kavasseri
 // tccore/config.h: backend, architecture and wave-size detection.
 //
 // One source compiles with nvcc (CUDA), hipcc/clang -x hip (HIP on AMD or

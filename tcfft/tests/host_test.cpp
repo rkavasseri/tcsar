@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Rajesh Kavasseri
 // Host-emulation accuracy test: runs the device stage arithmetic on the CPU
 // for every F1 size, precision, direction and several thread layouts.
 #include <tcfft/host.h>

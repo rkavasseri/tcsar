@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Rajesh Kavasseri
 // Representative kernels for tools/codegen_check.sh.
 #include <tcfft/tcfft.h>
 template <class FFT>

@@ -1,0 +1,7 @@
+tcsar
+Copyright 2026 Rajesh Kavasseri
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+It contains no third-party source code. Benchmarks link against, but do not
+redistribute, hipFFT/rocFFT, hipSOLVER/rocSOLVER, MAGMA, cuFFT/cuSOLVER,
+JAX and dolphin, each under its own license.

@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Rajesh Kavasseri
 """Figure 2: time per pixel vs N for every pipeline, one panel per GPU x coherence.
 
   python3 paper/pasc27/figures/make_fig_time.py     # from the repo root

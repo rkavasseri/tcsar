@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Rajesh Kavasseri
 // tcfft/host.h: host emulation of a Block. Runs the same stage and tile code
 // the device runs (matrix tiles via the scalar mma backend). Used by the tests
 // and as a CPU fallback; not tuned for CPU speed. Plain C++ builds only.

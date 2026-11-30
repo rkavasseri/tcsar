@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Rajesh Kavasseri
 // Device test of the fused RDA azimuth stage (CUDA or HIP): GPU output vs the
 // long-double reference on a band of rows, plus the point-target focus check.
 #include <tcsar/rda_azimuth.h>

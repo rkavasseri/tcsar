@@ -7,3 +7,8 @@ __pycache__/
 .venv/
 compile_commands.json
 .cache/
+.env
+.env.*
+!.env.example
+reports/
+research_notes/

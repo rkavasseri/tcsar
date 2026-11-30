@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Rajesh Kavasseri
 # Device codegen check without vendor SDKs: compiles representative tcfft
 # kernels to AMDGPU (gfx942 wave64, gfx950, gfx1100 wave32) and NVPTX (sm_75,
 # sm_90) using upstream clang and a minimal runtime stub. Catches front-end,

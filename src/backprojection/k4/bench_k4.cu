@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Rajesh Kavasseri
 // K4.1 benchmark: FP32 butterfly back-projection vs K8 tiled at the same image
 // size (n x n pixels) and pulse count (n). K4 runs on the frequency-domain
 // problem (n pulses x n wavenumbers; the per-pulse range FFT is not timed,

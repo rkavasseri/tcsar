@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Rajesh Kavasseri
 // tceig: device-callable, fused covariance + leading-eigenpair solver for
 // batches of small complex Hermitian matrices (InSAR phase linking, DOA,
 // STAP). One thread block solves one problem entirely in LDS:

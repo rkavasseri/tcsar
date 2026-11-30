@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Rajesh Kavasseri
 // tceig/kernels.h: ready-made kernels over the device-callable Block API.
 //   phase_link_kernel  fused boxcar-window covariance -> coherence -> leading
 //                      eigenvector -> unit phasors; EIG::problems pixels per block

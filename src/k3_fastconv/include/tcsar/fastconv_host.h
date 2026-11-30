@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Rajesh Kavasseri
 // Host emulation of tcsar::fastconv (same segment addressing, tcfft host
 // emulator for the transforms). For tests and CPU fallback.
 #pragma once

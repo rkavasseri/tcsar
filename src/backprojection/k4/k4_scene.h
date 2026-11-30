@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Rajesh Kavasseri
 // K4 test scene shared by the K4.0 study and the K4.1 tests/bench: the K8
 // geometry (L-band, ~5 km slant range, straight track) as a synthetic
 // frequency-domain problem f(p, k) with point targets.

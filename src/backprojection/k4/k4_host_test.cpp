@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Rajesh Kavasseri
 // K4.1 host test: the device pipeline (host emulation of the same stage
 // functions, FP32) vs the direct FP64 sum and the K4.0 FP64 butterfly.
 //   c++ -std=c++17 -O2 -I tccore/include -I src/backprojection/include k4_host_test.cpp

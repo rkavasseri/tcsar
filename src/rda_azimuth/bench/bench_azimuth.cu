@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Rajesh Kavasseri
 // RDA azimuth benchmark: fused RCMC + azimuth filter + IFFT (one kernel) vs
 // the vendor pipeline on hipFFT/rocFFT (AMD) or cuFFT (NVIDIA).
 //   stage A (shared): azimuth FFT, strided input [az][rg] -> transposed

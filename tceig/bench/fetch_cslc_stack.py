@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Rajesh Kavasseri
 """Fetch a real stack for tceig/bench/bench_real.cu: download N OPERA CSLC-S1
 bursts (8 in parallel), crop VV to a fixed window, save one .npy per date, and
 delete each full file. Earthdata auth via ~/.netrc. Then concatenate the crops

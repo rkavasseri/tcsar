@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Rajesh Kavasseri
 // Back-projection test scenario: straight track, point targets, range-
 // compressed data (4x oversampled band-limited response), and a long-double
 // reference image with the same linear interpolation.

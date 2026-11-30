@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Rajesh Kavasseri
 // tcfft/detail/matrix.h: radix-16 Stockham stages as complex 16x16x16 GEMMs
 // on matrix units, with per-tile block floating point (BFP) and optional
 // hi/lo operand splitting.

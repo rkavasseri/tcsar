@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Rajesh Kavasseri
 // tceig on a real SLC stack: fused phase linking (FP32 and FP16x3 HERK) on a
 // coregistered complex stack read from a raw file (complex64, [date][row][col],
 // e.g. a crop of OPERA CSLC-S1 bursts). The N most recent dates are used for

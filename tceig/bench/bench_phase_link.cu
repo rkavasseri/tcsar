@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Rajesh Kavasseri
 // tceig benchmark: fused phase linking (one kernel: window covariance ->
 // coherence -> leading eigenvector -> phasors) vs the vendor pipeline a user
 // builds today from hipBLAS + hipSOLVER (AMD) or cuBLAS + cuSOLVER (NVIDIA):
