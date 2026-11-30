@@ -3,6 +3,13 @@
 \begin{figure*}[t]
   \centering
   \input{figures/fig_dataflow}
+  \Description{Block diagram of the fused kernel as a left-to-right pipeline. The SLC stack in
+  global memory feeds, inside one thread block, a window gather, power-of-two row scaling, a
+  Hermitian rank-k update on matrix cores in FP16x3 with FP32 accumulation, coherence
+  normalization, subspace iteration with CholQR2 re-orthonormalization, and a register-resident
+  Rayleigh-Ritz Jacobi solver, which loops back to the subspace iteration until the residual
+  test passes. The outputs, phasors, the leading eigenvalue and the iteration count, go to
+  global memory. The covariance matrix stays in local data share and is never written out.}
   \caption{One \tceig thread block solves one pixel's problem from the SLC stack to phasors.
   The covariance $C$ is formed on matrix cores (shaded) in LDS and never written to global
   memory; the Rayleigh--Ritz solver runs in registers (dashed); iteration stops on an explicit

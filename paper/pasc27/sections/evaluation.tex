@@ -31,7 +31,8 @@ solver:
 \end{itemize}
 \tceig runs the full pipeline from the SLC stack to phasors in one kernel (FP16x3 HERK,
 register Jacobi, defaults). Times are medians of 11 runs (event timing, warm caches,
-JIT compiled); all pipelines run in the same session on the same GPU.
+JIT compiled). The library pipelines run in one session per GPU; dolphin runs in a separate
+MI355X session in which \tceig is timed again.
 
 \paragraph{Use of AI tools.} Following the ACM Policy on Authorship, we describe the AI use in
 this work. An AI coding assistant (Anthropic Claude) was used to generate and review parts of
@@ -47,9 +48,16 @@ Figure~\ref{fig:time} shows the same data per pixel.
 \begin{figure*}[t]
   \centering
   \includegraphics[width=\textwidth]{figures/fig_time.pdf}
+  \Description{Four line-chart panels: MI325X and MI355X, each at moderate and low coherence.
+  Each panel plots time per pixel on a logarithmic axis against N equal to 16, 32, 48 and 64
+  for tceig, MAGMA 2.10, hipSOLVER heevj, rocSOLVER heevx and, on MI355X, dolphin. The tceig
+  curve is below every library solver in every panel; on MI355X at low coherence the dolphin
+  curve lies below tceig. hipSOLVER heevj is highest at large N; MAGMA has no point at N equal
+  to 64 on MI325X.}
   \caption{Time per pixel against the number of dates $N$ (log scale; lower is better),
-  131{,}072 pixels, all pipelines in the same session. \tceig is the lowest curve in every
-  panel. MAGMA's shared-memory solver cannot hold $N=64$ single-complex matrices in CDNA3's
+  131{,}072 pixels; library pipelines from one session per GPU, dolphin from its own MI355X session. \tceig is the fastest library pipeline in
+  every panel. At low coherence dolphin's power iteration is faster because it stops at its
+  iteration cap, with phase errors of 0.4--3~rad (Table~\ref{tab:dolphin}). MAGMA's shared-memory solver cannot hold $N=64$ single-complex matrices in CDNA3's
   64~KiB LDS.}
   \label{fig:time}
 \end{figure*}
