@@ -4,7 +4,7 @@ A fused, matrix-core, residual-certified batched eigensolver turns phase linking
 chain of library calls into one kernel. On AMD Instinct GPUs it is faster than every
 library alternative we measured, and it matches the fastest GPU phase-linking code while
 staying accurate where power iteration is not.
-\paragraph{Limitations.} Synthetic stacks (\todo{unless the Sentinel-1 row lands});
+\paragraph{Limitations.} One real stack (one burst, one season mix of land and water);
 $N\le64$ (storage layout for $N=128$ is open); EVD estimator only (EMI via inverse
 iteration is future work); results on two AMD generations and one NVIDIA GPU.
 \paragraph{Availability.} The source code, benchmark drivers, run scripts, raw JSON results

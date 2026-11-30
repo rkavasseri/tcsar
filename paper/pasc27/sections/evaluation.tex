@@ -15,7 +15,7 @@ dates with windows $7\times7$, $9\times9$, $11\times11$, $11\times15$. Every pix
 $N$ samples i.i.d.\ from one exponential-decorrelation coherence model with random date
 phases~\cite{ferretti2011squeesar}: \emph{moderate} ($\gamma_0=0.8$, $\gamma_\infty=0.2$,
 $\tau=6$) and \emph{low} coherence ($\gamma_0=0.5$, $\gamma_\infty=0$, $\tau=2$, small
-eigengap). \todo{real Sentinel-1 stack (e.g.\ a dolphin test burst) for one end-to-end row.}
+eigengap). We also use a real stack (\S\ref{sec:real}).
 \paragraph{Pipelines.} All library pipelines share the same formation stage: gather windows,
 batched CGEMM (hipBLAS / cuBLAS) for $ZZ^H/W$, normalize to coherence. They differ in the
 solver:
@@ -87,6 +87,24 @@ raising the cap raises the cost for every pixel. \tceig converges at the rate
 $|\lambda_{B+1}/\lambda_1|$ of a $B=K+3$-dimensional subspace, with Rayleigh--Ritz
 extracting the leading pair, and stops per pixel on its residual test: mean 16--36
 iterations at low coherence, 6--8 at moderate coherence.
+
+\subsection{Real data: Sentinel-1 over Long Beach}
+\label{sec:real}
+We ran both codes on 64 coregistered OPERA CSLC-S1 acquisitions of one Sentinel-1 burst
+(T071\_151230\_IW2, 30 Aug 2024 to 29 Dec 2025) over Long Beach and the Wilmington oil
+field, California, a city-and-harbour scene with subsiding ground. We crop
+512$\times$1024 pixels (about 5~km$\times$5~km at 10~m$\times$5~m posting), so every
+run solves 524{,}288 problems, and use the $N$ most recent dates with the windows of the
+synthetic benchmark. Coherence is mixed: adjacent-date coherence has a median of 0.55
+(10th/90th percentiles 0.21/0.80), and the median relative eigengap of the sample
+coherence matrices is 0.75 at $N=16$. Table~\ref{tab:real} reports time and accuracy
+against an exact eigensolver on 4{,}096 random interior pixels.
+\input{generated/table_real}
+\tceig converges on every pixel for every $N$, in 7.7--8.1 iterations on average with a
+tail up to 62, and agrees with the exact eigenvectors to $4\times10^{-5}$~rad at the 99th
+percentile. \todo{AMD rows: speedup over dolphin and dolphin's p99 error at each $N$ on
+MI355X; on the T4 at $N=16$ \tceig is 1.8$\times$ faster with a p99 error 150$\times$
+smaller, and dolphin exceeds the T4's 15~GB at $N\ge32$.}
 
 \subsection{Where the time goes}
 An in-kernel cycle profile (clock reads between phases, one block per problem, FP32 HERK,

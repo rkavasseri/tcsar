@@ -187,10 +187,56 @@ def table_registers():
     return "\n".join(lines)
 
 
+REAL_RUNS = {  # Long Beach OPERA CSLC-S1 stack (64 x 512 x 1024); first existing wins per GPU label
+    "MI355X": "results/amd/real_longbeach_mi355x",
+    "MI325X": "results/amd/real_longbeach_mi325x",
+    "T4": "tceig/results/real_t4",
+}
+
+
+def table_real():
+    lines = [r"\begin{table*}[t]", r"\centering",
+             r"\caption{Real data: Sentinel-1 OPERA CSLC stack over Long Beach, CA (burst T071\_151230\_IW2, "
+             r"Aug 2024--Dec 2025, 512$\times$1024 pixels = 524{,}288 problems; the $N$ most recent dates). Time from "
+             r"the SLC stack to phasors. $\delta\phi_{99}$: 99th-percentile max phase error against "
+             r"\texttt{numpy.linalg.eigh} on 4096 random interior pixels. ``OOM'': dolphin exceeded GPU memory.}",
+             r"\label{tab:real}", r"\small",
+             r"\begin{tabular}{llrrrrrr}", r"\toprule",
+             r"GPU & $N$ & \tceig ms & iters mean/max & \tceig $\delta\phi_{99}$ & dolphin ms & dolphin $\delta\phi_{99}$ & speedup \\",
+             r"\midrule"]
+    any_rows = False
+    for gpu, path in REAL_RUNS.items():
+        t = {}
+        for r in load(os.path.join(path, "*.jsonl")):
+            if r.get("impl") in ("fp16x3herk", "fp32_out"):
+                t.setdefault(r["N"], {})["tceig"] = r
+            elif "impl" not in r and r.get("bench") == "phase_link_real":
+                t.setdefault(r["N"], {})["cmp"] = r
+        got = False
+        for n in sorted(t):
+            if "tceig" not in t[n]:
+                continue
+            f, c = t[n]["tceig"], t[n].get("cmp", {})
+            d_ms = c.get("dolphin_cov_evd_ms")
+            dcell = f"{d_ms:.0f}" if d_ms else ("OOM" if "dolphin_error" in c or (c and not d_ms) else "--")
+            dphi = f"{c['dolphin_dphi_p99_vs_eigh']:.1e}" if c.get("dolphin_dphi_p99_vs_eigh") is not None else "--"
+            tphi = f"{c['tceig_dphi_p99_vs_eigh']:.1e}" if c.get("tceig_dphi_p99_vs_eigh") is not None else "--"
+            sp = rf"{d_ms / f['ms']:.1f}$\times$" if d_ms else "--"
+            lines.append(rf"{gpu} & {n} & {f['ms']:.0f} & {f['iters_mean']:.1f}/{f['iters_max']} & {tphi} & {dcell} & {dphi} & {sp} \\")
+            got = any_rows = True
+        if got:
+            lines.append(r"\midrule")
+    if any_rows:
+        lines[-1] = r"\bottomrule"
+    lines += [r"\end{tabular}", r"\end{table*}"]
+    return "\n".join(lines)
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     for name, fn in (("table_amd.tex", table_amd), ("table_dolphin.tex", table_dolphin),
-                     ("table_matched.tex", table_matched), ("table_registers.tex", table_registers)):
+                     ("table_matched.tex", table_matched), ("table_registers.tex", table_registers),
+                     ("table_real.tex", table_real)):
         with open(os.path.join(OUT, name), "w") as fh:
             fh.write(fn() + "\n")
         print("wrote", os.path.join(OUT, name))

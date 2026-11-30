@@ -18,5 +18,5 @@ shared-memory Jacobi eigensolver[*], 2--40$\times$ faster than hipSOLVER's batch
 Jacobi, and 2--30$\times$ faster than rocSOLVER's partial-spectrum solver. It also handles $N=64$, which MAGMA's solver cannot fit on CDNA3. Against the JAX power iteration of the dolphin InSAR package it runs at parity
 or faster at moderate coherence. At low coherence, power iteration stops at its iteration
 cap with 0.4--3~rad phase errors; raising the cap until its accuracy matches makes it
-2.5--12$\times$ slower than the fused kernel.
+2.5--12$\times$ slower than the fused kernel. \todo{one sentence: real Sentinel-1 stack result.}
 \end{abstract}

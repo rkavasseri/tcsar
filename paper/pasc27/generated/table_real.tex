@@ -1,0 +1,16 @@
+\begin{table*}[t]
+\centering
+\caption{Real data: Sentinel-1 OPERA CSLC stack over Long Beach, CA (burst T071\_151230\_IW2, Aug 2024--Dec 2025, 512$\times$1024 pixels = 524{,}288 problems; the $N$ most recent dates). Time from the SLC stack to phasors. $\delta\phi_{99}$: 99th-percentile max phase error against \texttt{numpy.linalg.eigh} on 4096 random interior pixels. ``OOM'': dolphin exceeded GPU memory.}
+\label{tab:real}
+\small
+\begin{tabular}{llrrrrrr}
+\toprule
+GPU & $N$ & \tceig ms & iters mean/max & \tceig $\delta\phi_{99}$ & dolphin ms & dolphin $\delta\phi_{99}$ & speedup \\
+\midrule
+T4 & 16 & 259 & 7.7/38 & 3.8e-05 & 463 & 5.6e-03 & 1.8$\times$ \\
+T4 & 32 & 483 & 7.9/48 & -- & -- & -- & -- \\
+T4 & 48 & 983 & 7.9/62 & -- & -- & -- & -- \\
+T4 & 64 & 1921 & 8.1/56 & -- & -- & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{table*}
