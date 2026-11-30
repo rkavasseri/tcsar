@@ -1,5 +1,8 @@
 # tcsar
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24686297.svg)](https://doi.org/10.5281/zenodo.24686297)
+[![host-tests](https://github.com/rkavasseri/tcsar/actions/workflows/host-tests.yml/badge.svg)](https://github.com/rkavasseri/tcsar/actions/workflows/host-tests.yml)
+
 Fused radar and InSAR kernels for AMD Instinct GPUs (CDNA3/CDNA4 matrix
 cores), measured against the vendor libraries. The same header-only sources
 compile with HIP and CUDA and run under host emulation for testing; NVIDIA
@@ -45,7 +48,9 @@ with `tceig/bench/fetch_cslc_stack.py` (needs a free NASA Earthdata login).
 
 ## Citing
 
-See [CITATION.cff](CITATION.cff) (GitHub shows a "Cite this repository" button).
+See [CITATION.cff](CITATION.cff) (GitHub shows a "Cite this repository" button). Software DOI (all versions):
+[10.5281/zenodo.24686297](https://doi.org/10.5281/zenodo.24686297); v0.1.0:
+[10.5281/zenodo.24686298](https://doi.org/10.5281/zenodo.24686298).
 
 ## License
 

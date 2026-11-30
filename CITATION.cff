@@ -9,6 +9,7 @@ authors:
     affiliation: "South Dakota State University"
 repository-code: "https://github.com/rkavasseri/tcsar"
 license: Apache-2.0
+doi: 10.5281/zenodo.24686297
 version: 0.1.0
 keywords:
   - InSAR
