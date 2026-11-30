@@ -27,7 +27,7 @@ instances). Account sign-up has to be done by the account owner.
 
 ## One command
 ```sh
-git clone https://github.com/kavasserirocks/tcsar && cd tcsar
+git clone https://github.com/rkavasseri/tcsar && cd tcsar
 tools/run_gpu.sh            # or --small for a quick pass
 ```
 The script:
