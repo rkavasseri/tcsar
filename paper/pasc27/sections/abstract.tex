@@ -4,17 +4,16 @@ Phase linking estimates one consistent phase history per pixel from a stack of
 $N$ synthetic aperture radar (SAR) acquisitions. It is central to distributed-scatterer
 InSAR and reduces to forming an $N\times N$ complex coherence
 matrix from a local window and extracting its leading eigenvector, for
-$10^5$--$10^7$ pixels. On GPUs this is usually assembled from library
+$10^5$--$10^7$ pixels. On GPUs this usually chains library
 calls: a batched GEMM, then a batched full Hermitian eigensolver, or a vectorized
 power iteration. We present a single fused kernel that reads each window once,
 forms the coherence matrix on AMD matrix cores with a split-precision (FP16x3)
-Hermitian rank-$k$ update whose error matches FP32, and computes only the leading
+Hermitian rank-$k$ update whose measured error matches FP32, and computes only the leading
 eigenpairs by subspace iteration with Rayleigh--Ritz projection and register-resident
-Jacobi rotations, with a residual stopping test and a Davis--Kahan accuracy
-guarantee. The same source compiles for HIP and CUDA. On AMD Instinct MI325X and MI355X, for $N=16$--$64$ dates and 131{,}072
+Jacobi rotations, with a residual stopping test and conditional Davis--Kahan bounds. The same source compiles for HIP and CUDA. On AMD Instinct MI325X and MI355X, for $N=16$--$64$ dates and 131{,}072
 pixels, the fused kernel is 1.06--9.6$\times$ faster than MAGMA~2.10's batched
 shared-memory Jacobi eigensolver[*], 2--40$\times$ faster than hipSOLVER's batched
 Jacobi, and 2--30$\times$ faster than rocSOLVER's partial-spectrum solver. MAGMA cannot fit $N=64$ on CDNA3. It matches or beats the JAX power iteration of the dolphin InSAR package at moderate coherence. At low coherence, power iteration stops at its iteration
 cap with 0.4--3~rad phase errors; raising the cap until its accuracy matches makes it
-2.5--12$\times$ slower than the fused kernel. On a 64-date Sentinel-1 stack it is 1.3--1.8$\times$ faster than dolphin with 160$\times$ smaller tail error, and runs at $N=64$, where dolphin exhausts GPU memory.
+2.5--12$\times$ slower than the fused kernel. On a real Sentinel-1 stack it is 1.3--1.8$\times$ faster than dolphin for $N=16$--48, with 160--230$\times$ smaller tail error; at $N=64$ our untiled dolphin run exhausted GPU memory.
 \end{abstract}

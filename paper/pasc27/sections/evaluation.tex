@@ -74,7 +74,7 @@ eigenvectors exceed 64~KiB of LDS, and all matrices return errors; it runs on CD
 (160~KiB).
 \item Part of the gain over full-spectrum solvers comes from computing only $K$
 eigenpairs; the partial-spectrum rocSOLVER \texttt{heevx} isolates this effect and
-is still 3--30$\times$ slower.
+is still 2--30$\times$ slower.
 \end{itemize}
 
 \subsection{Accuracy at low coherence}
@@ -82,10 +82,13 @@ is still 3--30$\times$ slower.
 On MI355X, dolphin's XLA-compiled EVD path is the strongest competitor: at moderate
 coherence the two run at parity (\tceig 1.0--1.3$\times$ faster); at low coherence dolphin is
 1.3--1.45$\times$ faster \emph{because it stops at its 50-iteration cap without converging},
-leaving 0.4--3~rad phase errors (Table~\ref{tab:dolphin}). Raising the cap until its error
-matches \tceig's takes 200 iterations at $N=16$ and 1{,}000 at $N=32,48$, and makes dolphin
+leaving 0.4--3~rad phase errors (Table~\ref{tab:dolphin}). Raising the cap (with the tolerance tightened to
+$10^{-7}$) until its error matches \tceig's takes 200 iterations at $N=16$ and 1{,}000 at
+$N=32,48$ among the caps we tested (50, 200, 1{,}000, 5{,}000), and makes dolphin
 2.5$\times$, 12.1$\times$ and 11.6$\times$ slower than \tceig; at $N=64$ even 200 iterations
-leave 0.2~rad, already 2.4$\times$ slower (Table~\ref{tab:matched}).
+leave 0.2~rad, already 2.4$\times$ slower (Table~\ref{tab:matched}). A cap between the tested
+values could be somewhat faster, and the dolphin times add a covariance time and a
+power-iteration time measured in separate sessions.
 \input{generated/table_matched}
 The mechanism is the convergence rate. Power iteration reduces the error in the leading
 eigenvector by $|\lambda_2/\lambda_1|$ per step, which approaches one when coherence is low
@@ -109,8 +112,17 @@ coherence matrices is 0.75 at $N=16$. Table~\ref{tab:real} reports time and accu
 against an exact eigensolver on 4{,}096 random interior pixels.
 \input{generated/table_real}
 \tceig converges on every pixel for every $N$, in 7.7--8.1 iterations on average with a
-tail up to 62, and agrees with the exact eigenvectors to $4\times10^{-5}$~rad at the 99th
-percentile. On the MI325X the fused kernel is 1.3$\times$, 1.5$\times$ and 1.8$\times$ faster than dolphin at $N=16$, 32 and 48, and the gap widens with $N$ because power iteration forms and stores every coherence matrix before iterating. dolphin's median error is comparable ($3$--$4\times10^{-6}$~rad), but its 99th percentile is $5.6\times10^{-3}$--$4.7\times10^{-2}$~rad, 160--230$\times$ larger than \tceig's: the real scene contains pixels with small eigengaps (10th-percentile relative gap 0.31), where the 50-iteration cap stops before convergence. At $N=64$ dolphin requests 98.5~GiB and fails on the 256~GB MI325X, while \tceig needs no per-pixel matrix storage and finishes in 0.31~s. The T4 shows the same picture: at $N=16$ \tceig is 1.8$\times$ faster, and dolphin exceeds the T4's 15~GB at $N\ge32$.
+tail up to 62, and agrees with the exact eigenvectors to $3.6\times10^{-5}$~rad at the 99th
+percentile for $N=16$, rising to $2.0\times10^{-4}$~rad for $N=48$ and 64 (the FP16x3 output
+is compared directly here). On the MI325X the fused kernel is 1.3$\times$, 1.5$\times$ and
+1.8$\times$ faster than dolphin at $N=16$, 32 and 48; the gap widens with $N$, consistent
+with dolphin forming and storing every coherence matrix before iterating. dolphin's median error is comparable ($3$--$4\times10^{-6}$~rad), but its 99th percentile is $5.6\times10^{-3}$--$4.7\times10^{-2}$~rad, 160--230$\times$ larger than \tceig's: the real scene contains pixels with small eigengaps (10th-percentile relative gap 0.31), where the 50-iteration cap stops before convergence. At $N=64$ our dolphin call, which submits the whole crop to one jitted function, requests
+98.5~GiB and fails on the 256~GB MI325X (the complex64 coherence matrices alone take 16~GiB
+here). This is a limit of that untiled configuration, not of dolphin, which can process
+rasters in blocks; it shows the memory cost of materializing the matrices, which \tceig
+avoids: it keeps each matrix on chip and finishes $N=64$ in 0.31~s. The T4 shows the same
+picture: at $N=16$ \tceig is 1.8$\times$ faster, and the same untiled call exceeds the T4's
+15~GB at $N\ge32$.
 
 \subsection{Where the time goes}
 An in-kernel cycle profile (clock reads between phases, one block per problem, FP32 HERK,

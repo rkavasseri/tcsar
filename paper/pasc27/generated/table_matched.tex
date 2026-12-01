@@ -1,6 +1,6 @@
 \begin{table}[t]
 \centering
-\caption{Matched accuracy at low coherence (MI355X, 131{,}072 pixels): dolphin's power iteration with its iteration cap raised. Time = covariance + power iteration; $\delta\phi_{99}$ against an exact eigensolver. \tceig: residual-certified, same session.}
+\caption{Matched accuracy at low coherence (MI355X, 131{,}072 pixels): dolphin's power iteration at the tested iteration caps, with tolerance tightened from $10^{-5}$ to $10^{-7}$. dolphin time = covariance (regular session) + power iteration (this sweep), measured in separate sessions; the caps are the settings tested, not the smallest cap meeting a target. $\delta\phi_{99}$ against an exact eigensolver; \tceig: FP16x3 time, FP32-kernel accuracy (Table~\ref{tab:dolphin}).}
 \label{tab:matched}
 \small
 \begin{tabular}{rrrrr}

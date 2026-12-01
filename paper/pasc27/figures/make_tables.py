@@ -44,8 +44,18 @@ def group(rows):
 
 
 def best_fused(d):
-    c = [v for k, v in d.items() if k not in LIBS and v.get("ms", -1) > 0]
-    return min(c, key=lambda v: v["ms"]) if c else None
+    """The timed tceig configuration: the FP16x3 default (FP32 default on GPUs without it)."""
+    for k in ("fp16x3herk", "fp32"):
+        if d.get(k, {}).get("ms", -1) > 0:
+            return d[k]
+    return None
+
+
+def fp16x3_agreement(paths):
+    """Max over rows of the FP16x3 kernel's p99 phase difference from the FP32 kernel."""
+    v = [r["dphi_p99_vs_fp32"] for p in paths for r in load(p)
+         if r.get("impl") == "fp16x3herk" and r.get("dphi_p99_vs_fp32", -1) > 0]
+    return max(v) if v else None
 
 
 def cell(lib, fused):
@@ -89,10 +99,14 @@ def table_dolphin():
     """Speed and accuracy vs dolphin; uses AMD dolphin rows if present, else the T4 run."""
     srcs = [(lab, os.path.join(p, "dolphin.jsonl"), os.path.join(p, "tceig_bench.jsonl")) for lab, p in DOLPHIN_RUNS.items()]
     srcs.append(("T4", "tceig/results/t4_dolphin_vs_fused_small.jsonl", "tceig/results/t4_dolphin_vs_fused_small.jsonl"))
+    a = fp16x3_agreement([t for _, _, t in srcs])
+    AGREE = f"{a:.1e}".replace("e-0", r"\times10^{-").replace("e-", r"\times10^{-") + "}" if a else "--"
+    AGREE = "$" + AGREE + "$" if a else AGREE
     lines = [r"\begin{table*}[t]", r"\centering",
              r"\caption{\tceig vs dolphin's GPU EVD path (jitted covariance + vmapped power iteration) and its "
              r"default EMI estimator. $\delta\phi_{99}$: 99th-percentile max phase error over dates, dolphin against "
-             r"\texttt{numpy.linalg.eigh}, \tceig against the vendor full eigensolver (\texttt{heevj}).}",
+             r"\texttt{numpy.linalg.eigh}; \tceig column: the FP32 \tceig kernel against the vendor full eigensolver "
+             r"(\texttt{heevj}). The timed FP16x3 kernel agrees with the FP32 kernel to " + AGREE + r"~rad (p99, all rows).}",
              r"\label{tab:dolphin}", r"\small", r"\begin{tabular}{llrrrrr}", r"\toprule",
              r"GPU & $N$, coh. & \tceig ms & dolphin EVD ms & EMI ms & dolphin $\delta\phi_{99}$ & \tceig $\delta\phi_{99}$ \\", r"\midrule"]
     any_rows = False
@@ -128,8 +142,10 @@ MATCHED = {  # MI355X low-coherence matched-accuracy sweep (evd_ms from here, co
 def table_matched():
     lines = [r"\begin{table}[t]", r"\centering",
              r"\caption{Matched accuracy at low coherence (MI355X, 131{,}072 pixels): dolphin's power iteration "
-             r"with its iteration cap raised. Time = covariance + power iteration; $\delta\phi_{99}$ against an exact "
-             r"eigensolver. \tceig: residual-certified, same session.}",
+             r"at the tested iteration caps, with tolerance tightened from $10^{-5}$ to $10^{-7}$. dolphin time = covariance "
+             r"(regular session) + power iteration (this sweep), measured in separate sessions; the caps are the settings "
+             r"tested, not the smallest cap meeting a target. $\delta\phi_{99}$ against an exact eigensolver; \tceig: "
+             r"FP16x3 time, FP32-kernel accuracy (Table~\ref{tab:dolphin}).}",
              r"\label{tab:matched}", r"\small", r"\begin{tabular}{rrrrr}", r"\toprule",
              r"$N$ & cap & dolphin ms & dolphin $\delta\phi_{99}$ & \tceig ms ($\delta\phi_{99}$) \\", r"\midrule"]
     for gpu, path in MATCHED.items():
@@ -164,8 +180,8 @@ VARIANTS = [  # impl, description
 def table_registers():
     import math
     lines = [r"\begin{table*}[t]", r"\centering",
-             r"\caption{Register pressure decides performance. VGPRs, spill and occupancy from hipcc "
-             r"(identical on gfx942 and gfx950, all $N$); time relative to the default, geometric mean "
+             r"\caption{Register variants. VGPRs and spill from hipcc (identical on gfx942 and gfx950, all $N$); "
+             r"waves: register-limited waves per SIMD (LDS can limit further, \S\ref{sec:registers}); time relative to the default, geometric mean "
              r"[range] over $N=16$--$64$ and both coherence levels (lower is better).}",
              r"\label{tab:registers}", r"\small", r"\setlength{\tabcolsep}{3pt}",
              r"\begin{tabular}{lrrrcc}", r"\toprule",
@@ -201,7 +217,7 @@ def table_real():
              r"\caption{Real data: Sentinel-1 OPERA CSLC stack over Long Beach, CA (burst T071\_151230\_IW2, "
              r"Aug 2024--Dec 2025, 512$\times$1024 pixels = 524{,}288 problems; the $N$ most recent dates). Time from "
              r"the SLC stack to phasors. $\delta\phi_{99}$: 99th-percentile max phase error against "
-             r"\texttt{numpy.linalg.eigh} on 4096 random interior pixels. ``OOM'': dolphin exceeded GPU memory.}",
+             r"\texttt{numpy.linalg.eigh} on 4096 random interior pixels. ``OOM'': our untiled dolphin call (whole crop in one jitted function) exceeded GPU memory.}",
              r"\label{tab:real}", r"\small",
              r"\begin{tabular}{llrrrrrr}", r"\toprule",
              r"GPU & $N$ & \tceig ms & iters mean/max & \tceig $\delta\phi_{99}$ & dolphin ms & dolphin $\delta\phi_{99}$ & speedup \\",

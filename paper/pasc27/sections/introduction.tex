@@ -35,8 +35,7 @@ structure of phase linking. One thread block per pixel (or several, packed) gath
 window once, forms the coherence matrix in on-chip memory on matrix cores
 (MFMA on AMD, WMMA on NVIDIA) with a split-precision rank-$k$ update, and runs a
 subspace iteration whose Rayleigh--Ritz step is a register-resident Jacobi solver. It
-stops on an explicit residual test, so every returned eigenpair carries an accuracy
-certificate. The kernel is written once against a small single-source abstraction
+stops on an explicit residual test, so every converged eigenpair has a bounded residual. The kernel is written once against a small single-source abstraction
 (\texttt{tccore}) and compiles for HIP and CUDA; the same code runs under host
 emulation, so CPU tests exercise the real algorithm.
 
@@ -46,14 +45,17 @@ Our contributions are:
   \item A fused HERK + coherence normalization + leading-eigenpair kernel that never
         writes the coherence matrix to memory (\S\ref{sec:design}).
   \item A split-precision FP16x3 Hermitian rank-$k$ update on matrix cores with exact
-        power-of-two row scaling, whose measured error equals FP32 even for 40~dB
-        row-power spreads, with a bound (\S\ref{sec:accuracy}).
-  \item A per-pixel accuracy guarantee (eigenvalue error and Davis--Kahan eigenvector
-        bound) enforced by the stopping rule rather than assumed.
+        power-of-two row scaling, whose measured error equals FP32 on the tested workloads, including 40~dB
+        row-power spreads, with a model-based error bound (\S\ref{sec:accuracy}).
+  \item Per-pixel residual control: the stopping rule bounds each converged pair's
+        residual, giving eigenvalue and Davis--Kahan eigenvector error bounds under
+        stated conditions (correct association with the leading pair, a spectral gap),
+        checked against reference solvers (\S\ref{sec:accuracy}).
   \item An evaluation on AMD Instinct MI325X (CDNA3) and MI355X (CDNA4) against
         hipSOLVER, rocSOLVER, MAGMA~2.10 and dolphin/JAX, comparing speed at matched
-        accuracy, and a register-pressure study
-        showing that occupancy, not arithmetic, decides performance on these GPUs
+        accuracy, and a register and LDS study
+        showing that register allocation, LDS use and serial latency, not arithmetic,
+        decide performance on these GPUs
         (\S\ref{sec:eval}).
 \end{enumerate}
 To our knowledge, this is the first published fused, matrix-core batched Hermitian

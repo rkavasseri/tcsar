@@ -1,6 +1,6 @@
 \begin{table*}[t]
 \centering
-\caption{\tceig vs dolphin's GPU EVD path (jitted covariance + vmapped power iteration) and its default EMI estimator. $\delta\phi_{99}$: 99th-percentile max phase error over dates, dolphin against \texttt{numpy.linalg.eigh}, \tceig against the vendor full eigensolver (\texttt{heevj}).}
+\caption{\tceig vs dolphin's GPU EVD path (jitted covariance + vmapped power iteration) and its default EMI estimator. $\delta\phi_{99}$: 99th-percentile max phase error over dates, dolphin against \texttt{numpy.linalg.eigh}; \tceig column: the FP32 \tceig kernel against the vendor full eigensolver (\texttt{heevj}). The timed FP16x3 kernel agrees with the FP32 kernel to $8.9\times10^{-5}$~rad (p99, all rows).}
 \label{tab:dolphin}
 \small
 \begin{tabular}{llrrrrr}

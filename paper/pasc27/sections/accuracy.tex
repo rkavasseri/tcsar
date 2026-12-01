@@ -4,16 +4,28 @@ Let $u=2^{-24}$ (FP32 unit roundoff), $\tau$ the stopping tolerance, $W$ the num
 window samples and $\mathrm{gap}_k$ the eigengap at $\lambda_k$.
 
 \subsection{Eigenpairs}
-The stopping rule bounds the residual of every returned pair,
-$\|Cv_k-\lambda_kv_k\|\le\tau\lambda_1$, evaluated explicitly in FP32. With the rounding of
-that evaluation ($\le4uN\lambda_1$), standard residual bounds give
+A pixel stops when every Ritz pair satisfies $\|Cv_k-\lambda_kv_k\|\le\tau\lambda_1$,
+evaluated explicitly in FP32. With the rounding of that evaluation ($\le4uN\lambda_1$),
+standard residual bounds give, for each such pixel,
 \begin{align}
 |\lambda_k-\lambda_k^{\mathrm{ref}}| &\le 2\tau\lambda_1 + 4uN\lambda_1,\\
 \sin\theta_k &\le 2(\tau+4uN)\,\lambda_1/\mathrm{gap}_k \quad\text{(Davis--Kahan~\cite{daviskahan1970})}.
 \end{align}
-The guarantee is per pixel and does not depend on the iteration count, which is why the
-low-coherence cases converge to $10^{-4}$--$10^{-3}$~rad while a capped power iteration
-does not (\S\ref{sec:eval}).
+These bounds are conditional. They hold for the eigenpair of $C$ that the Ritz pair
+approximates; a small residual alone does not show that this is the \emph{leading} pair
+(an exact non-leading eigenpair also has zero residual), and the eigenvector bound needs
+that association and a gap $\mathrm{gap}_k$ separating $\lambda_k$ from the rest of the
+spectrum. We rely on the oversampled subspace ($B=K+3$) and random start to capture the
+leading pairs, and check the association empirically against reference eigensolvers in
+every test (\S\ref{sec:accuracy}, end) and on 4{,}096 pixels of the real stack
+(\S\ref{sec:real}). A per-date phase error additionally depends on the component magnitudes,
+roughly $|\delta\phi_i|\lesssim\|\delta v\|/|v_i|$. Iteration stops at a cap of 200; such
+pixels are returned with a non-convergence flag and carry no bound. The default and FP16x3
+kernels reported none in any run; the parallel-Jacobi variant of \S\ref{sec:registers} left
+1--3 of 131{,}072 pixels at the cap ($N=32$, low coherence, MI355X). Because the test is
+applied per pixel, independently of the iteration count, the low-coherence cases reach
+$10^{-4}$--$10^{-3}$~rad against the reference while a capped power iteration does not
+(\S\ref{sec:eval}).
 
 \subsection{Split-precision HERK}
 Each date (row) $i$ is scaled by an exact power of two $2^{-e_i}$ so that its largest real or
@@ -36,20 +48,22 @@ $\Re C_{ij}=\frac1W\sum_w(x^r_{iw}x^r_{jw}+x^i_{iw}x^i_{jw})$, and similarly for
 Summing, using $|x^r_ix^r_j|+|x^i_ix^i_j|\le|z_i||z_j|$, Cauchy--Schwarz over $w$, and
 $m_j^2\le W C_{jj}$ (a maximum cannot exceed the root of the sum of squares), the
 representation error of either part is at most
-$(12u + 2\sqrt2\,u\sqrt W)\sqrt{C_{ii}C_{jj}}$. Adding the FP32 accumulation error, which is
-the same as in the FP32 path ($\le 8u\sqrt W\max|C|$ under the probabilistic rounding
-model), gives for the complex entry
+$(12u + 2\sqrt2\,u\sqrt W)\sqrt{C_{ii}C_{jj}}$. The FP32 accumulation error is the same as in the
+FP32 path. We bound it with the probabilistic rounding model of Higham and
+Mary~\cite{higham2019probabilistic} ($\le 8u\sqrt W\max|C|$, holding with high probability
+under that model's independence assumptions; the deterministic worst case has $W$ in place
+of $\sqrt W$), and we assume MFMA FP32 accumulation rounds to nearest. Under these
+assumptions the complex entry satisfies
 \begin{equation}
 \max_{ij}|C_{ij}-C^{\mathrm{ref}}_{ij}| \le (17u + 12u\sqrt W)\,\max_{ij}|C^{\mathrm{ref}}_{ij}|.
 \end{equation}
 The $\sqrt W$ split term is a worst case for one dominant sample per row; for speckle
 (circular Gaussian) data $m_j^2\approx C_{jj}\ln W$, and it is negligible. Rescaling $x_l$ by
-$2^{11}$, as in~\cite{ootomo2022sgemm}, would remove it. The FP32 path's bound is
-$8u\sqrt W\max|C^{\mathrm{ref}}|$, so FP16x3 adds at most a constant factor, and in practice
-nothing: the measured error is $2$--$4\times10^{-7}$, the same as FP32, including rows whose
-power differs by 40~dB.
-% Assumption to state in the text if reviewers ask: MFMA FP32 accumulation rounds to nearest;
-% the measured agreement with FP32 is the evidence. (Cf. tensor-core RZ accumulation, Ootomo & Yokota.)
+$2^{11}$, as in~\cite{ootomo2022sgemm}, would remove it. The FP32 path's bound under the same model is
+$8u\sqrt W\max|C^{\mathrm{ref}}|$, so FP16x3 adds at most a constant factor. This is a
+model-based estimate, not a worst-case guarantee; the evidence that FP16x3 matches FP32 is
+the measurement: on the tested workloads the error is $2$--$4\times10^{-7}$ for both paths,
+including rows whose power differs by 40~dB.
 
 \paragraph{BF16x3.} With 8-bit BF16 significands the same split leaves
 $|\varepsilon_x|\approx2^{-16}|x|$: TF32-class, not FP32 (measured about $10^{-5}$). We
@@ -57,7 +71,7 @@ therefore use FP16x3 on both CDNA3 and CDNA4.
 
 \subsection{End-to-end check}
 The leading vector computed from the matrix-core $C$ is checked against that of the exact
-covariance with Davis--Kahan, using $\|\Delta C\|_2\le N\max|\Delta C|$. All bounds hold in
+covariance with Davis--Kahan, using $\|\Delta C\|_2\le N\max|\Delta C|$. The bounds held in
 every test against a long-double cyclic-Jacobi reference: 626 host checks (host emulation
 of the same kernel code) and 305 device checks on each of MI325X and MI355X, covering exponential-decorrelation stacks
 (high/moderate/low coherence, short/long memory), rank-deficient windows ($W<N$),

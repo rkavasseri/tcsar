@@ -1,6 +1,6 @@
 \begin{table*}[t]
 \centering
-\caption{Real data: Sentinel-1 OPERA CSLC stack over Long Beach, CA (burst T071\_151230\_IW2, Aug 2024--Dec 2025, 512$\times$1024 pixels = 524{,}288 problems; the $N$ most recent dates). Time from the SLC stack to phasors. $\delta\phi_{99}$: 99th-percentile max phase error against \texttt{numpy.linalg.eigh} on 4096 random interior pixels. ``OOM'': dolphin exceeded GPU memory.}
+\caption{Real data: Sentinel-1 OPERA CSLC stack over Long Beach, CA (burst T071\_151230\_IW2, Aug 2024--Dec 2025, 512$\times$1024 pixels = 524{,}288 problems; the $N$ most recent dates). Time from the SLC stack to phasors. $\delta\phi_{99}$: 99th-percentile max phase error against \texttt{numpy.linalg.eigh} on 4096 random interior pixels. ``OOM'': our untiled dolphin call (whole crop in one jitted function) exceeded GPU memory.}
 \label{tab:real}
 \small
 \begin{tabular}{llrrrrrr}

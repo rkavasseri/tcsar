@@ -13,7 +13,7 @@
   \caption{One \tceig thread block solves one pixel's problem from the SLC stack to phasors.
   The covariance $C$ is formed on matrix cores (shaded) in LDS and never written to global
   memory; the Rayleigh--Ritz solver runs in registers (dashed); iteration stops on an explicit
-  residual test, which certifies every returned eigenpair.}
+  residual test, which bounds the residual of every converged eigenpair.}
   \label{fig:dataflow}
 \end{figure*}
 
@@ -48,17 +48,25 @@ projected problem by cyclic Jacobi, held entirely in registers for $B\le4$.
 \paragraph{Stopping rule.} Iterate until $\|Cv_k-\lambda_kv_k\|\le\tau\lambda_1$ for all
 $k<K$, evaluated explicitly; $\tau=16u\cdot\{4,6,8\}$ for $N\le16/36/64$.
 
-\subsection{Registers decide performance}
+\subsection{Registers, LDS and serial latency}
 \label{sec:registers}
-On CDNA, a SIMD's vector register file is shared by its resident waves, so occupancy drops
-in steps as per-thread VGPR use grows. The default kernel keeps the $4\times4$ HERK tile and
-the $B\times B$ Rayleigh--Ritz Jacobi in registers and caps the compiler at four waves per
-EU (\texttt{amdgpu\_waves\_per\_eu}); it compiles to 198 VGPRs with a 176-byte/lane spill and
-runs two waves per SIMD (Table~\ref{tab:registers}). The obvious alternatives, moving the
-Jacobi into LDS or rotating in parallel across lanes, cut the kernel to 120 VGPRs and four
-waves, yet they are slower: 1.9$\times$ on MI325X and 1.1--1.3$\times$ on MI355X, because the
-longer serial LDS chain of the $B\times B$ problem cannot be hidden by the extra waves.
-Removing the cap (248 VGPRs, one wave) costs 1.18$\times$ on MI325X and 1.76$\times$ on MI355X.
-FP16x3 HERK on matrix cores is a further 6--8\%, at unchanged register use. The trade-offs
-differ between the two generations, so the variants stay selectable at compile time.
+On CDNA, a SIMD's vector register file is shared by its resident waves, and a compute unit's
+LDS by its resident blocks, so occupancy is limited by whichever runs out first. The default
+kernel keeps the $4\times4$ HERK tile and the $B\times B$ Rayleigh--Ritz Jacobi in registers
+and caps the compiler at four waves per EU (\texttt{amdgpu\_}\allowbreak\texttt{waves\_per\_eu}); it compiles to
+198 VGPRs with a 176-byte/lane spill, which allows two waves per SIMD
+(Table~\ref{tab:registers}). LDS can bind first: a block needs 8.9--46~KiB, so on MI325X
+(64~KiB per CU) LDS alone limits the kernel to 1--1.75 waves per SIMD for $N=16$--$64$,
+while on MI355X (160~KiB) it allows 2.5--4.5 and the register limit binds. These are
+limits computed from compiler and launch resources; we did not measure achieved
+occupancy. The obvious alternatives, moving the Jacobi into LDS or rotating in parallel
+across lanes, cut registers to 120 (a register limit of four waves) at the same LDS
+footprint, yet they are slower: 1.9$\times$ on MI325X, where LDS keeps them at the same
+occupancy and they only add serial LDS latency, and 1.1--1.3$\times$ on MI355X, where the
+longer serial chain of the $B\times B$ problem is not hidden by the extra waves. Removing
+the cap (248 VGPRs, one wave) costs 1.18$\times$ on MI325X and 1.76$\times$ on MI355X.
+FP16x3 HERK on matrix cores is a further 6--8\%, at unchanged register use. Register
+allocation, spilling, LDS use and serial-step latency together determine performance, and
+the balance differs between the two generations, so the variants stay selectable at compile
+time.
 \input{generated/table_registers}
