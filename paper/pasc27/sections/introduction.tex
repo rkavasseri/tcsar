@@ -10,9 +10,10 @@ distributed-scatterer step, \emph{phase linking}, estimates for every pixel a
 single phase history that best explains the $N\times N$ sample coherence matrix of
 its statistically homogeneous neighbourhood~\cite{guarnieri2008pta,ferretti2011squeesar}.
 The work is $O(N^2 W + N^3)$ per pixel for $W$ window samples, repeated for
-$10^5$--$10^7$ pixels per scene, and in production it runs on CPUs, where it is a
-substantial part of the processing time of OPERA's near-real-time displacement
-product~\cite{staniewicz2026opera}.
+$10^5$--$10^7$ pixels per scene, and in production it runs on CPUs: in OPERA's near-real-time displacement
+workflow the wrapped-phase stage (phase linking with persistent-scatterer selection) takes
+about 1.5~h of a 6.7~h median mini-stack run, second only to phase
+unwrapping~\cite{staniewicz2026opera}.
 
 % Para 2: why GPUs and why it is hard.
 The problem looks like a perfect fit for GPUs: millions of independent, small,

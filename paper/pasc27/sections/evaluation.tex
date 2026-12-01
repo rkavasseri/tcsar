@@ -109,7 +109,9 @@ run solves 524{,}288 problems, and use the $N$ most recent dates with the window
 synthetic benchmark. Coherence is mixed: adjacent-date coherence has a median of 0.55
 (10th/90th percentiles 0.21/0.80), and the median relative eigengap of the sample
 coherence matrices is 0.75 at $N=16$. Table~\ref{tab:real} reports time and accuracy
-against an exact eigensolver on 4{,}096 random interior pixels.
+against an exact eigensolver on 4{,}096 random interior pixels. Both codes use the EVD
+estimator here; dolphin's production default is EMI, which \tceig does not yet implement,
+so these results compare phase-linking kernels, not complete production workflows.
 \input{generated/table_real}
 \tceig converges on every pixel for every $N$, in 7.7--8.1 iterations on average with a
 tail up to 62, and agrees with the exact eigenvectors to $3.6\times10^{-5}$~rad at the 99th
