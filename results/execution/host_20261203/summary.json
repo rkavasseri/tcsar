@@ -1,0 +1,628 @@
+{
+  "all_reference_contracts_passed": true,
+  "base_commit": "e9f0044c1ae8963a5946b8526b66c074186478b6",
+  "commands": [
+    {
+      "arguments": [
+        "--generate",
+        "reports/execution-host-final/input"
+      ],
+      "process_seconds": 0.006754333000000001,
+      "returncode": 0
+    },
+    {
+      "arguments": [
+        "--input",
+        "reports/execution-host-final/input",
+        "--output",
+        "reports/execution-host-final/fft256_batch65",
+        "--batch",
+        "65",
+        "--fft",
+        "256",
+        "--reference"
+      ],
+      "process_seconds": 0.017061417000000002,
+      "returncode": 0
+    },
+    {
+      "arguments": [
+        "--input",
+        "reports/execution-host-final/input",
+        "--output",
+        "reports/execution-host-final/fft256_batch16",
+        "--batch",
+        "16",
+        "--fft",
+        "256",
+        "--reference"
+      ],
+      "process_seconds": 0.011912499999999993,
+      "returncode": 0
+    },
+    {
+      "arguments": [
+        "--input",
+        "reports/execution-host-final/input",
+        "--output",
+        "reports/execution-host-final/fft256_batch7",
+        "--batch",
+        "7",
+        "--fft",
+        "256",
+        "--reference"
+      ],
+      "process_seconds": 0.011244833999999995,
+      "returncode": 0
+    },
+    {
+      "arguments": [
+        "--input",
+        "reports/execution-host-final/input",
+        "--output",
+        "reports/execution-host-final/fft256_batch1",
+        "--batch",
+        "1",
+        "--fft",
+        "256",
+        "--reference"
+      ],
+      "process_seconds": 0.011546374999999998,
+      "returncode": 0
+    },
+    {
+      "arguments": [
+        "--input",
+        "reports/execution-host-final/input",
+        "--output",
+        "reports/execution-host-final/fft1024_batch65",
+        "--batch",
+        "65",
+        "--fft",
+        "1024",
+        "--reference"
+      ],
+      "process_seconds": 0.01264241699999999,
+      "returncode": 0
+    },
+    {
+      "arguments": [
+        "--input",
+        "reports/execution-host-final/input",
+        "--output",
+        "reports/execution-host-final/fft1024_batch16",
+        "--batch",
+        "16",
+        "--fft",
+        "1024",
+        "--reference"
+      ],
+      "process_seconds": 0.01214441699999999,
+      "returncode": 0
+    },
+    {
+      "arguments": [
+        "--input",
+        "reports/execution-host-final/input",
+        "--output",
+        "reports/execution-host-final/fft1024_batch7",
+        "--batch",
+        "7",
+        "--fft",
+        "1024",
+        "--reference"
+      ],
+      "process_seconds": 0.012089957999999984,
+      "returncode": 0
+    },
+    {
+      "arguments": [
+        "--input",
+        "reports/execution-host-final/input",
+        "--output",
+        "reports/execution-host-final/fft1024_batch1",
+        "--batch",
+        "1",
+        "--fft",
+        "1024",
+        "--reference"
+      ],
+      "process_seconds": 0.013139334000000003,
+      "returncode": 0
+    }
+  ],
+  "executable_sha256": "d8235c6548e9cdb32198ac979534974f7857b87597179ddf219fabb8d5039a0c",
+  "input_sha256": {
+    "acquisition.txt": "66f6c9a319a16c56d41ebd4193097a5751842d0de018d4e1bf5799d44208ce64",
+    "chirp.c64": "d7dc1fee56fe3aef0d96ecd7773ffb13974a625098d49c7bc2fefd2332c7f586",
+    "echoes.c64": "bb824c31138e14ea4d5fb56422e5af9f5657101a588425ef156cb1c4b73a6bf0",
+    "positions.f64": "e9e0ac4cb85955fac544d4a015368d977d707f18ceee1dcaaf0d4968891205dd",
+    "truth.json": "e3eb975b964e8e438fbb7d5958263a3f6c8ea30ae5e720b80d4a26c8facee352"
+  },
+  "platform": "macOS-27.0.1-arm64-arm-64bit",
+  "python": "3.9.6",
+  "records": [
+    {
+      "accumulate_seconds": 1.25e-07,
+      "backend": "host_emulation",
+      "batches": 1,
+      "case": "fft256_batch65",
+      "compressed_batch_bytes": 222040,
+      "compressed_rows_written_bytes_logical": 222040,
+      "execution_seconds": 0.002414208,
+      "fft_size": 256,
+      "file_to_image_seconds": 0.008934959,
+      "filter_bytes": 520,
+      "focus_seconds": 0.000858375,
+      "full_compressed_history_bytes": 222040,
+      "grid": {
+        "dx_m": 0.5,
+        "dy_m": 0.5,
+        "x0_m": 4592,
+        "y0_m": -8,
+        "z_m": 0
+      },
+      "hardware_performance_claim": false,
+      "image_bytes": 8192,
+      "image_sha256": "c7cbde22be41be1e081c24f18daee7a948172c8c521c7a25e7d848c411d4c2b1",
+      "input_payload_bytes": 224120,
+      "input_seconds": 6.3125e-05,
+      "managed_buffer_bytes": 462544,
+      "measured_dram_bytes": null,
+      "output": {
+        "dtype": "little_endian_complex64",
+        "file": "image.c64",
+        "layout": "y_x",
+        "normalization": "chirp_energy_and_pulse_count",
+        "radiometrically_calibrated": false,
+        "units": "arbitrary_complex_reflectivity"
+      },
+      "partial_image_bytes": 8192,
+      "peak_process_rss_before_reference_bytes": 2719744,
+      "pulse_batch": 65,
+      "pulses": 65,
+      "range_samples": 427,
+      "range_seconds": 0.001463375,
+      "raw_batch_bytes": 222040,
+      "reference": {
+        "peak_index": 528,
+        "peak_magnitude_db": -1.77106629962e-06,
+        "phase_p99_rad": 1.68881729514e-05,
+        "phase_samples": 13,
+        "reference_peak_index": 528,
+        "relative_l2": 8.30263472691e-06
+      },
+      "schema": 1,
+      "shape": [
+        32,
+        32
+      ],
+      "trajectory_batch_bytes": 1560
+    },
+    {
+      "accumulate_seconds": 7.91e-07,
+      "backend": "host_emulation",
+      "batches": 5,
+      "case": "fft256_batch16",
+      "compressed_batch_bytes": 54656,
+      "compressed_rows_written_bytes_logical": 222040,
+      "execution_seconds": 0.0022775,
+      "fft_size": 256,
+      "file_to_image_seconds": 0.003122834,
+      "filter_bytes": 520,
+      "focus_seconds": 0.000854834,
+      "full_compressed_history_bytes": 222040,
+      "grid": {
+        "dx_m": 0.5,
+        "dy_m": 0.5,
+        "x0_m": 4592,
+        "y0_m": -8,
+        "z_m": 0
+      },
+      "hardware_performance_claim": false,
+      "image_bytes": 8192,
+      "image_sha256": "e6260d0769649c4cfbbffcb1b676a7c43c75d11072849d3db5c42ecdc143c997",
+      "input_payload_bytes": 224120,
+      "input_seconds": 6.75e-05,
+      "managed_buffer_bytes": 126600,
+      "measured_dram_bytes": null,
+      "output": {
+        "dtype": "little_endian_complex64",
+        "file": "image.c64",
+        "layout": "y_x",
+        "normalization": "chirp_energy_and_pulse_count",
+        "radiometrically_calibrated": false,
+        "units": "arbitrary_complex_reflectivity"
+      },
+      "partial_image_bytes": 8192,
+      "peak_process_rss_before_reference_bytes": 2408448,
+      "pulse_batch": 16,
+      "pulses": 65,
+      "range_samples": 427,
+      "range_seconds": 0.001342875,
+      "raw_batch_bytes": 54656,
+      "reference": {
+        "peak_index": 528,
+        "peak_magnitude_db": -1.66612977617e-07,
+        "phase_p99_rad": 1.71468752766e-05,
+        "phase_samples": 13,
+        "reference_peak_index": 528,
+        "relative_l2": 8.3185362838e-06
+      },
+      "schema": 1,
+      "shape": [
+        32,
+        32
+      ],
+      "trajectory_batch_bytes": 384
+    },
+    {
+      "accumulate_seconds": 1.458e-06,
+      "backend": "host_emulation",
+      "batches": 10,
+      "case": "fft256_batch7",
+      "compressed_batch_bytes": 23912,
+      "compressed_rows_written_bytes_logical": 222040,
+      "execution_seconds": 0.002409125,
+      "fft_size": 256,
+      "file_to_image_seconds": 0.003179292,
+      "filter_bytes": 520,
+      "focus_seconds": 0.000893499,
+      "full_compressed_history_bytes": 222040,
+      "grid": {
+        "dx_m": 0.5,
+        "dy_m": 0.5,
+        "x0_m": 4592,
+        "y0_m": -8,
+        "z_m": 0
+      },
+      "hardware_performance_claim": false,
+      "image_bytes": 8192,
+      "image_sha256": "3b71a2f129fc5a3d21467737dea9c0c6e09eaf16b4ebd5d3bf5372faa1ad100c",
+      "input_payload_bytes": 224120,
+      "input_seconds": 7.925e-05,
+      "managed_buffer_bytes": 64896,
+      "measured_dram_bytes": null,
+      "output": {
+        "dtype": "little_endian_complex64",
+        "file": "image.c64",
+        "layout": "y_x",
+        "normalization": "chirp_energy_and_pulse_count",
+        "radiometrically_calibrated": false,
+        "units": "arbitrary_complex_reflectivity"
+      },
+      "partial_image_bytes": 8192,
+      "peak_process_rss_before_reference_bytes": 2310144,
+      "pulse_batch": 7,
+      "pulses": 65,
+      "range_samples": 427,
+      "range_seconds": 0.001427999,
+      "raw_batch_bytes": 23912,
+      "reference": {
+        "peak_index": 528,
+        "peak_magnitude_db": -1.23625130692e-06,
+        "phase_p99_rad": 1.72469080202e-05,
+        "phase_samples": 13,
+        "reference_peak_index": 528,
+        "relative_l2": 8.32206387468e-06
+      },
+      "schema": 1,
+      "shape": [
+        32,
+        32
+      ],
+      "trajectory_batch_bytes": 168
+    },
+    {
+      "accumulate_seconds": 7.124e-06,
+      "backend": "host_emulation",
+      "batches": 65,
+      "case": "fft256_batch1",
+      "compressed_batch_bytes": 3416,
+      "compressed_rows_written_bytes_logical": 222040,
+      "execution_seconds": 0.002659333,
+      "fft_size": 256,
+      "file_to_image_seconds": 0.003348625,
+      "filter_bytes": 520,
+      "focus_seconds": 0.0008965,
+      "full_compressed_history_bytes": 222040,
+      "grid": {
+        "dx_m": 0.5,
+        "dy_m": 0.5,
+        "x0_m": 4592,
+        "y0_m": -8,
+        "z_m": 0
+      },
+      "hardware_performance_claim": false,
+      "image_bytes": 8192,
+      "image_sha256": "c7cbde22be41be1e081c24f18daee7a948172c8c521c7a25e7d848c411d4c2b1",
+      "input_payload_bytes": 224120,
+      "input_seconds": 0.000178919,
+      "managed_buffer_bytes": 23760,
+      "measured_dram_bytes": null,
+      "output": {
+        "dtype": "little_endian_complex64",
+        "file": "image.c64",
+        "layout": "y_x",
+        "normalization": "chirp_energy_and_pulse_count",
+        "radiometrically_calibrated": false,
+        "units": "arbitrary_complex_reflectivity"
+      },
+      "partial_image_bytes": 8192,
+      "peak_process_rss_before_reference_bytes": 2244608,
+      "pulse_batch": 1,
+      "pulses": 65,
+      "range_samples": 427,
+      "range_seconds": 0.001567744,
+      "raw_batch_bytes": 3416,
+      "reference": {
+        "peak_index": 528,
+        "peak_magnitude_db": -1.77106629962e-06,
+        "phase_p99_rad": 1.68881729514e-05,
+        "phase_samples": 13,
+        "reference_peak_index": 528,
+        "relative_l2": 8.30263472691e-06
+      },
+      "schema": 1,
+      "shape": [
+        32,
+        32
+      ],
+      "trajectory_batch_bytes": 24
+    },
+    {
+      "accumulate_seconds": 2.08e-07,
+      "backend": "host_emulation",
+      "batches": 1,
+      "case": "fft1024_batch65",
+      "compressed_batch_bytes": 222040,
+      "compressed_rows_written_bytes_logical": 222040,
+      "execution_seconds": 0.003358834,
+      "fft_size": 1024,
+      "file_to_image_seconds": 0.004036959,
+      "filter_bytes": 520,
+      "focus_seconds": 0.000893542,
+      "full_compressed_history_bytes": 222040,
+      "grid": {
+        "dx_m": 0.5,
+        "dy_m": 0.5,
+        "x0_m": 4592,
+        "y0_m": -8,
+        "z_m": 0
+      },
+      "hardware_performance_claim": false,
+      "image_bytes": 8192,
+      "image_sha256": "f97224fe8c7029a033a8994314b958c50b1c579c96feb44b43aee70eacc8ef44",
+      "input_payload_bytes": 224120,
+      "input_seconds": 5.6083e-05,
+      "managed_buffer_bytes": 462544,
+      "measured_dram_bytes": null,
+      "output": {
+        "dtype": "little_endian_complex64",
+        "file": "image.c64",
+        "layout": "y_x",
+        "normalization": "chirp_energy_and_pulse_count",
+        "radiometrically_calibrated": false,
+        "units": "arbitrary_complex_reflectivity"
+      },
+      "partial_image_bytes": 8192,
+      "peak_process_rss_before_reference_bytes": 2752512,
+      "pulse_batch": 65,
+      "pulses": 65,
+      "range_samples": 427,
+      "range_seconds": 0.0023805,
+      "raw_batch_bytes": 222040,
+      "reference": {
+        "peak_index": 528,
+        "peak_magnitude_db": -1.7710114313e-06,
+        "phase_p99_rad": 1.69052496684e-05,
+        "phase_samples": 13,
+        "reference_peak_index": 528,
+        "relative_l2": 8.30666724733e-06
+      },
+      "schema": 1,
+      "shape": [
+        32,
+        32
+      ],
+      "trajectory_batch_bytes": 1560
+    },
+    {
+      "accumulate_seconds": 9.16e-07,
+      "backend": "host_emulation",
+      "batches": 5,
+      "case": "fft1024_batch16",
+      "compressed_batch_bytes": 54656,
+      "compressed_rows_written_bytes_logical": 222040,
+      "execution_seconds": 0.003327917,
+      "fft_size": 1024,
+      "file_to_image_seconds": 0.004062166,
+      "filter_bytes": 520,
+      "focus_seconds": 0.000853583,
+      "full_compressed_history_bytes": 222040,
+      "grid": {
+        "dx_m": 0.5,
+        "dy_m": 0.5,
+        "x0_m": 4592,
+        "y0_m": -8,
+        "z_m": 0
+      },
+      "hardware_performance_claim": false,
+      "image_bytes": 8192,
+      "image_sha256": "53fbd9fa86b7e25d149a61c31c1b33e7352bea83b5952e194d189b52f9dbef4f",
+      "input_payload_bytes": 224120,
+      "input_seconds": 7.0541e-05,
+      "managed_buffer_bytes": 126600,
+      "measured_dram_bytes": null,
+      "output": {
+        "dtype": "little_endian_complex64",
+        "file": "image.c64",
+        "layout": "y_x",
+        "normalization": "chirp_energy_and_pulse_count",
+        "radiometrically_calibrated": false,
+        "units": "arbitrary_complex_reflectivity"
+      },
+      "partial_image_bytes": 8192,
+      "peak_process_rss_before_reference_bytes": 2441216,
+      "pulse_batch": 16,
+      "pulses": 65,
+      "range_samples": 427,
+      "range_seconds": 0.002391834,
+      "raw_batch_bytes": 54656,
+      "reference": {
+        "peak_index": 528,
+        "peak_magnitude_db": -1.66558109311e-07,
+        "phase_p99_rad": 1.72389331123e-05,
+        "phase_samples": 13,
+        "reference_peak_index": 528,
+        "relative_l2": 8.32270327071e-06
+      },
+      "schema": 1,
+      "shape": [
+        32,
+        32
+      ],
+      "trajectory_batch_bytes": 384
+    },
+    {
+      "accumulate_seconds": 1.833e-06,
+      "backend": "host_emulation",
+      "batches": 10,
+      "case": "fft1024_batch7",
+      "compressed_batch_bytes": 23912,
+      "compressed_rows_written_bytes_logical": 222040,
+      "execution_seconds": 0.003684875,
+      "fft_size": 1024,
+      "file_to_image_seconds": 0.004398917,
+      "filter_bytes": 520,
+      "focus_seconds": 0.000935249,
+      "full_compressed_history_bytes": 222040,
+      "grid": {
+        "dx_m": 0.5,
+        "dy_m": 0.5,
+        "x0_m": 4592,
+        "y0_m": -8,
+        "z_m": 0
+      },
+      "hardware_performance_claim": false,
+      "image_bytes": 8192,
+      "image_sha256": "c9e80cc5d6ea26f8de8c6140a29639c9ba5d7f011fc77a80677e2e1f2832a76b",
+      "input_payload_bytes": 224120,
+      "input_seconds": 8.8124e-05,
+      "managed_buffer_bytes": 64896,
+      "measured_dram_bytes": null,
+      "output": {
+        "dtype": "little_endian_complex64",
+        "file": "image.c64",
+        "layout": "y_x",
+        "normalization": "chirp_energy_and_pulse_count",
+        "radiometrically_calibrated": false,
+        "units": "arbitrary_complex_reflectivity"
+      },
+      "partial_image_bytes": 8192,
+      "peak_process_rss_before_reference_bytes": 2326528,
+      "pulse_batch": 7,
+      "pulses": 65,
+      "range_samples": 427,
+      "range_seconds": 0.002652374,
+      "raw_batch_bytes": 23912,
+      "reference": {
+        "peak_index": 528,
+        "peak_magnitude_db": -7.0137725701e-07,
+        "phase_p99_rad": 1.72953072693e-05,
+        "phase_samples": 13,
+        "reference_peak_index": 528,
+        "relative_l2": 8.31480083702e-06
+      },
+      "schema": 1,
+      "shape": [
+        32,
+        32
+      ],
+      "trajectory_batch_bytes": 168
+    },
+    {
+      "accumulate_seconds": 8.582e-06,
+      "backend": "host_emulation",
+      "batches": 65,
+      "case": "fft1024_batch1",
+      "compressed_batch_bytes": 3416,
+      "compressed_rows_written_bytes_logical": 222040,
+      "execution_seconds": 0.00471125,
+      "fft_size": 1024,
+      "file_to_image_seconds": 0.005444833,
+      "filter_bytes": 520,
+      "focus_seconds": 0.000934167,
+      "full_compressed_history_bytes": 222040,
+      "grid": {
+        "dx_m": 0.5,
+        "dy_m": 0.5,
+        "x0_m": 4592,
+        "y0_m": -8,
+        "z_m": 0
+      },
+      "hardware_performance_claim": false,
+      "image_bytes": 8192,
+      "image_sha256": "f97224fe8c7029a033a8994314b958c50b1c579c96feb44b43aee70eacc8ef44",
+      "input_payload_bytes": 224120,
+      "input_seconds": 0.00020046,
+      "managed_buffer_bytes": 23760,
+      "measured_dram_bytes": null,
+      "output": {
+        "dtype": "little_endian_complex64",
+        "file": "image.c64",
+        "layout": "y_x",
+        "normalization": "chirp_energy_and_pulse_count",
+        "radiometrically_calibrated": false,
+        "units": "arbitrary_complex_reflectivity"
+      },
+      "partial_image_bytes": 8192,
+      "peak_process_rss_before_reference_bytes": 2277376,
+      "pulse_batch": 1,
+      "pulses": 65,
+      "range_samples": 427,
+      "range_seconds": 0.003559418,
+      "raw_batch_bytes": 3416,
+      "reference": {
+        "peak_index": 528,
+        "peak_magnitude_db": -1.7710114313e-06,
+        "phase_p99_rad": 1.69052496684e-05,
+        "phase_samples": 13,
+        "reference_peak_index": 528,
+        "relative_l2": 8.30666724733e-06
+      },
+      "schema": 1,
+      "shape": [
+        32,
+        32
+      ],
+      "trajectory_batch_bytes": 24
+    }
+  ],
+  "scope": "Synthetic raw-echo-to-complex-image integration; host emulation, not accelerator performance",
+  "source_sha256": {
+    "CMakeLists.txt": "8ea7102d9a4ef33e99a270a1264137f5884a34bc8b7e8df46116212d78da22e0",
+    "src/backprojection/include/tcsar/backprojection.h": "d95a89f1a6f0674ff6dd866ff7b53e1e449fd8b004e4def545469a1a17d8a031",
+    "src/backprojection/include/tcsar/butterfly.h": "d60a0434d31873605126f56ecd91e1b7768e6eb00408ea28af7a6532a39cac3a",
+    "src/execution/include/tcsar/execution/contract.h": "76c45aefad2234926ab521cf00052ed2a657abbe5ddb2c12cc150ee733721d69",
+    "src/execution/include/tcsar/execution/fixture.h": "66fa2443aa9ef38a1c86bf6f4c4f65d774a99510a46c3d371d20c506099c4f60",
+    "src/execution/include/tcsar/execution/host.h": "3629ec3ee43cf7afd2758178172c00df3dd857e0270a820d3e85d9c9bb012a76",
+    "src/execution/include/tcsar/execution/io.h": "26c824fda3d828ec2f6505d720dc640daa3c0619b5b4e9bb5dd58967eb6165f0",
+    "src/execution/include/tcsar/execution/reference.h": "273215c9d7c0cce6b99981b49bed208f764cb099380e47d8b44ec348530cd89d",
+    "src/execution/tests/host_test.cpp": "c8c6e766a9bc55cfec766a0cc89d52eb823ff887d27fc095e6579f503e7bdacb",
+    "src/execution/tools/run_host.cpp": "a98d34761fab3ad418eb10b147bd0ba8d47254f5da35183758e82b64a298d14a",
+    "src/k3_fastconv/include/tcsar/fastconv.h": "ec498a4f61f82445f806d78e8f2eaa7bd52acccf760e95d0760bef345fd302e2",
+    "src/k3_fastconv/include/tcsar/fastconv_host.h": "ff1f2fe185c3c4dcfba72a04f7beb3e9ce46994a5c503185af115822e3e87661",
+    "tccore/include/tccore/complex.h": "da032b25eba8811ad817a0b546a6f2b944fe8db54e8a01523bb747bcc957e466",
+    "tccore/include/tccore/config.h": "5545fa77a076f50b1340c7657ba3b26582555ff8d71f8916b555b470b502094e",
+    "tccore/include/tccore/half.h": "bb4d7e1a1f33b453312502fef5087b3862fab68857d205579ff749db3b4f3a04",
+    "tccore/include/tccore/mma.h": "5e9e98aad195c24d99c40113e7901fb7c5743ecef85b185ebfc6c09a89f12ea3",
+    "tccore/include/tccore/wave.h": "b928cad580ed2c485e4ab82b8d3c26830b1af4222331fed649782eaee926bbe7",
+    "tcfft/include/tcfft/detail/matrix.h": "b0563546e3c0cafc923b3088280f56bb525ff07a8a15cfdb9a7ad8aeecdfdc34",
+    "tcfft/include/tcfft/detail/stockham.h": "6e33db31af0f273cea22ac91a787a9accde3a0736f6fceabcdae943e7042e005",
+    "tcfft/include/tcfft/host.h": "f3818d789c04ab8ebb90b2610c51485c67da11f8d2d233cee83fa1fb640dc734",
+    "tcfft/include/tcfft/launch.h": "4827874b7d8597da104946cd4e3270398be65baecf90c595e797bb0d21e83274",
+    "tcfft/include/tcfft/tcfft.h": "60ccc625085ff2ca52308bc7dc6d0f28e96f991fe440f185e39c73703389e451",
+    "tools/run_execution_host.py": "acac91a2915923727fd9552c1121fcee5f5f06aca6ccd3867ed30b629efa9d97"
+  }
+}

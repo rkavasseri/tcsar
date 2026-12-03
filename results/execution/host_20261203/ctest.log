@@ -1,0 +1,870 @@
+Start testing: Dec 03 14:46 CST
+----------------------------------------------------------
+5/8 Testing: rda_host_accuracy
+5/8 Test: rda_host_accuracy
+Command: "/private/tmp/tcsar-execution-architecture/build/src/rda_azimuth/rda_host_test"
+Directory: /private/tmp/tcsar-execution-architecture/build/src/rda_azimuth
+"rda_host_accuracy" start time: Dec 03 14:46 CST
+Output:
+----------------------------------------------------------
+ok   n_az=2048 n_rg=128 fp32     rel_l2=1.27e-07 (<= 1.0e-06) rel_max=3.25e-08 peaks [40,1024]|15.2 [70,900]|6.93 [101,1150]|3.22
+ok   n_az=2048 n_rg=128 fp16x3   rel_l2=1.55e-07 (<= 1.0e-06) rel_max=4.49e-08 peaks [40,1024]|15.2 [70,900]|6.93 [101,1150]|3.22
+ok   n_az=4096 n_rg=128 fp32     rel_l2=1.33e-07 (<= 1.0e-06) rel_max=4.48e-08 peaks [40,1024]|15.2 [70,900]|6.93 [101,1150]|3.23
+ok   n_az=2048 n_rg=160 fp32     rel_l2=1.27e-07 (<= 1.0e-06) rel_max=3.28e-08 peaks [40,1024]|15.2 [70,900]|6.93 [121,1150]|3.23
+ok   n_az=4096 n_rg=160 fp32     rel_l2=1.32e-07 (<= 1.0e-06) rel_max=4.48e-08 peaks [40,1024]|15.2 [70,900]|6.93 [121,1150]|3.23
+5 / 5 passed
+<end of output>
+Test time =   0.51 sec
+----------------------------------------------------------
+Test Passed.
+"rda_host_accuracy" end time: Dec 03 14:46 CST
+"rda_host_accuracy" time elapsed: 00:00:00
+----------------------------------------------------------
+
+1/8 Testing: host_accuracy
+1/8 Test: host_accuracy
+Command: "/private/tmp/tcsar-execution-architecture/build/tcfft/tcfft_host_test"
+Directory: /private/tmp/tcsar-execution-architecture/build/tcfft
+"host_accuracy" start time: Dec 03 14:46 CST
+Output:
+----------------------------------------------------------
+fp32     16 fwd  ept=8  rel_l2=9.75e-08 (0.204 eps*lgN) rel_max=1.42e-07 (0.298 eps*lgN) phase_max=4.60e-07 phase_rms=1.23e-07
+fp32     32 fwd  ept=8  rel_l2=9.28e-08 (0.156 eps*lgN) rel_max=1.08e-07 (0.181 eps*lgN) phase_max=2.40e-06 phase_rms=4.28e-07
+fp32     64 fwd  ept=8  rel_l2=9.53e-08 (0.133 eps*lgN) rel_max=1.22e-07 (0.170 eps*lgN) phase_max=1.42e-06 phase_rms=2.53e-07
+fp32    128 fwd  ept=8  rel_l2=9.90e-08 (0.119 eps*lgN) rel_max=1.55e-07 (0.185 eps*lgN) phase_max=1.77e-06 phase_rms=4.17e-07
+fp32    256 fwd  ept=8  rel_l2=1.07e-07 (0.112 eps*lgN) rel_max=1.83e-07 (0.192 eps*lgN) phase_max=7.58e-06 phase_rms=6.93e-07
+fp32    512 fwd  ept=8  rel_l2=1.06e-07 (0.099 eps*lgN) rel_max=1.53e-07 (0.143 eps*lgN) phase_max=3.05e-05 phase_rms=1.36e-06
+fp32   1024 fwd  ept=8  rel_l2=1.10e-07 (0.093 eps*lgN) rel_max=1.43e-07 (0.120 eps*lgN) phase_max=9.11e-06 phase_rms=1.64e-06
+fp32   2048 fwd  ept=8  rel_l2=1.15e-07 (0.088 eps*lgN) rel_max=1.85e-07 (0.141 eps*lgN) phase_max=2.13e-05 phase_rms=2.41e-06
+fp32   4096 fwd  ept=8  rel_l2=1.22e-07 (0.085 eps*lgN) rel_max=2.16e-07 (0.151 eps*lgN) phase_max=2.53e-05 phase_rms=3.69e-06
+fp32     16 inv  ept=8  rel_l2=9.75e-08 (0.204 eps*lgN) rel_max=1.42e-07 (0.298 eps*lgN) phase_max=4.60e-07 phase_rms=1.23e-07
+fp32     32 inv  ept=8  rel_l2=9.28e-08 (0.156 eps*lgN) rel_max=1.08e-07 (0.181 eps*lgN) phase_max=2.40e-06 phase_rms=4.28e-07
+fp32     64 inv  ept=8  rel_l2=9.53e-08 (0.133 eps*lgN) rel_max=1.22e-07 (0.170 eps*lgN) phase_max=1.42e-06 phase_rms=2.53e-07
+fp32    128 inv  ept=8  rel_l2=9.90e-08 (0.119 eps*lgN) rel_max=1.55e-07 (0.185 eps*lgN) phase_max=1.77e-06 phase_rms=4.17e-07
+fp32    256 inv  ept=8  rel_l2=1.07e-07 (0.112 eps*lgN) rel_max=1.83e-07 (0.192 eps*lgN) phase_max=7.58e-06 phase_rms=6.93e-07
+fp32    512 inv  ept=8  rel_l2=1.06e-07 (0.099 eps*lgN) rel_max=1.53e-07 (0.143 eps*lgN) phase_max=3.05e-05 phase_rms=1.36e-06
+fp32   1024 inv  ept=8  rel_l2=1.10e-07 (0.093 eps*lgN) rel_max=1.43e-07 (0.120 eps*lgN) phase_max=9.11e-06 phase_rms=1.64e-06
+fp32   2048 inv  ept=8  rel_l2=1.15e-07 (0.088 eps*lgN) rel_max=1.85e-07 (0.141 eps*lgN) phase_max=2.13e-05 phase_rms=2.41e-06
+fp32   4096 inv  ept=8  rel_l2=1.22e-07 (0.085 eps*lgN) rel_max=2.16e-07 (0.151 eps*lgN) phase_max=2.53e-05 phase_rms=3.69e-06
+fp64     16 fwd  ept=8  rel_l2=1.75e-16 (0.197 eps*lgN) rel_max=3.02e-16 (0.340 eps*lgN) phase_max=9.62e-16 phase_rms=2.86e-16
+fp64     32 fwd  ept=8  rel_l2=2.28e-16 (0.205 eps*lgN) rel_max=3.64e-16 (0.328 eps*lgN) phase_max=7.34e-15 phase_rms=1.32e-15
+fp64     64 fwd  ept=8  rel_l2=2.75e-16 (0.206 eps*lgN) rel_max=5.14e-16 (0.385 eps*lgN) phase_max=4.72e-15 phase_rms=7.89e-16
+fp64    128 fwd  ept=8  rel_l2=4.21e-16 (0.271 eps*lgN) rel_max=4.11e-16 (0.264 eps*lgN) phase_max=7.46e-15 phase_rms=1.14e-15
+fp64    256 fwd  ept=8  rel_l2=4.20e-16 (0.236 eps*lgN) rel_max=5.40e-16 (0.304 eps*lgN) phase_max=1.44e-14 phase_rms=1.89e-15
+fp64    512 fwd  ept=8  rel_l2=4.13e-16 (0.206 eps*lgN) rel_max=6.55e-16 (0.328 eps*lgN) phase_max=2.77e-14 phase_rms=2.94e-15
+fp64   1024 fwd  ept=8  rel_l2=3.84e-16 (0.173 eps*lgN) rel_max=5.98e-16 (0.269 eps*lgN) phase_max=2.76e-14 phase_rms=4.64e-15
+fp64   2048 fwd  ept=8  rel_l2=4.41e-16 (0.181 eps*lgN) rel_max=7.57e-16 (0.310 eps*lgN) phase_max=5.45e-14 phase_rms=6.57e-15
+fp64   4096 fwd  ept=8  rel_l2=4.81e-16 (0.180 eps*lgN) rel_max=9.36e-16 (0.351 eps*lgN) phase_max=6.61e-14 phase_rms=9.67e-15
+fp64     16 inv  ept=8  rel_l2=1.59e-16 (0.179 eps*lgN) rel_max=2.55e-16 (0.287 eps*lgN) phase_max=8.81e-16 phase_rms=2.65e-16
+fp64     32 inv  ept=8  rel_l2=3.08e-16 (0.278 eps*lgN) rel_max=3.83e-16 (0.345 eps*lgN) phase_max=7.01e-15 phase_rms=1.25e-15
+fp64     64 inv  ept=8  rel_l2=3.17e-16 (0.238 eps*lgN) rel_max=4.25e-16 (0.319 eps*lgN) phase_max=3.73e-15 phase_rms=9.96e-16
+fp64    128 inv  ept=8  rel_l2=3.78e-16 (0.243 eps*lgN) rel_max=6.85e-16 (0.441 eps*lgN) phase_max=1.06e-14 phase_rms=1.16e-15
+fp64    256 inv  ept=8  rel_l2=3.91e-16 (0.220 eps*lgN) rel_max=4.64e-16 (0.261 eps*lgN) phase_max=1.66e-14 phase_rms=1.80e-15
+fp64    512 inv  ept=8  rel_l2=4.00e-16 (0.200 eps*lgN) rel_max=5.07e-16 (0.254 eps*lgN) phase_max=3.09e-14 phase_rms=2.96e-15
+fp64   1024 inv  ept=8  rel_l2=3.59e-16 (0.162 eps*lgN) rel_max=5.98e-16 (0.269 eps*lgN) phase_max=2.41e-14 phase_rms=4.52e-15
+fp64   2048 inv  ept=8  rel_l2=3.96e-16 (0.162 eps*lgN) rel_max=7.38e-16 (0.302 eps*lgN) phase_max=4.60e-14 phase_rms=6.97e-15
+fp64   4096 inv  ept=8  rel_l2=3.86e-16 (0.145 eps*lgN) rel_max=7.20e-16 (0.270 eps*lgN) phase_max=6.89e-14 phase_rms=9.50e-15
+all host checks passed
+<end of output>
+Test time =   0.60 sec
+----------------------------------------------------------
+Test Passed.
+"host_accuracy" end time: Dec 03 14:46 CST
+"host_accuracy" time elapsed: 00:00:00
+----------------------------------------------------------
+
+4/8 Testing: k3_host_accuracy
+4/8 Test: k3_host_accuracy
+Command: "/private/tmp/tcsar-execution-architecture/build/src/k3_fastconv/k3_host_test"
+Directory: /private/tmp/tcsar-execution-architecture/build/src/k3_fastconv
+"k3_host_accuracy" start time: Dec 03 14:46 CST
+Output:
+----------------------------------------------------------
+ok   full_L100      N=1024 fp32   rel_l2=1.74e-07 (bound 1.59e-06) peaks=ok
+ok   full_L100      N=1024 fp16x3 rel_l2=2.27e-07 (bound 1.59e-06) peaks=ok
+ok   matched_L513   N=1024 fp32   rel_l2=1.86e-07 (bound 1.59e-06) peaks=ok
+ok   matched_L513   N=2048 fp16x3 rel_l2=2.49e-07 (bound 1.71e-06) peaks=ok
+ok   matched_L513   N=4096 fp16   rel_l2=4.74e-04 (bound 2.93e-03) peaks=ok
+ok   matched_L2048  N=4096 fp32   rel_l2=2.03e-07 (bound 1.83e-06) peaks=ok
+ok   matched_L2048  N=4096 fp16x3 rel_l2=2.92e-07 (bound 1.83e-06) peaks=ok
+all K3 host checks passed
+<end of output>
+Test time =   0.10 sec
+----------------------------------------------------------
+Test Passed.
+"k3_host_accuracy" end time: Dec 03 14:46 CST
+"k3_host_accuracy" time elapsed: 00:00:00
+----------------------------------------------------------
+
+6/8 Testing: bp_host_accuracy
+6/8 Test: bp_host_accuracy
+Command: "/private/tmp/tcsar-execution-architecture/build/src/backprojection/bp_host_test"
+Directory: /private/tmp/tcsar-execution-architecture/build/src/backprojection
+"bp_host_accuracy" start time: Dec 03 14:46 CST
+Output:
+----------------------------------------------------------
+scene: 512 pulses, 228 range samples, image 96x96, window half 23 samples
+ok   naive (fp64 geometry)        rel_l2=3.99e-07 (<= 2.0e-06) peaks [20,20]|505 [48,48]|151 [75,30]|49.7 [30,70]|255 [70,76]|100
+ok   tiled (fp32 differential)    rel_l2=2.38e-06 (<= 5.5e-06) peaks [20,20]|505 [48,48]|151 [75,30]|49.7 [30,70]|255 [70,76]|100
+2 / 2 passed
+<end of output>
+Test time =   0.15 sec
+----------------------------------------------------------
+Test Passed.
+"bp_host_accuracy" end time: Dec 03 14:46 CST
+"bp_host_accuracy" time elapsed: 00:00:00
+----------------------------------------------------------
+
+2/8 Testing: host_matrix_accuracy
+2/8 Test: host_matrix_accuracy
+Command: "/private/tmp/tcsar-execution-architecture/build/tcfft/tcfft_host_matrix_test"
+Directory: /private/tmp/tcsar-execution-architecture/build/tcfft
+"host_matrix_accuracy" start time: Dec 03 14:46 CST
+Output:
+----------------------------------------------------------
+fp16x3   256 fwd rel_l2=1.89e-07 (0.198 u*lgN) rel_max=1.89e-07 (0.199 u*lgN) phase_max=1.74e-05 phase_rms=1.10e-06
+fp16x3   512 fwd rel_l2=1.92e-07 (0.179 u*lgN) rel_max=2.28e-07 (0.212 u*lgN) phase_max=2.02e-05 phase_rms=1.20e-06
+fp16x3  1024 fwd rel_l2=1.93e-07 (0.162 u*lgN) rel_max=1.94e-07 (0.162 u*lgN) phase_max=1.15e-05 phase_rms=1.82e-06
+fp16x3  2048 fwd rel_l2=2.03e-07 (0.155 u*lgN) rel_max=2.60e-07 (0.198 u*lgN) phase_max=2.04e-05 phase_rms=2.56e-06
+fp16x3  4096 fwd rel_l2=2.14e-07 (0.150 u*lgN) rel_max=2.41e-07 (0.168 u*lgN) phase_max=4.76e-05 phase_rms=5.04e-06
+fp16x3   256 inv rel_l2=1.91e-07 (0.200 u*lgN) rel_max=2.22e-07 (0.233 u*lgN) phase_max=1.08e-05 phase_rms=7.14e-07
+fp16x3   512 inv rel_l2=2.01e-07 (0.187 u*lgN) rel_max=1.99e-07 (0.186 u*lgN) phase_max=1.94e-05 phase_rms=1.18e-06
+fp16x3  1024 inv rel_l2=1.90e-07 (0.160 u*lgN) rel_max=1.97e-07 (0.166 u*lgN) phase_max=1.53e-05 phase_rms=1.76e-06
+fp16x3  2048 inv rel_l2=2.05e-07 (0.156 u*lgN) rel_max=2.24e-07 (0.171 u*lgN) phase_max=1.95e-05 phase_rms=2.47e-06
+fp16x3  4096 inv rel_l2=2.17e-07 (0.152 u*lgN) rel_max=2.80e-07 (0.196 u*lgN) phase_max=6.32e-05 phase_rms=5.00e-06
+bf16x3   256 fwd rel_l2=4.87e-06 (0.040 u*lgN) rel_max=6.22e-06 (0.051 u*lgN) phase_max=1.45e-04 phase_rms=3.33e-05
+bf16x3   512 fwd rel_l2=4.70e-06 (0.034 u*lgN) rel_max=6.06e-06 (0.044 u*lgN) phase_max=8.79e-04 phase_rms=4.10e-05
+bf16x3  1024 fwd rel_l2=4.59e-06 (0.030 u*lgN) rel_max=5.65e-06 (0.037 u*lgN) phase_max=3.18e-04 phase_rms=5.90e-05
+bf16x3  2048 fwd rel_l2=5.00e-06 (0.030 u*lgN) rel_max=6.74e-06 (0.040 u*lgN) phase_max=6.70e-04 phase_rms=9.13e-05
+bf16x3  4096 fwd rel_l2=5.80e-06 (0.032 u*lgN) rel_max=1.20e-05 (0.066 u*lgN) phase_max=1.17e-03 phase_rms=1.62e-04
+bf16x3   256 inv rel_l2=4.98e-06 (0.041 u*lgN) rel_max=6.64e-06 (0.054 u*lgN) phase_max=1.68e-04 phase_rms=3.46e-05
+bf16x3   512 inv rel_l2=4.71e-06 (0.034 u*lgN) rel_max=5.95e-06 (0.043 u*lgN) phase_max=3.19e-04 phase_rms=4.01e-05
+bf16x3  1024 inv rel_l2=4.49e-06 (0.029 u*lgN) rel_max=6.83e-06 (0.045 u*lgN) phase_max=3.71e-04 phase_rms=5.66e-05
+bf16x3  2048 inv rel_l2=4.50e-06 (0.027 u*lgN) rel_max=7.13e-06 (0.042 u*lgN) phase_max=5.12e-04 phase_rms=8.26e-05
+bf16x3  4096 inv rel_l2=5.47e-06 (0.030 u*lgN) rel_max=9.18e-06 (0.050 u*lgN) phase_max=2.43e-03 phase_rms=1.57e-04
+fp16     256 fwd rel_l2=3.51e-04 (0.090 u*lgN) rel_max=4.15e-04 (0.106 u*lgN) phase_max=1.91e-02 phase_rms=2.22e-03
+fp16     512 fwd rel_l2=3.27e-04 (0.074 u*lgN) rel_max=3.91e-04 (0.089 u*lgN) phase_max=2.08e-02 phase_rms=3.12e-03
+fp16    1024 fwd rel_l2=3.32e-04 (0.068 u*lgN) rel_max=5.00e-04 (0.102 u*lgN) phase_max=2.16e-02 phase_rms=4.43e-03
+fp16    2048 fwd rel_l2=3.27e-04 (0.061 u*lgN) rel_max=4.71e-04 (0.088 u*lgN) phase_max=3.95e-02 phase_rms=6.35e-03
+fp16    4096 fwd rel_l2=4.05e-04 (0.069 u*lgN) rel_max=6.85e-04 (0.117 u*lgN) phase_max=6.56e-02 phase_rms=1.11e-02
+bf16     256 fwd rel_l2=3.00e-03 (0.096 u*lgN) rel_max=3.28e-03 (0.105 u*lgN) phase_max=8.59e-02 phase_rms=1.89e-02
+bf16     512 fwd rel_l2=3.23e-03 (0.092 u*lgN) rel_max=3.79e-03 (0.108 u*lgN) phase_max=3.16e-01 phase_rms=2.68e-02
+bf16    1024 fwd rel_l2=3.07e-03 (0.079 u*lgN) rel_max=4.10e-03 (0.105 u*lgN) phase_max=2.60e-01 phase_rms=3.61e-02
+bf16    2048 fwd rel_l2=3.04e-03 (0.071 u*lgN) rel_max=5.51e-03 (0.128 u*lgN) phase_max=3.38e-01 phase_rms=5.06e-02
+bf16    4096 fwd rel_l2=3.80e-03 (0.081 u*lgN) rel_max=6.40e-03 (0.136 u*lgN) phase_max=7.29e-01 phase_rms=9.99e-02
+all matrix host checks passed
+<end of output>
+Test time =   0.17 sec
+----------------------------------------------------------
+Test Passed.
+"host_matrix_accuracy" end time: Dec 03 14:46 CST
+"host_matrix_accuracy" time elapsed: 00:00:00
+----------------------------------------------------------
+
+8/8 Testing: execution_raw_to_complex
+8/8 Test: execution_raw_to_complex
+Command: "/private/tmp/tcsar-execution-architecture/build/src/execution/sar_execution_test"
+Directory: /private/tmp/tcsar-execution-architecture/build/src/execution
+"execution_raw_to_complex" start time: Dec 03 14:46 CST
+Output:
+----------------------------------------------------------
+raw_to_complex multiple=0 fft=256 batch=1 l2=1.15339e-05 phase99=1.75461e-05
+raw_to_complex multiple=0 fft=256 batch=7 l2=1.15365e-05 phase99=1.77517e-05
+raw_to_complex multiple=0 fft=256 batch=16 l2=1.15414e-05 phase99=1.74151e-05
+raw_to_complex multiple=0 fft=256 batch=33 l2=1.15339e-05 phase99=1.75461e-05
+raw_to_complex multiple=0 fft=256 batch=99 l2=1.15339e-05 phase99=1.75461e-05
+raw_to_complex multiple=0 fft=1024 batch=1 l2=1.15324e-05 phase99=1.75544e-05
+raw_to_complex multiple=0 fft=1024 batch=7 l2=1.15344e-05 phase99=1.77525e-05
+raw_to_complex multiple=0 fft=1024 batch=16 l2=1.15371e-05 phase99=1.74227e-05
+raw_to_complex multiple=0 fft=1024 batch=33 l2=1.15324e-05 phase99=1.75544e-05
+raw_to_complex multiple=0 fft=1024 batch=99 l2=1.15324e-05 phase99=1.75544e-05
+raw_to_complex multiple=1 fft=256 batch=1 l2=1.13192e-05 phase99=1.71826e-05
+raw_to_complex multiple=1 fft=256 batch=7 l2=1.13276e-05 phase99=1.75529e-05
+raw_to_complex multiple=1 fft=256 batch=16 l2=1.13424e-05 phase99=1.7513e-05
+raw_to_complex multiple=1 fft=256 batch=33 l2=1.13192e-05 phase99=1.71826e-05
+raw_to_complex multiple=1 fft=256 batch=99 l2=1.13192e-05 phase99=1.71826e-05
+raw_to_complex multiple=1 fft=1024 batch=1 l2=1.13125e-05 phase99=1.71435e-05
+raw_to_complex multiple=1 fft=1024 batch=7 l2=1.13244e-05 phase99=1.75521e-05
+raw_to_complex multiple=1 fft=1024 batch=16 l2=1.13342e-05 phase99=1.75113e-05
+raw_to_complex multiple=1 fft=1024 batch=33 l2=1.13125e-05 phase99=1.71435e-05
+raw_to_complex multiple=1 fft=1024 batch=99 l2=1.13125e-05 phase99=1.71435e-05
+124 execution checks passed
+<end of output>
+Test time =   0.24 sec
+----------------------------------------------------------
+Test Passed.
+"execution_raw_to_complex" end time: Dec 03 14:46 CST
+"execution_raw_to_complex" time elapsed: 00:00:00
+----------------------------------------------------------
+
+7/8 Testing: k4_butterfly_host
+7/8 Test: k4_butterfly_host
+Command: "/private/tmp/tcsar-execution-architecture/build/src/backprojection/k4_host_test"
+Directory: /private/tmp/tcsar-execution-architecture/build/src/backprojection
+"k4_butterfly_host" start time: Dec 03 14:46 CST
+Output:
+----------------------------------------------------------
+ok   k4 host/fp64ph   n=64   L=6  q=4 r=16 rel_l2=5.39e-04 (k4.0 5.39e-04, ratio 1.00 <= 2) -65.4 dB arith 3.0e-07 focus 3/3
+ok   k4 host/offph    n=64   L=6  q=4 r=16 rel_l2=5.33e-04 (k4.0 5.39e-04, ratio 0.99 <= 2) -65.5 dB arith 3.6e-05 focus 3/3
+ok   k4 host/fp64ph   n=64   L=5  q=5 r=25 rel_l2=8.45e-04 (k4.0 8.45e-04, ratio 1.00 <= 2) -61.5 dB arith 4.4e-07 focus 3/3
+ok   k4 host/offph    n=64   L=5  q=5 r=25 rel_l2=8.44e-04 (k4.0 8.45e-04, ratio 1.00 <= 2) -61.5 dB arith 2.1e-05 focus 3/3
+ok   k4 host/fp64ph   n=64   L=5  q=6 r=36 rel_l2=1.09e-04 (k4.0 1.09e-04, ratio 1.00 <= 2) -79.3 dB arith 3.3e-07 focus 3/3
+ok   k4 host/offph    n=64   L=5  q=6 r=36 rel_l2=1.08e-04 (k4.0 1.09e-04, ratio 0.99 <= 2) -79.3 dB arith 1.4e-05 focus 3/3
+ok   k4 host/fp64ph   n=128  L=7  q=4 r=16 rel_l2=5.65e-04 (k4.0 5.65e-04, ratio 1.00 <= 2) -65.0 dB arith 3.2e-07 focus 3/3
+ok   k4 host/offph    n=128  L=7  q=4 r=16 rel_l2=5.62e-04 (k4.0 5.65e-04, ratio 1.00 <= 2) -65.0 dB arith 1.8e-05 focus 3/3
+ok   k4 host/fp64ph   n=128  L=6  q=5 r=25 rel_l2=1.09e-03 (k4.0 1.09e-03, ratio 1.00 <= 2) -59.3 dB arith 4.6e-07 focus 3/3
+ok   k4 host/offph    n=128  L=6  q=5 r=25 rel_l2=1.09e-03 (k4.0 1.09e-03, ratio 1.00 <= 2) -59.3 dB arith 4.4e-05 focus 3/3
+ok   k4 host/fp64ph   n=128  L=6  q=6 r=36 rel_l2=1.38e-04 (k4.0 1.38e-04, ratio 1.00 <= 2) -77.2 dB arith 4.2e-07 focus 3/3
+ok   k4 host/offph    n=128  L=6  q=6 r=36 rel_l2=1.41e-04 (k4.0 1.38e-04, ratio 1.02 <= 2) -77.0 dB arith 2.0e-05 focus 3/3
+12 / 12 passed
+<end of output>
+Test time =   4.04 sec
+----------------------------------------------------------
+Test Passed.
+"k4_butterfly_host" end time: Dec 03 14:46 CST
+"k4_butterfly_host" time elapsed: 00:00:04
+----------------------------------------------------------
+
+3/8 Testing: tceig_host_accuracy
+3/8 Test: tceig_host_accuracy
+Command: "/private/tmp/tcsar-execution-architecture/build/tceig/tceig_host_test"
+Directory: /private/tmp/tcsar-execution-architecture/build/tceig
+"tceig_host_accuracy" start time: Dec 03 14:46 CST
+Output:
+----------------------------------------------------------
+ok   N=8 K=1 P=1 g0=.9 ginf=.2 tau=8 W=36 coh #0        it=  6 C=2.3e-07 dlam=1.4e-07 sin=5.8e-08 (<= 1.4e-05) res=1.6e-07 dphi=9.6e-08 e2e=1.0e-07 (<= 1.4e-05)
+ok   N=8 K=1 P=1 g0=.9 ginf=.2 tau=8 W=36 coh 40dB #1   it=  6 C=1.8e-07 dlam=1.0e-07 sin=3.8e-07 (<= 1.5e-05) res=3.8e-07 dphi=1.2e-06 e2e=3.8e-07 (<= 1.5e-05)
+ok   N=8 K=1 P=1 g0=.7 ginf=.05 tau=3 W=36 coh #0       it=  8 C=2.4e-07 dlam=1.1e-07 sin=8.9e-07 (<= 1.8e-05) res=7.8e-07 dphi=9.2e-07 e2e=9.2e-07 (<= 1.9e-05)
+ok   N=8 K=1 P=1 g0=.7 ginf=.05 tau=3 W=36 coh 40dB #1  it=  8 C=1.2e-07 dlam=1.3e-07 sin=2.3e-07 (<= 2.0e-05) res=2.4e-07 dphi=6.1e-07 e2e=2.4e-07 (<= 2.1e-05)
+ok   N=8 K=1 P=1 g0=.5 ginf=0 tau=2 W=32 coh #0         it= 10 C=1.2e-07 dlam=4.9e-09 sin=5.8e-07 (<= 2.8e-05) res=4.5e-07 dphi=1.2e-06 e2e=5.9e-07 (<= 3.0e-05)
+ok   N=8 K=1 P=1 g0=.5 ginf=0 tau=2 W=32 coh 40dB #1    it= 12 C=1.2e-07 dlam=1.3e-07 sin=1.7e-06 (<= 7.3e-05) res=1.2e-06 dphi=3.4e-06 e2e=1.7e-06 (<= 7.9e-05)
+ok   N=8 K=1 P=1 g0=.9 ginf=.3 tau=10 W=36 cov #0       it=  6 C=2.4e-07 dlam=4.2e-08 sin=7.3e-08 (<= 1.3e-05) res=9.2e-08 dphi=7.3e-08 e2e=9.7e-08 (<= 1.3e-05)
+ok   N=8 K=1 P=1 g0=.9 ginf=.3 tau=10 W=36 cov 40dB #1  it=  4 C=4.6e-08 dlam=6.3e-08 sin=1.1e-07 (<= 1.2e-05) res=1.2e-07 dphi=1.8e-07 e2e=1.1e-07 (<= 1.3e-05)
+ok   N=8 K=1 P=1 rank-deficient W<N W=5 cov #0          it=  4 C=2.2e-07 dlam=1.6e-07 sin=2.0e-06 (<= 1.4e-05) res=2.0e-06 dphi=2.8e-06 e2e=2.0e-06 (<= 1.4e-05)
+ok   N=8 K=1 P=1 rank-deficient W<N W=5 cov 40dB #1     it=  4 C=4.0e-08 dlam=7.3e-08 sin=4.2e-08 (<= 1.3e-05) res=9.1e-08 dphi=3.6e-07 e2e=5.4e-08 (<= 1.4e-05)
+ok   N=8 K=1 P=1 spectrum geometric 0.7^i #0            it= 10 C=0.0e+00 dlam=2.5e-07 sin=1.5e-06 (<= 3.8e-05) res=1.2e-06 dphi=9.0e-06
+ok   N=8 K=1 P=1 spectrum geometric 0.7^i #1            it= 10 C=0.0e+00 dlam=2.2e-07 sin=2.1e-06 (<= 3.8e-05) res=1.6e-06 dphi=2.4e-06
+ok   N=8 K=1 P=1 spectrum K-separated + cluster #0      it=  8 C=0.0e+00 dlam=1.8e-07 sin=1.9e-07 (<= 1.3e-05) res=2.5e-07 dphi=3.1e-07
+ok   N=8 K=1 P=1 spectrum K-separated + cluster #1      it=  8 C=0.0e+00 dlam=5.0e-09 sin=1.3e-07 (<= 1.3e-05) res=1.2e-07 dphi=5.0e-07
+ok   N=8 K=1 P=1 spectrum rank K+1 #0                   it=  2 C=0.0e+00 dlam=1.9e-07 sin=1.9e-07 (<= 5.7e-05) res=2.0e-07 dphi=5.2e-07
+ok   N=8 K=1 P=1 spectrum rank K+1 #1                   it=  2 C=0.0e+00 dlam=1.2e-09 sin=2.4e-07 (<= 5.7e-05) res=1.1e-07 dphi=5.2e-07
+ok   N=16 K=1 P=1 g0=.9 ginf=.2 tau=8 W=52 coh #0       it=  6 C=2.4e-07 dlam=7.4e-08 sin=1.1e-07 (<= 2.1e-05) res=1.3e-07 dphi=1.8e-07 e2e=9.1e-08 (<= 2.2e-05)
+ok   N=16 K=1 P=1 g0=.9 ginf=.2 tau=8 W=52 coh 40dB #1  it=  6 C=2.8e-07 dlam=5.8e-08 sin=9.7e-07 (<= 2.1e-05) res=9.2e-07 dphi=2.0e-06 e2e=9.8e-07 (<= 2.2e-05)
+ok   N=16 K=1 P=1 g0=.7 ginf=.05 tau=3 W=52 coh #0      it= 10 C=1.8e-07 dlam=2.6e-08 sin=4.3e-06 (<= 3.5e-05) res=3.3e-06 dphi=6.5e-06 e2e=4.3e-06 (<= 3.7e-05)
+ok   N=16 K=1 P=1 g0=.7 ginf=.05 tau=3 W=52 coh 40dB #1 it= 10 C=1.6e-07 dlam=2.2e-07 sin=1.2e-06 (<= 2.9e-05) res=9.8e-07 dphi=2.5e-06 e2e=1.2e-06 (<= 3.1e-05)
+ok   N=16 K=1 P=1 g0=.5 ginf=0 tau=2 W=64 coh #0        it= 14 C=1.8e-07 dlam=3.7e-09 sin=6.6e-06 (<= 6.1e-05) res=3.7e-06 dphi=1.3e-05 e2e=6.5e-06 (<= 6.9e-05)
+ok   N=16 K=1 P=1 g0=.5 ginf=0 tau=2 W=64 coh 40dB #1   it= 18 C=1.5e-07 dlam=1.6e-08 sin=5.1e-06 (<= 1.2e-04) res=2.6e-06 dphi=1.0e-05 e2e=5.1e-06 (<= 1.3e-04)
+ok   N=16 K=1 P=1 g0=.9 ginf=.3 tau=10 W=52 cov #0      it=  6 C=2.7e-07 dlam=2.7e-08 sin=8.2e-08 (<= 1.8e-05) res=9.1e-08 dphi=1.3e-07 e2e=9.1e-08 (<= 1.9e-05)
+ok   N=16 K=1 P=1 g0=.9 ginf=.3 tau=10 W=52 cov 40dB #1 it=  4 C=1.2e-07 dlam=1.1e-07 sin=3.4e-06 (<= 1.7e-05) res=3.4e-06 dphi=1.4e-05 e2e=3.4e-06 (<= 1.9e-05)
+ok   N=16 K=1 P=1 rank-deficient W<N W=9 cov #0         it=  8 C=1.1e-07 dlam=5.1e-08 sin=9.9e-08 (<= 2.6e-05) res=1.1e-07 dphi=1.9e-07 e2e=9.9e-08 (<= 2.7e-05)
+ok   N=16 K=1 P=1 rank-deficient W<N W=9 cov 40dB #1    it=  6 C=1.7e-08 dlam=1.6e-07 sin=1.0e-07 (<= 2.3e-05) res=1.8e-07 dphi=7.3e-07 e2e=7.9e-08 (<= 2.3e-05)
+ok   N=16 K=1 P=1 spectrum geometric 0.7^i #0           it= 12 C=0.0e+00 dlam=1.2e-07 sin=4.1e-07 (<= 5.1e-05) res=3.3e-07 dphi=9.9e-07
+ok   N=16 K=1 P=1 spectrum geometric 0.7^i #1           it= 12 C=0.0e+00 dlam=1.2e-07 sin=1.1e-06 (<= 5.1e-05) res=8.5e-07 dphi=3.4e-06
+ok   N=16 K=1 P=1 spectrum K-separated + cluster #0     it=  8 C=0.0e+00 dlam=9.4e-08 sin=4.1e-07 (<= 1.7e-05) res=3.8e-07 dphi=9.2e-07
+ok   N=16 K=1 P=1 spectrum K-separated + cluster #1     it=  8 C=0.0e+00 dlam=9.4e-08 sin=2.0e-07 (<= 1.7e-05) res=2.0e-07 dphi=5.1e-06
+ok   N=16 K=1 P=1 spectrum rank K+1 #0                  it=  2 C=0.0e+00 dlam=2.9e-07 sin=5.4e-07 (<= 7.6e-05) res=3.3e-07 dphi=2.6e-06
+ok   N=16 K=1 P=1 spectrum rank K+1 #1                  it=  2 C=0.0e+00 dlam=9.8e-08 sin=3.3e-07 (<= 7.6e-05) res=1.5e-07 dphi=2.0e-06
+ok   N=16 K=3 P=1 sjac g0=.9 ginf=.2 tau=8 W=52 coh #0  it= 10 C=2.4e-07 dlam=1.1e-07 sin=1.6e-05 (<= 8.1e-04) res=8.0e-07 dphi=1.6e-07 e2e=1.3e-07 (<= 2.2e-05)
+ok   N=16 K=3 P=1 sjac g0=.9 ginf=.2 tau=8 W=52 coh 40dB #1 it= 12 C=2.8e-07 dlam=5.8e-08 sin=5.4e-06 (<= 4.3e-04) res=4.5e-07 dphi=1.3e-07 e2e=6.5e-08 (<= 2.2e-05)
+ok   N=16 K=3 P=1 sjac g0=.7 ginf=.05 tau=3 W=52 coh #0 it= 14 C=1.8e-07 dlam=7.9e-08 sin=1.8e-06 (<= 1.2e-04) res=4.9e-07 dphi=1.3e-07 e2e=1.2e-07 (<= 3.7e-05)
+ok   N=16 K=3 P=1 sjac g0=.7 ginf=.05 tau=3 W=52 coh 40dB #1 it= 18 C=1.6e-07 dlam=2.3e-08 sin=2.5e-05 (<= 3.2e-04) res=3.6e-06 dphi=1.5e-07 e2e=1.7e-07 (<= 3.1e-05)
+ok   N=16 K=3 P=1 sjac g0=.5 ginf=0 tau=2 W=64 coh #0   it= 28 C=1.8e-07 dlam=1.6e-07 sin=1.5e-05 (<= 1.2e-03) res=2.4e-06 dphi=1.3e-07 e2e=2.7e-07 (<= 6.9e-05)
+ok   N=16 K=3 P=1 sjac g0=.5 ginf=0 tau=2 W=64 coh 40dB #1 it= 18 C=1.5e-07 dlam=2.7e-07 sin=3.8e-06 (<= 1.4e-04) res=1.8e-06 dphi=4.5e-07 e2e=4.3e-07 (<= 1.3e-04)
+ok   N=16 K=3 P=1 sjac g0=.9 ginf=.3 tau=10 W=52 cov #0 it=  8 C=2.7e-07 dlam=1.0e-07 sin=4.6e-05 (<= 5.3e-04) res=2.3e-06 dphi=1.3e-07 e2e=7.3e-08 (<= 1.9e-05)
+ok   N=16 K=3 P=1 sjac g0=.9 ginf=.3 tau=10 W=52 cov 40dB #1 it=  6 C=1.2e-07 dlam=1.3e-07 sin=8.3e-05 (<= 9.2e-04) res=2.7e-06 dphi=1.4e-07 e2e=6.0e-08 (<= 1.9e-05)
+ok   N=16 K=3 P=1 sjac rank-deficient W<N W=9 cov #0    it= 10 C=1.1e-07 dlam=5.8e-08 sin=1.4e-06 (<= 1.8e-04) res=2.6e-07 dphi=1.8e-07 e2e=9.4e-08 (<= 2.7e-05)
+ok   N=16 K=3 P=1 sjac rank-deficient W<N W=9 cov 40dB #1 it=  6 C=1.7e-08 dlam=2.9e-07 sin=9.8e-07 (<= 4.6e-04) res=2.9e-07 dphi=1.2e-07 e2e=0.0e+00 (<= 2.3e-05)
+ok   N=16 K=3 P=1 sjac spectrum geometric 0.7^i #0      it= 10 C=0.0e+00 dlam=1.2e-07 sin=1.5e-06 (<= 1.0e-04) res=5.7e-07 dphi=1.2e-07
+ok   N=16 K=3 P=1 sjac spectrum geometric 0.7^i #1      it= 10 C=0.0e+00 dlam=1.2e-07 sin=3.1e-06 (<= 1.0e-04) res=1.1e-06 dphi=8.3e-08
+ok   N=16 K=3 P=1 sjac spectrum K-separated + cluster #0 it=  8 C=0.0e+00 dlam=2.8e-07 sin=7.3e-07 (<= 3.1e-04) res=3.6e-07 dphi=3.5e-06
+ok   N=16 K=3 P=1 sjac spectrum K-separated + cluster #1 it=  8 C=0.0e+00 dlam=2.0e-07 sin=1.0e-06 (<= 3.1e-04) res=4.8e-07 dphi=1.3e-05
+ok   N=16 K=3 P=1 sjac spectrum rank K+1 #0             it=  2 C=0.0e+00 dlam=2.9e-07 sin=6.5e-07 (<= 7.6e-05) res=3.5e-07 dphi=3.0e-06
+ok   N=16 K=3 P=1 sjac spectrum rank K+1 #1             it=  2 C=0.0e+00 dlam=3.9e-07 sin=3.9e-07 (<= 7.6e-05) res=4.3e-07 dphi=1.6e-06
+ok   N=24 K=1 P=1 g0=.9 ginf=.2 tau=8 W=68 coh #0       it=  6 C=3.2e-07 dlam=1.8e-07 sin=1.1e-06 (<= 3.6e-05) res=1.1e-06 dphi=3.7e-06 e2e=1.1e-06 (<= 3.8e-05)
+ok   N=24 K=1 P=1 g0=.9 ginf=.2 tau=8 W=68 coh 40dB #1  it=  6 C=2.4e-07 dlam=1.8e-07 sin=1.5e-06 (<= 3.5e-05) res=1.4e-06 dphi=6.1e-06 e2e=1.5e-06 (<= 3.6e-05)
+ok   N=24 K=1 P=1 g0=.7 ginf=.05 tau=3 W=68 coh #0      it= 12 C=1.6e-07 dlam=1.2e-07 sin=1.6e-06 (<= 7.1e-05) res=1.2e-06 dphi=2.5e-06 e2e=1.7e-06 (<= 7.6e-05)
+ok   N=24 K=1 P=1 g0=.7 ginf=.05 tau=3 W=68 coh 40dB #1 it= 12 C=1.8e-07 dlam=1.6e-08 sin=5.3e-06 (<= 4.7e-05) res=3.6e-06 dphi=1.2e-05 e2e=5.3e-06 (<= 5.0e-05)
+ok   N=24 K=1 P=1 g0=.5 ginf=0 tau=2 W=96 coh #0        it= 22 C=1.6e-07 dlam=7.2e-08 sin=1.1e-05 (<= 1.8e-04) res=4.8e-06 dphi=3.7e-05 e2e=1.1e-05 (<= 2.0e-04)
+ok   N=24 K=1 P=1 g0=.5 ginf=0 tau=2 W=96 coh 40dB #1   it= 20 C=1.4e-07 dlam=4.1e-08 sin=5.1e-06 (<= 1.1e-04) res=2.4e-06 dphi=1.9e-05 e2e=5.0e-06 (<= 1.2e-04)
+ok   N=24 K=1 P=1 g0=.9 ginf=.3 tau=10 W=68 cov #0      it=  6 C=2.5e-07 dlam=9.8e-08 sin=1.0e-07 (<= 2.9e-05) res=1.5e-07 dphi=1.5e-07 e2e=9.7e-08 (<= 3.0e-05)
+ok   N=24 K=1 P=1 g0=.9 ginf=.3 tau=10 W=68 cov 40dB #1 it=  4 C=1.1e-07 dlam=3.6e-07 sin=5.2e-06 (<= 2.5e-05) res=5.2e-06 dphi=2.9e-05 e2e=5.2e-06 (<= 2.7e-05)
+ok   N=24 K=1 P=1 rank-deficient W<N W=13 cov #0        it=  8 C=1.8e-07 dlam=1.7e-07 sin=1.7e-07 (<= 3.1e-05) res=2.3e-07 dphi=3.0e-07 e2e=1.7e-07 (<= 3.2e-05)
+ok   N=24 K=1 P=1 rank-deficient W<N W=13 cov 40dB #1   it=  6 C=1.0e-07 dlam=6.8e-08 sin=2.1e-07 (<= 2.6e-05) res=2.2e-07 dphi=1.2e-06 e2e=2.1e-07 (<= 2.9e-05)
+ok   N=24 K=1 P=1 spectrum geometric 0.7^i #0           it= 10 C=0.0e+00 dlam=6.3e-08 sin=4.3e-07 (<= 7.6e-05) res=3.1e-07 dphi=1.5e-06
+ok   N=24 K=1 P=1 spectrum geometric 0.7^i #1           it= 10 C=0.0e+00 dlam=3.3e-09 sin=5.0e-07 (<= 7.6e-05) res=3.8e-07 dphi=3.0e-06
+ok   N=24 K=1 P=1 spectrum K-separated + cluster #0     it=  8 C=0.0e+00 dlam=1.9e-07 sin=2.6e-07 (<= 2.6e-05) res=3.0e-07 dphi=1.1e-06
+ok   N=24 K=1 P=1 spectrum K-separated + cluster #1     it=  8 C=0.0e+00 dlam=9.8e-08 sin=3.5e-07 (<= 2.6e-05) res=3.4e-07 dphi=1.1e-06
+ok   N=24 K=1 P=1 spectrum rank K+1 #0                  it=  2 C=0.0e+00 dlam=2.9e-07 sin=1.9e-07 (<= 1.1e-04) res=3.5e-07 dphi=8.0e-07
+ok   N=24 K=1 P=1 spectrum rank K+1 #1                  it=  2 C=0.0e+00 dlam=9.3e-08 sin=6.0e-07 (<= 1.1e-04) res=2.0e-07 dphi=1.8e-06
+ok   N=32 K=1 P=1 g0=.9 ginf=.2 tau=8 W=84 coh #0       it=  6 C=4.2e-07 dlam=1.6e-07 sin=4.4e-07 (<= 3.7e-05) res=4.4e-07 dphi=9.9e-07 e2e=4.3e-07 (<= 4.0e-05)
+ok   N=32 K=1 P=1 g0=.9 ginf=.2 tau=8 W=84 coh 40dB #1  it=  6 C=4.6e-07 dlam=2.6e-07 sin=4.4e-06 (<= 3.9e-05) res=4.1e-06 dphi=1.2e-05 e2e=4.4e-06 (<= 4.1e-05)
+ok   N=32 K=1 P=1 g0=.7 ginf=.05 tau=3 W=84 coh #0      it= 12 C=2.8e-07 dlam=1.9e-08 sin=5.3e-06 (<= 5.7e-05) res=3.5e-06 dphi=1.3e-05 e2e=5.3e-06 (<= 6.3e-05)
+ok   N=32 K=1 P=1 g0=.7 ginf=.05 tau=3 W=84 coh 40dB #1 it= 12 C=2.0e-07 dlam=1.2e-09 sin=4.3e-06 (<= 8.5e-05) res=2.9e-06 dphi=1.3e-05 e2e=4.3e-06 (<= 9.2e-05)
+ok   N=32 K=1 P=1 g0=.5 ginf=0 tau=2 W=128 coh #0       it= 26 C=2.4e-07 dlam=9.4e-10 sin=1.3e-05 (<= 2.2e-04) res=4.6e-06 dphi=4.4e-05 e2e=1.3e-05 (<= 2.6e-04)
+ok   N=32 K=1 P=1 g0=.5 ginf=0 tau=2 W=128 coh 40dB #1  it= 24 C=1.2e-07 dlam=6.0e-08 sin=5.3e-06 (<= 1.8e-04) res=2.1e-06 dphi=1.7e-04 e2e=5.2e-06 (<= 1.9e-04)
+ok   N=32 K=1 P=1 g0=.9 ginf=.3 tau=10 W=84 cov #0      it=  6 C=3.9e-07 dlam=1.6e-07 sin=2.8e-07 (<= 3.5e-05) res=3.2e-07 dphi=5.8e-07 e2e=2.9e-07 (<= 3.7e-05)
+ok   N=32 K=1 P=1 g0=.9 ginf=.3 tau=10 W=84 cov 40dB #1 it=  6 C=1.7e-07 dlam=1.2e-07 sin=1.5e-07 (<= 3.0e-05) res=2.0e-07 dphi=2.9e-07 e2e=1.6e-07 (<= 3.4e-05)
+ok   N=32 K=1 P=1 rank-deficient W<N W=17 cov #0        it= 10 C=1.6e-07 dlam=1.3e-08 sin=2.8e-07 (<= 4.3e-05) res=2.4e-07 dphi=6.2e-07 e2e=2.8e-07 (<= 4.5e-05)
+ok   N=32 K=1 P=1 rank-deficient W<N W=17 cov 40dB #1   it=  6 C=6.1e-08 dlam=3.3e-07 sin=6.7e-07 (<= 3.3e-05) res=7.0e-07 dphi=3.5e-06 e2e=6.7e-07 (<= 3.5e-05)
+ok   N=32 K=1 P=1 spectrum geometric 0.7^i #0           it= 10 C=0.0e+00 dlam=2.4e-07 sin=2.9e-06 (<= 8.9e-05) res=2.3e-06 dphi=1.5e-05
+ok   N=32 K=1 P=1 spectrum geometric 0.7^i #1           it= 10 C=0.0e+00 dlam=2.4e-07 sin=6.1e-07 (<= 8.9e-05) res=5.3e-07 dphi=3.7e-06
+ok   N=32 K=1 P=1 spectrum K-separated + cluster #0     it=  8 C=0.0e+00 dlam=2.1e-09 sin=3.3e-07 (<= 3.0e-05) res=3.0e-07 dphi=2.3e-06
+ok   N=32 K=1 P=1 spectrum K-separated + cluster #1     it=  8 C=0.0e+00 dlam=2.9e-07 sin=6.8e-07 (<= 3.0e-05) res=6.8e-07 dphi=6.3e-06
+ok   N=32 K=1 P=1 spectrum rank K+1 #0                  it=  2 C=0.0e+00 dlam=1.9e-07 sin=6.0e-07 (<= 1.3e-04) res=2.4e-07 dphi=3.1e-06
+ok   N=32 K=1 P=1 spectrum rank K+1 #1                  it=  2 C=0.0e+00 dlam=1.9e-07 sin=9.6e-07 (<= 1.3e-04) res=3.4e-07 dphi=5.9e-06
+ok   N=32 K=4 P=1 sjac g0=.9 ginf=.2 tau=8 W=84 coh #0  it= 10 C=4.2e-07 dlam=7.2e-08 sin=2.9e-05 (<= 9.3e-04) res=1.9e-06 dphi=1.6e-07 e2e=9.4e-08 (<= 4.0e-05)
+ok   N=32 K=4 P=1 sjac g0=.9 ginf=.2 tau=8 W=84 coh 40dB #1 it= 10 C=4.6e-07 dlam=4.9e-08 sin=4.1e-05 (<= 1.5e-03) res=2.3e-06 dphi=1.8e-07 e2e=6.5e-08 (<= 4.1e-05)
+ok   N=32 K=4 P=1 sjac g0=.7 ginf=.05 tau=3 W=84 coh #0 it= 14 C=2.8e-07 dlam=1.7e-07 sin=7.1e-06 (<= 6.3e-04) res=1.8e-06 dphi=1.3e-07 e2e=1.6e-07 (<= 6.3e-05)
+ok   N=32 K=4 P=1 sjac g0=.7 ginf=.05 tau=3 W=84 coh 40dB #1 it= 18 C=2.0e-07 dlam=1.9e-07 sin=6.7e-06 (<= 2.5e-04) res=1.6e-06 dphi=1.1e-07 e2e=1.0e-07 (<= 9.2e-05)
+ok   N=32 K=4 P=1 sjac g0=.5 ginf=0 tau=2 W=128 coh #0  it= 30 C=2.4e-07 dlam=2.4e-07 sin=2.7e-05 (<= 6.3e-04) res=5.6e-06 dphi=2.7e-07 e2e=2.9e-07 (<= 2.6e-04)
+ok   N=32 K=4 P=1 sjac g0=.5 ginf=0 tau=2 W=128 coh 40dB #1 it= 24 C=1.2e-07 dlam=3.2e-07 sin=1.7e-05 (<= 3.5e-04) res=4.3e-06 dphi=1.9e-06 e2e=2.1e-07 (<= 1.9e-04)
+ok   N=32 K=4 P=1 sjac g0=.9 ginf=.3 tau=10 W=84 cov #0 it= 12 C=3.9e-07 dlam=4.8e-08 sin=2.4e-05 (<= 1.8e-03) res=8.5e-07 dphi=1.7e-07 e2e=6.1e-08 (<= 3.7e-05)
+ok   N=32 K=4 P=1 sjac g0=.9 ginf=.3 tau=10 W=84 cov 40dB #1 it=  8 C=1.7e-07 dlam=1.2e-07 sin=1.0e-04 (<= 2.5e-03) res=3.0e-06 dphi=3.5e-07 e2e=1.2e-07 (<= 3.4e-05)
+ok   N=32 K=4 P=1 sjac rank-deficient W<N W=17 cov #0   it= 12 C=1.6e-07 dlam=2.0e-07 sin=3.7e-06 (<= 4.9e-04) res=6.2e-07 dphi=9.8e-08 e2e=8.6e-08 (<= 4.5e-05)
+ok   N=32 K=4 P=1 sjac rank-deficient W<N W=17 cov 40dB #1 it=  6 C=6.1e-08 dlam=3.3e-07 sin=2.0e-05 (<= 1.4e-03) res=1.7e-06 dphi=1.9e-07 e2e=1.3e-07 (<= 3.5e-05)
+ok   N=32 K=4 P=1 sjac spectrum geometric 0.7^i #0      it= 10 C=0.0e+00 dlam=2.3e-07 sin=1.4e-06 (<= 2.6e-04) res=3.8e-07 dphi=5.3e-07
+ok   N=32 K=4 P=1 sjac spectrum geometric 0.7^i #1      it= 10 C=0.0e+00 dlam=1.1e-07 sin=4.8e-06 (<= 2.6e-04) res=1.2e-06 dphi=2.0e-07
+ok   N=32 K=4 P=1 sjac spectrum K-separated + cluster #0 it=  8 C=0.0e+00 dlam=9.6e-08 sin=9.7e-07 (<= 5.3e-04) res=5.6e-07 dphi=1.2e-06
+ok   N=32 K=4 P=1 sjac spectrum K-separated + cluster #1 it=  8 C=0.0e+00 dlam=1.9e-07 sin=6.7e-07 (<= 5.3e-04) res=4.9e-07 dphi=4.0e-06
+ok   N=32 K=4 P=1 sjac spectrum rank K+1 #0             it=  2 C=0.0e+00 dlam=1.9e-07 sin=5.4e-07 (<= 1.3e-04) res=2.6e-07 dphi=2.3e-06
+ok   N=32 K=4 P=1 sjac spectrum rank K+1 #1             it=  2 C=0.0e+00 dlam=3.8e-07 sin=6.4e-07 (<= 1.3e-04) res=4.9e-07 dphi=1.0e-05
+ok   N=48 K=1 P=1 g0=.9 ginf=.2 tau=8 W=116 coh #0      it=  8 C=5.1e-07 dlam=7.4e-08 sin=4.8e-07 (<= 5.6e-05) res=4.4e-07 dphi=4.6e-07 e2e=4.9e-07 (<= 6.0e-05)
+ok   N=48 K=1 P=1 g0=.9 ginf=.2 tau=8 W=116 coh 40dB #1 it=  6 C=4.3e-07 dlam=9.5e-08 sin=3.6e-06 (<= 6.1e-05) res=3.2e-06 dphi=1.2e-05 e2e=3.6e-06 (<= 6.5e-05)
+ok   N=48 K=1 P=1 g0=.7 ginf=.05 tau=3 W=116 coh #0     it= 10 C=2.6e-07 dlam=1.2e-07 sin=3.7e-06 (<= 7.8e-05) res=2.6e-06 dphi=5.9e-06 e2e=3.7e-06 (<= 8.5e-05)
+ok   N=48 K=1 P=1 g0=.7 ginf=.05 tau=3 W=116 coh 40dB #1 it= 16 C=2.7e-07 dlam=8.9e-08 sin=4.1e-06 (<= 1.2e-04) res=2.3e-06 dphi=1.1e-05 e2e=4.1e-06 (<= 1.3e-04)
+ok   N=48 K=1 P=1 g0=.5 ginf=0 tau=2 W=192 coh #0       it= 34 C=1.7e-07 dlam=1.3e-07 sin=2.3e-05 (<= 4.1e-04) res=6.4e-06 dphi=1.7e-04 e2e=2.3e-05 (<= 4.7e-04)
+ok   N=48 K=1 P=1 g0=.5 ginf=0 tau=2 W=192 coh 40dB #1  it= 28 C=2.1e-07 dlam=9.2e-08 sin=1.5e-05 (<= 3.4e-04) res=4.9e-06 dphi=5.6e-05 e2e=1.5e-05 (<= 4.0e-04)
+ok   N=48 K=1 P=1 g0=.9 ginf=.3 tau=10 W=116 cov #0     it=  6 C=3.6e-07 dlam=8.3e-08 sin=8.0e-07 (<= 5.4e-05) res=7.6e-07 dphi=1.6e-06 e2e=8.0e-07 (<= 5.6e-05)
+ok   N=48 K=1 P=1 g0=.9 ginf=.3 tau=10 W=116 cov 40dB #1 it=  6 C=3.1e-07 dlam=1.4e-07 sin=1.2e-07 (<= 4.3e-05) res=2.0e-07 dphi=2.5e-07 e2e=1.2e-07 (<= 5.0e-05)
+ok   N=48 K=1 P=1 rank-deficient W<N W=25 cov #0        it=  8 C=2.8e-07 dlam=5.9e-08 sin=1.5e-06 (<= 5.9e-05) res=1.3e-06 dphi=4.3e-06 e2e=1.5e-06 (<= 6.1e-05)
+ok   N=48 K=1 P=1 rank-deficient W<N W=25 cov 40dB #1   it=  6 C=1.1e-07 dlam=3.1e-07 sin=5.6e-07 (<= 4.6e-05) res=6.2e-07 dphi=4.5e-06 e2e=5.6e-07 (<= 4.9e-05)
+ok   N=48 K=1 P=1 spectrum geometric 0.7^i #0           it=  8 C=0.0e+00 dlam=2.4e-07 sin=5.8e-06 (<= 1.3e-04) res=4.4e-06 dphi=4.1e-05
+ok   N=48 K=1 P=1 spectrum geometric 0.7^i #1           it= 10 C=0.0e+00 dlam=1.2e-07 sin=2.1e-06 (<= 1.3e-04) res=1.6e-06 dphi=5.8e-06
+ok   N=48 K=1 P=1 spectrum K-separated + cluster #0     it=  8 C=0.0e+00 dlam=1.9e-09 sin=4.0e-07 (<= 4.3e-05) res=3.6e-07 dphi=2.5e-06
+ok   N=48 K=1 P=1 spectrum K-separated + cluster #1     it=  8 C=0.0e+00 dlam=7.7e-10 sin=3.1e-07 (<= 4.3e-05) res=2.9e-07 dphi=1.2e-06
+ok   N=48 K=1 P=1 spectrum rank K+1 #0                  it=  2 C=0.0e+00 dlam=1.9e-07 sin=7.9e-07 (<= 1.9e-04) res=2.8e-07 dphi=2.1e-06
+ok   N=48 K=1 P=1 spectrum rank K+1 #1                  it=  2 C=0.0e+00 dlam=1.9e-07 sin=6.2e-07 (<= 1.9e-04) res=2.9e-07 dphi=9.1e-06
+ok   N=64 K=1 P=1 g0=.9 ginf=.2 tau=8 W=148 coh #0      it=  8 C=4.3e-07 dlam=1.3e-07 sin=1.1e-06 (<= 8.2e-05) res=1.0e-06 dphi=3.2e-06 e2e=1.1e-06 (<= 8.6e-05)
+ok   N=64 K=1 P=1 g0=.9 ginf=.2 tau=8 W=148 coh 40dB #1 it=  8 C=5.3e-07 dlam=2.7e-08 sin=4.0e-07 (<= 7.1e-05) res=3.7e-07 dphi=9.8e-07 e2e=4.0e-07 (<= 7.6e-05)
+ok   N=64 K=1 P=1 g0=.7 ginf=.05 tau=3 W=148 coh #0     it= 16 C=3.4e-07 dlam=1.9e-07 sin=4.1e-06 (<= 1.4e-04) res=2.3e-06 dphi=1.7e-05 e2e=4.1e-06 (<= 1.6e-04)
+ok   N=64 K=1 P=1 g0=.7 ginf=.05 tau=3 W=148 coh 40dB #1 it= 14 C=3.2e-07 dlam=2.6e-08 sin=6.5e-06 (<= 1.0e-04) res=4.1e-06 dphi=1.9e-05 e2e=6.6e-06 (<= 1.1e-04)
+ok   N=64 K=1 P=1 g0=.5 ginf=0 tau=2 W=256 coh #0       it= 34 C=1.9e-07 dlam=1.9e-07 sin=3.0e-05 (<= 5.1e-04) res=7.5e-06 dphi=2.5e-04 e2e=3.1e-05 (<= 5.9e-04)
+ok   N=64 K=1 P=1 g0=.5 ginf=0 tau=2 W=256 coh 40dB #1  it= 44 C=2.0e-07 dlam=1.5e-07 sin=2.2e-05 (<= 5.2e-04) res=4.8e-06 dphi=1.4e-04 e2e=2.2e-05 (<= 6.1e-04)
+ok   N=64 K=1 P=1 g0=.9 ginf=.3 tau=10 W=148 cov #0     it=  6 C=5.2e-07 dlam=4.4e-08 sin=3.0e-06 (<= 6.0e-05) res=2.7e-06 dphi=8.7e-06 e2e=3.0e-06 (<= 6.3e-05)
+ok   N=64 K=1 P=1 g0=.9 ginf=.3 tau=10 W=148 cov 40dB #1 it=  6 C=2.5e-07 dlam=1.1e-07 sin=2.0e-07 (<= 5.4e-05) res=2.5e-07 dphi=2.6e-07 e2e=2.0e-07 (<= 6.1e-05)
+ok   N=64 K=1 P=1 rank-deficient W<N W=33 cov #0        it=  8 C=2.6e-07 dlam=9.5e-10 sin=7.1e-06 (<= 6.6e-05) res=5.9e-06 dphi=2.2e-05 e2e=7.1e-06 (<= 6.8e-05)
+ok   N=64 K=1 P=1 rank-deficient W<N W=33 cov 40dB #1   it=  6 C=2.2e-07 dlam=3.2e-08 sin=2.7e-06 (<= 5.8e-05) res=2.5e-06 dphi=1.8e-05 e2e=2.7e-06 (<= 6.6e-05)
+ok   N=64 K=1 P=1 spectrum geometric 0.7^i #0           it= 10 C=0.0e+00 dlam=2.4e-07 sin=9.3e-07 (<= 1.5e-04) res=7.5e-07 dphi=3.5e-06
+ok   N=64 K=1 P=1 spectrum geometric 0.7^i #1           it= 10 C=0.0e+00 dlam=2.4e-07 sin=8.6e-07 (<= 1.5e-04) res=7.0e-07 dphi=3.5e-06
+ok   N=64 K=1 P=1 spectrum K-separated + cluster #0     it=  8 C=0.0e+00 dlam=2.9e-07 sin=4.3e-07 (<= 5.1e-05) res=4.9e-07 dphi=4.2e-06
+ok   N=64 K=1 P=1 spectrum K-separated + cluster #1     it=  8 C=0.0e+00 dlam=1.9e-07 sin=5.1e-07 (<= 5.1e-05) res=5.0e-07 dphi=1.2e-05
+ok   N=64 K=1 P=1 spectrum rank K+1 #0                  it=  2 C=0.0e+00 dlam=9.5e-08 sin=5.6e-08 (<= 2.3e-04) res=1.5e-07 dphi=4.9e-07
+ok   N=64 K=1 P=1 spectrum rank K+1 #1                  it=  2 C=0.0e+00 dlam=9.7e-08 sin=5.3e-07 (<= 2.3e-04) res=2.7e-07 dphi=2.9e-06
+ok   N=64 K=2 P=1 sjac g0=.9 ginf=.2 tau=8 W=148 coh #0 it= 10 C=4.3e-07 dlam=1.3e-07 sin=2.4e-06 (<= 3.2e-04) res=8.0e-07 dphi=2.8e-07 e2e=1.3e-07 (<= 8.6e-05)
+ok   N=64 K=2 P=1 sjac g0=.9 ginf=.2 tau=8 W=148 coh 40dB #1 it= 10 C=5.3e-07 dlam=5.6e-08 sin=1.6e-05 (<= 6.1e-04) res=4.0e-06 dphi=2.5e-07 e2e=1.2e-07 (<= 7.6e-05)
+ok   N=64 K=2 P=1 sjac g0=.7 ginf=.05 tau=3 W=148 coh #0 it= 24 C=3.4e-07 dlam=3.1e-07 sin=1.4e-05 (<= 6.2e-04) res=3.5e-06 dphi=2.7e-07 e2e=1.6e-07 (<= 1.6e-04)
+ok   N=64 K=2 P=1 sjac g0=.7 ginf=.05 tau=3 W=148 coh 40dB #1 it= 24 C=3.2e-07 dlam=3.2e-07 sin=2.4e-05 (<= 5.9e-04) res=4.7e-06 dphi=3.3e-07 e2e=1.5e-07 (<= 1.1e-04)
+ok   N=64 K=2 P=1 sjac g0=.5 ginf=0 tau=2 W=256 coh #0  it= 42 C=1.9e-07 dlam=1.9e-07 sin=2.3e-05 (<= 5.6e-04) res=5.1e-06 dphi=2.7e-06 e2e=4.7e-07 (<= 5.9e-04)
+ok   N=64 K=2 P=1 sjac g0=.5 ginf=0 tau=2 W=256 coh 40dB #1 it= 42 C=2.0e-07 dlam=1.5e-07 sin=2.8e-05 (<= 8.4e-04) res=5.8e-06 dphi=4.8e-06 e2e=9.8e-07 (<= 6.1e-04)
+ok   N=64 K=2 P=1 sjac g0=.9 ginf=.3 tau=10 W=148 cov #0 it=  8 C=5.2e-07 dlam=1.7e-07 sin=2.3e-05 (<= 1.4e-03) res=4.4e-06 dphi=1.5e-07 e2e=6.8e-08 (<= 6.3e-05)
+ok   N=64 K=2 P=1 sjac g0=.9 ginf=.3 tau=10 W=148 cov 40dB #1 it=  8 C=2.5e-07 dlam=1.1e-07 sin=5.6e-06 (<= 5.9e-04) res=6.7e-07 dphi=4.0e-07 e2e=2.4e-07 (<= 6.1e-05)
+ok   N=64 K=2 P=1 sjac rank-deficient W<N W=33 cov #0   it= 16 C=2.6e-07 dlam=2.6e-08 sin=3.4e-05 (<= 8.1e-04) res=5.4e-06 dphi=2.4e-07 e2e=5.8e-08 (<= 6.8e-05)
+ok   N=64 K=2 P=1 sjac rank-deficient W<N W=33 cov 40dB #1 it= 10 C=2.2e-07 dlam=2.5e-07 sin=1.1e-05 (<= 6.4e-04) res=1.6e-06 dphi=3.7e-07 e2e=1.3e-07 (<= 6.6e-05)
+ok   N=64 K=2 P=1 sjac spectrum geometric 0.7^i #0      it= 10 C=0.0e+00 dlam=1.7e-07 sin=4.0e-06 (<= 2.2e-04) res=2.1e-06 dphi=1.0e-06
+ok   N=64 K=2 P=1 sjac spectrum geometric 0.7^i #1      it=  8 C=0.0e+00 dlam=1.2e-07 sin=6.6e-06 (<= 2.2e-04) res=3.6e-06 dphi=1.5e-05
+ok   N=64 K=2 P=1 sjac spectrum K-separated + cluster #0 it=  8 C=0.0e+00 dlam=1.9e-07 sin=1.0e-06 (<= 9.2e-04) res=8.1e-07 dphi=4.8e-06
+ok   N=64 K=2 P=1 sjac spectrum K-separated + cluster #1 it=  8 C=0.0e+00 dlam=9.7e-08 sin=1.1e-06 (<= 9.2e-04) res=7.3e-07 dphi=2.2e-05
+ok   N=64 K=2 P=1 sjac spectrum rank K+1 #0             it=  2 C=0.0e+00 dlam=4.8e-07 sin=4.5e-07 (<= 2.3e-04) res=5.2e-07 dphi=3.4e-06
+ok   N=64 K=2 P=1 sjac spectrum rank K+1 #1             it=  2 C=0.0e+00 dlam=2.4e-07 sin=5.7e-07 (<= 2.3e-04) res=3.3e-07 dphi=7.2e-06
+ok   N=32 K=4 P=1 sjac g0=.9 ginf=.2 tau=8 W=84 coh #0  it=  8 C=4.2e-07 dlam=1.9e-07 sin=5.6e-06 (<= 9.3e-04) res=4.4e-07 dphi=9.2e-08 e2e=1.1e-07 (<= 4.0e-05)
+ok   N=32 K=4 P=1 sjac g0=.9 ginf=.2 tau=8 W=84 coh 40dB #1 it=  8 C=4.6e-07 dlam=8.9e-08 sin=7.8e-06 (<= 1.5e-03) res=5.5e-07 dphi=1.4e-07 e2e=9.2e-08 (<= 4.1e-05)
+ok   N=32 K=4 P=1 sjac g0=.7 ginf=.05 tau=3 W=84 coh #0 it= 10 C=2.8e-07 dlam=2.5e-07 sin=5.8e-06 (<= 6.3e-04) res=1.8e-06 dphi=9.1e-08 e2e=1.3e-07 (<= 6.3e-05)
+ok   N=32 K=4 P=1 sjac g0=.7 ginf=.05 tau=3 W=84 coh 40dB #1 it= 10 C=2.0e-07 dlam=1.5e-07 sin=1.4e-05 (<= 2.5e-04) res=4.3e-06 dphi=2.0e-07 e2e=1.1e-07 (<= 9.2e-05)
+ok   N=32 K=4 P=1 sjac g0=.5 ginf=0 tau=2 W=128 coh #0  it= 20 C=2.4e-07 dlam=3.0e-07 sin=5.2e-06 (<= 6.3e-04) res=1.7e-06 dphi=5.3e-07 e2e=2.6e-07 (<= 2.6e-04)
+ok   N=32 K=4 P=1 sjac g0=.5 ginf=0 tau=2 W=128 coh 40dB #1 it= 14 C=1.2e-07 dlam=1.7e-07 sin=1.3e-05 (<= 3.5e-04) res=4.8e-06 dphi=9.5e-06 e2e=5.1e-07 (<= 1.9e-04)
+ok   N=32 K=4 P=1 sjac g0=.9 ginf=.3 tau=10 W=84 cov #0 it=  8 C=3.9e-07 dlam=5.4e-08 sin=1.1e-05 (<= 1.8e-03) res=5.4e-07 dphi=1.9e-07 e2e=5.8e-08 (<= 3.7e-05)
+ok   N=32 K=4 P=1 sjac g0=.9 ginf=.3 tau=10 W=84 cov 40dB #1 it=  4 C=1.7e-07 dlam=1.2e-07 sin=1.1e-04 (<= 2.5e-03) res=4.3e-06 dphi=4.0e-07 e2e=9.8e-08 (<= 3.4e-05)
+ok   N=32 K=4 P=1 sjac rank-deficient W<N W=17 cov #0   it=  8 C=1.6e-07 dlam=2.0e-07 sin=3.0e-06 (<= 4.9e-04) res=6.1e-07 dphi=9.7e-08 e2e=1.0e-07 (<= 4.5e-05)
+ok   N=32 K=4 P=1 sjac rank-deficient W<N W=17 cov 40dB #1 it=  4 C=6.1e-08 dlam=2.3e-07 sin=1.6e-05 (<= 1.4e-03) res=1.5e-06 dphi=1.0e-06 e2e=1.3e-07 (<= 3.5e-05)
+ok   N=32 K=4 P=1 sjac spectrum geometric 0.7^i #0      it=  6 C=0.0e+00 dlam=1.3e-07 sin=3.8e-07 (<= 2.6e-04) res=1.5e-07 dphi=2.2e-07
+ok   N=32 K=4 P=1 sjac spectrum geometric 0.7^i #1      it=  6 C=0.0e+00 dlam=1.2e-07 sin=4.8e-07 (<= 2.6e-04) res=1.4e-07 dphi=3.3e-07
+ok   N=32 K=4 P=1 sjac spectrum K-separated + cluster #0 it=  8 C=0.0e+00 dlam=1.9e-07 sin=7.0e-07 (<= 5.3e-04) res=4.3e-07 dphi=1.6e-06
+ok   N=32 K=4 P=1 sjac spectrum K-separated + cluster #1 it=  8 C=0.0e+00 dlam=1.9e-07 sin=2.1e-06 (<= 5.3e-04) res=3.9e-07 dphi=1.3e-05
+ok   N=32 K=4 P=1 sjac spectrum rank K+1 #0             it=  2 C=0.0e+00 dlam=1.9e-07 sin=5.4e-07 (<= 1.3e-04) res=2.6e-07 dphi=2.3e-06
+ok   N=32 K=4 P=1 sjac spectrum rank K+1 #1             it=  2 C=0.0e+00 dlam=3.8e-07 sin=6.4e-07 (<= 1.3e-04) res=4.9e-07 dphi=1.0e-05
+ok   N=16 K=1 P=1 herk=fp16x3 g0=.9 ginf=.2 tau=8 W=52 coh #0 it=  6 C=1.9e-07 dlam=1.5e-08 sin=7.9e-08 (<= 2.1e-05) res=9.8e-08 dphi=1.3e-07 e2e=1.3e-07 (<= 2.1e-05)
+ok   N=16 K=1 P=1 herk=fp16x3 g0=.9 ginf=.2 tau=8 W=52 coh 40dB #1 it=  6 C=1.5e-07 dlam=1.9e-07 sin=9.4e-07 (<= 2.1e-05) res=9.1e-07 dphi=2.0e-06 e2e=9.4e-07 (<= 2.1e-05)
+ok   N=16 K=1 P=1 herk=fp16x3 g0=.7 ginf=.05 tau=3 W=52 coh #0 it= 10 C=2.4e-07 dlam=2.3e-08 sin=4.3e-06 (<= 3.5e-05) res=3.4e-06 dphi=6.5e-06 e2e=4.3e-06 (<= 3.8e-05)
+ok   N=16 K=1 P=1 herk=fp16x3 g0=.7 ginf=.05 tau=3 W=52 coh 40dB #1 it= 10 C=2.4e-07 dlam=1.1e-07 sin=1.2e-06 (<= 2.9e-05) res=9.4e-07 dphi=2.9e-06 e2e=1.2e-06 (<= 3.2e-05)
+ok   N=16 K=1 P=1 herk=fp16x3 g0=.5 ginf=0 tau=2 W=64 coh #0 it= 14 C=1.2e-07 dlam=3.0e-07 sin=6.5e-06 (<= 6.1e-05) res=3.7e-06 dphi=1.3e-05 e2e=6.6e-06 (<= 6.6e-05)
+ok   N=16 K=1 P=1 herk=fp16x3 g0=.5 ginf=0 tau=2 W=64 coh 40dB #1 it= 18 C=1.2e-07 dlam=3.9e-08 sin=5.1e-06 (<= 1.2e-04) res=2.6e-06 dphi=1.2e-05 e2e=5.0e-06 (<= 1.3e-04)
+ok   N=16 K=1 P=1 herk=fp16x3 g0=.9 ginf=.3 tau=10 W=52 cov #0 it=  6 C=2.3e-07 dlam=1.0e-07 sin=7.0e-08 (<= 1.8e-05) res=1.3e-07 dphi=9.0e-08 e2e=7.5e-08 (<= 1.9e-05)
+ok   N=16 K=1 P=1 herk=fp16x3 g0=.9 ginf=.3 tau=10 W=52 cov 40dB #1 it=  4 C=8.6e-08 dlam=3.4e-07 sin=3.4e-06 (<= 1.7e-05) res=3.4e-06 dphi=1.4e-05 e2e=3.4e-06 (<= 1.8e-05)
+ok   N=16 K=1 P=1 herk=fp16x3 rank-deficient W<N W=9 cov #0 it=  8 C=1.1e-07 dlam=4.2e-08 sin=6.0e-08 (<= 2.6e-05) res=8.3e-08 dphi=1.7e-07 e2e=6.0e-08 (<= 2.7e-05)
+ok   N=16 K=1 P=1 herk=fp16x3 rank-deficient W<N W=9 cov 40dB #1 it=  6 C=1.5e-08 dlam=1.7e-07 sin=6.5e-08 (<= 2.3e-05) res=1.9e-07 dphi=7.7e-07 e2e=6.8e-08 (<= 2.3e-05)
+ok   N=24 K=1 P=1 herk=fp16x3 g0=.9 ginf=.2 tau=8 W=68 coh #0 it=  6 C=3.1e-07 dlam=2.9e-07 sin=1.2e-06 (<= 3.6e-05) res=1.1e-06 dphi=3.6e-06 e2e=1.2e-06 (<= 3.8e-05)
+ok   N=24 K=1 P=1 herk=fp16x3 g0=.9 ginf=.2 tau=8 W=68 coh 40dB #1 it=  6 C=2.1e-07 dlam=2.3e-07 sin=1.5e-06 (<= 3.5e-05) res=1.4e-06 dphi=6.1e-06 e2e=1.5e-06 (<= 3.6e-05)
+ok   N=24 K=1 P=1 herk=fp16x3 g0=.7 ginf=.05 tau=3 W=68 coh #0 it= 12 C=1.8e-07 dlam=2.8e-08 sin=1.6e-06 (<= 7.1e-05) res=1.1e-06 dphi=2.6e-06 e2e=1.6e-06 (<= 7.7e-05)
+ok   N=24 K=1 P=1 herk=fp16x3 g0=.7 ginf=.05 tau=3 W=68 coh 40dB #1 it= 12 C=1.8e-07 dlam=1.7e-08 sin=5.3e-06 (<= 4.7e-05) res=3.6e-06 dphi=1.2e-05 e2e=5.3e-06 (<= 5.0e-05)
+ok   N=24 K=1 P=1 herk=fp16x3 g0=.5 ginf=0 tau=2 W=96 coh #0 it= 22 C=1.8e-07 dlam=1.1e-08 sin=1.1e-05 (<= 1.8e-04) res=4.8e-06 dphi=3.8e-05 e2e=1.1e-05 (<= 2.1e-04)
+ok   N=24 K=1 P=1 herk=fp16x3 g0=.5 ginf=0 tau=2 W=96 coh 40dB #1 it= 20 C=1.2e-07 dlam=2.1e-08 sin=5.1e-06 (<= 1.1e-04) res=2.4e-06 dphi=1.8e-05 e2e=5.1e-06 (<= 1.2e-04)
+ok   N=24 K=1 P=1 herk=fp16x3 g0=.9 ginf=.3 tau=10 W=68 cov #0 it=  6 C=2.1e-07 dlam=1.1e-07 sin=1.2e-07 (<= 2.9e-05) res=1.7e-07 dphi=2.8e-07 e2e=1.1e-07 (<= 3.0e-05)
+ok   N=24 K=1 P=1 herk=fp16x3 g0=.9 ginf=.3 tau=10 W=68 cov 40dB #1 it=  4 C=1.3e-07 dlam=3.3e-07 sin=5.3e-06 (<= 2.5e-05) res=5.2e-06 dphi=2.9e-05 e2e=5.3e-06 (<= 2.8e-05)
+ok   N=24 K=1 P=1 herk=fp16x3 rank-deficient W<N W=13 cov #0 it=  8 C=1.2e-07 dlam=1.7e-07 sin=1.6e-07 (<= 3.1e-05) res=2.3e-07 dphi=3.5e-07 e2e=1.7e-07 (<= 3.1e-05)
+ok   N=24 K=1 P=1 herk=fp16x3 rank-deficient W<N W=13 cov 40dB #1 it=  6 C=7.6e-08 dlam=8.3e-08 sin=2.4e-07 (<= 2.6e-05) res=2.5e-07 dphi=1.1e-06 e2e=2.4e-07 (<= 2.8e-05)
+ok   N=32 K=1 P=1 herk=fp16x3 g0=.9 ginf=.2 tau=8 W=84 coh #0 it=  6 C=3.0e-07 dlam=5.8e-09 sin=4.2e-07 (<= 3.7e-05) res=3.9e-07 dphi=9.0e-07 e2e=4.2e-07 (<= 3.9e-05)
+ok   N=32 K=1 P=1 herk=fp16x3 g0=.9 ginf=.2 tau=8 W=84 coh 40dB #1 it=  6 C=2.8e-07 dlam=4.5e-07 sin=4.4e-06 (<= 3.9e-05) res=4.1e-06 dphi=1.2e-05 e2e=4.4e-06 (<= 4.0e-05)
+ok   N=32 K=1 P=1 herk=fp16x3 g0=.7 ginf=.05 tau=3 W=84 coh #0 it= 12 C=1.8e-07 dlam=8.0e-08 sin=5.3e-06 (<= 5.7e-05) res=3.5e-06 dphi=1.4e-05 e2e=5.3e-06 (<= 6.1e-05)
+ok   N=32 K=1 P=1 herk=fp16x3 g0=.7 ginf=.05 tau=3 W=84 coh 40dB #1 it= 12 C=1.4e-07 dlam=1.6e-07 sin=4.3e-06 (<= 8.5e-05) res=2.9e-06 dphi=1.3e-05 e2e=4.3e-06 (<= 9.0e-05)
+ok   N=32 K=1 P=1 herk=fp16x3 g0=.5 ginf=0 tau=2 W=128 coh #0 it= 26 C=1.8e-07 dlam=1.9e-07 sin=1.3e-05 (<= 2.2e-04) res=4.6e-06 dphi=4.4e-05 e2e=1.3e-05 (<= 2.5e-04)
+ok   N=32 K=1 P=1 herk=fp16x3 g0=.5 ginf=0 tau=2 W=128 coh 40dB #1 it= 24 C=1.2e-07 dlam=5.7e-08 sin=5.3e-06 (<= 1.8e-04) res=2.1e-06 dphi=1.7e-04 e2e=5.3e-06 (<= 1.9e-04)
+ok   N=32 K=1 P=1 herk=fp16x3 g0=.9 ginf=.3 tau=10 W=84 cov #0 it=  6 C=3.0e-07 dlam=4.1e-08 sin=3.0e-07 (<= 3.5e-05) res=3.0e-07 dphi=5.3e-07 e2e=3.0e-07 (<= 3.7e-05)
+ok   N=32 K=1 P=1 herk=fp16x3 g0=.9 ginf=.3 tau=10 W=84 cov 40dB #1 it=  6 C=7.1e-08 dlam=5.3e-08 sin=1.6e-07 (<= 3.0e-05) res=1.8e-07 dphi=3.7e-07 e2e=1.7e-07 (<= 3.1e-05)
+ok   N=32 K=1 P=1 herk=fp16x3 rank-deficient W<N W=17 cov #0 it= 10 C=2.7e-07 dlam=1.2e-07 sin=3.0e-07 (<= 4.3e-05) res=2.8e-07 dphi=6.4e-07 e2e=3.1e-07 (<= 4.6e-05)
+ok   N=32 K=1 P=1 herk=fp16x3 rank-deficient W<N W=17 cov 40dB #1 it=  6 C=7.0e-08 dlam=4.3e-07 sin=6.8e-07 (<= 3.3e-05) res=7.7e-07 dphi=3.4e-06 e2e=7.0e-07 (<= 3.5e-05)
+ok   N=48 K=1 P=1 herk=fp16x3 g0=.9 ginf=.2 tau=8 W=116 coh #0 it=  8 C=3.0e-07 dlam=2.1e-07 sin=4.7e-07 (<= 5.6e-05) res=4.8e-07 dphi=4.9e-07 e2e=4.7e-07 (<= 5.8e-05)
+ok   N=48 K=1 P=1 herk=fp16x3 g0=.9 ginf=.2 tau=8 W=116 coh 40dB #1 it=  6 C=2.9e-07 dlam=2.0e-08 sin=3.6e-06 (<= 6.1e-05) res=3.2e-06 dphi=1.1e-05 e2e=3.6e-06 (<= 6.3e-05)
+ok   N=48 K=1 P=1 herk=fp16x3 g0=.7 ginf=.05 tau=3 W=116 coh #0 it= 10 C=1.9e-07 dlam=1.0e-07 sin=3.7e-06 (<= 7.8e-05) res=2.6e-06 dphi=5.9e-06 e2e=3.7e-06 (<= 8.3e-05)
+ok   N=48 K=1 P=1 herk=fp16x3 g0=.7 ginf=.05 tau=3 W=116 coh 40dB #1 it= 16 C=1.8e-07 dlam=1.0e-07 sin=4.0e-06 (<= 1.2e-04) res=2.3e-06 dphi=1.1e-05 e2e=4.0e-06 (<= 1.2e-04)
+ok   N=48 K=1 P=1 herk=fp16x3 g0=.5 ginf=0 tau=2 W=192 coh #0 it= 34 C=1.8e-07 dlam=5.4e-08 sin=2.3e-05 (<= 4.1e-04) res=6.4e-06 dphi=1.7e-04 e2e=2.3e-05 (<= 4.7e-04)
+ok   N=48 K=1 P=1 herk=fp16x3 g0=.5 ginf=0 tau=2 W=192 coh 40dB #1 it= 28 C=2.4e-07 dlam=5.7e-08 sin=1.5e-05 (<= 3.4e-04) res=4.9e-06 dphi=5.6e-05 e2e=1.5e-05 (<= 4.1e-04)
+ok   N=48 K=1 P=1 herk=fp16x3 g0=.9 ginf=.3 tau=10 W=116 cov #0 it=  6 C=3.0e-07 dlam=1.6e-07 sin=7.9e-07 (<= 5.4e-05) res=7.6e-07 dphi=1.7e-06 e2e=8.0e-07 (<= 5.5e-05)
+ok   N=48 K=1 P=1 herk=fp16x3 g0=.9 ginf=.3 tau=10 W=116 cov 40dB #1 it=  6 C=2.9e-07 dlam=7.4e-08 sin=8.0e-08 (<= 4.3e-05) res=1.4e-07 dphi=2.5e-07 e2e=1.0e-07 (<= 5.0e-05)
+ok   N=48 K=1 P=1 herk=fp16x3 rank-deficient W<N W=25 cov #0 it=  8 C=2.5e-07 dlam=6.1e-08 sin=1.5e-06 (<= 5.9e-05) res=1.3e-06 dphi=4.2e-06 e2e=1.5e-06 (<= 6.1e-05)
+ok   N=48 K=1 P=1 herk=fp16x3 rank-deficient W<N W=25 cov 40dB #1 it=  6 C=9.0e-08 dlam=5.4e-07 sin=5.9e-07 (<= 4.6e-05) res=7.8e-07 dphi=5.0e-06 e2e=6.0e-07 (<= 4.9e-05)
+ok   N=64 K=1 P=1 herk=fp16x3 g0=.9 ginf=.2 tau=8 W=148 coh #0 it=  8 C=3.4e-07 dlam=3.0e-07 sin=1.1e-06 (<= 8.2e-05) res=1.0e-06 dphi=3.2e-06 e2e=1.1e-06 (<= 8.5e-05)
+ok   N=64 K=1 P=1 herk=fp16x3 g0=.9 ginf=.2 tau=8 W=148 coh 40dB #1 it=  8 C=3.6e-07 dlam=3.0e-07 sin=3.7e-07 (<= 7.1e-05) res=4.6e-07 dphi=9.8e-07 e2e=3.9e-07 (<= 7.5e-05)
+ok   N=64 K=1 P=1 herk=fp16x3 g0=.7 ginf=.05 tau=3 W=148 coh #0 it= 16 C=1.9e-07 dlam=6.9e-08 sin=4.1e-06 (<= 1.4e-04) res=2.3e-06 dphi=1.7e-05 e2e=4.1e-06 (<= 1.5e-04)
+ok   N=64 K=1 P=1 herk=fp16x3 g0=.7 ginf=.05 tau=3 W=148 coh 40dB #1 it= 14 C=2.2e-07 dlam=3.2e-08 sin=6.6e-06 (<= 1.0e-04) res=4.1e-06 dphi=2.0e-05 e2e=6.5e-06 (<= 1.1e-04)
+ok   N=64 K=1 P=1 herk=fp16x3 g0=.5 ginf=0 tau=2 W=256 coh #0 it= 34 C=1.8e-07 dlam=1.2e-07 sin=3.0e-05 (<= 5.1e-04) res=7.4e-06 dphi=2.5e-04 e2e=3.0e-05 (<= 5.9e-04)
+ok   N=64 K=1 P=1 herk=fp16x3 g0=.5 ginf=0 tau=2 W=256 coh 40dB #1 it= 44 C=1.8e-07 dlam=5.3e-08 sin=2.2e-05 (<= 5.2e-04) res=4.8e-06 dphi=1.3e-04 e2e=2.2e-05 (<= 6.0e-04)
+ok   N=64 K=1 P=1 herk=fp16x3 g0=.9 ginf=.3 tau=10 W=148 cov #0 it=  6 C=4.1e-07 dlam=1.5e-07 sin=3.0e-06 (<= 6.0e-05) res=2.7e-06 dphi=8.6e-06 e2e=3.0e-06 (<= 6.2e-05)
+ok   N=64 K=1 P=1 herk=fp16x3 g0=.9 ginf=.3 tau=10 W=148 cov 40dB #1 it=  6 C=4.4e-07 dlam=2.3e-07 sin=2.0e-07 (<= 5.4e-05) res=3.2e-07 dphi=2.9e-07 e2e=1.9e-07 (<= 6.6e-05)
+ok   N=64 K=1 P=1 herk=fp16x3 rank-deficient W<N W=33 cov #0 it=  8 C=3.2e-07 dlam=4.6e-07 sin=7.1e-06 (<= 6.6e-05) res=5.9e-06 dphi=2.2e-05 e2e=7.1e-06 (<= 6.9e-05)
+ok   N=64 K=1 P=1 herk=fp16x3 rank-deficient W<N W=33 cov 40dB #1 it=  6 C=9.6e-08 dlam=1.3e-07 sin=2.6e-06 (<= 5.8e-05) res=2.4e-06 dphi=1.8e-05 e2e=2.6e-06 (<= 6.2e-05)
+ok   N=32 K=1 P=1 herk=bf16x3 g0=.9 ginf=.2 tau=8 W=84 coh #0 it=  6 C=3.5e-06 dlam=6.6e-08 sin=4.2e-07 (<= 3.7e-05) res=4.0e-07 dphi=9.3e-07 e2e=5.8e-07 (<= 5.7e-05)
+ok   N=32 K=1 P=1 herk=bf16x3 g0=.9 ginf=.2 tau=8 W=84 coh 40dB #1 it=  6 C=3.5e-06 dlam=2.9e-08 sin=4.4e-06 (<= 3.9e-05) res=4.1e-06 dphi=1.2e-05 e2e=4.4e-06 (<= 5.9e-05)
+ok   N=32 K=1 P=1 herk=bf16x3 g0=.7 ginf=.05 tau=3 W=84 coh #0 it= 12 C=2.2e-06 dlam=1.8e-07 sin=5.3e-06 (<= 5.7e-05) res=3.5e-06 dphi=1.4e-05 e2e=5.2e-06 (<= 1.1e-04)
+ok   N=32 K=1 P=1 herk=bf16x3 g0=.7 ginf=.05 tau=3 W=84 coh 40dB #1 it= 12 C=2.4e-06 dlam=2.2e-07 sin=4.3e-06 (<= 8.5e-05) res=2.9e-06 dphi=1.3e-05 e2e=4.6e-06 (<= 1.7e-04)
+ok   N=32 K=1 P=1 herk=bf16x3 g0=.5 ginf=0 tau=2 W=128 coh #0 it= 26 C=1.8e-06 dlam=2.2e-08 sin=1.3e-05 (<= 2.2e-04) res=4.6e-06 dphi=4.5e-05 e2e=1.3e-05 (<= 5.5e-04)
+ok   N=32 K=1 P=1 herk=bf16x3 g0=.5 ginf=0 tau=2 W=128 coh 40dB #1 it= 24 C=1.5e-06 dlam=1.7e-07 sin=5.3e-06 (<= 1.8e-04) res=2.1e-06 dphi=1.7e-04 e2e=5.8e-06 (<= 3.8e-04)
+ok   N=32 K=1 P=1 herk=bf16x3 g0=.9 ginf=.3 tau=10 W=84 cov #0 it=  6 C=4.4e-06 dlam=4.1e-08 sin=2.9e-07 (<= 3.5e-05) res=2.9e-07 dphi=5.9e-07 e2e=6.1e-07 (<= 5.5e-05)
+ok   N=32 K=1 P=1 herk=bf16x3 g0=.9 ginf=.3 tau=10 W=84 cov 40dB #1 it=  6 C=2.2e-06 dlam=2.7e-07 sin=1.9e-07 (<= 3.0e-05) res=3.3e-07 dphi=4.6e-07 e2e=4.5e-07 (<= 8.6e-05)
+ok   N=32 K=1 P=1 herk=bf16x3 rank-deficient W<N W=17 cov #0 it= 10 C=1.1e-05 dlam=3.1e-07 sin=3.2e-07 (<= 4.3e-05) res=4.1e-07 dphi=5.7e-07 e2e=1.3e-06 (<= 1.6e-04)
+ok   N=32 K=1 P=1 herk=bf16x3 rank-deficient W<N W=17 cov 40dB #1 it=  6 C=2.6e-06 dlam=1.1e-07 sin=7.0e-07 (<= 3.3e-05) res=6.6e-07 dphi=3.7e-06 e2e=1.2e-06 (<= 1.1e-04)
+ok   N=8 K=1 P=4 g0=.9 ginf=.2 tau=8 W=36 coh #0        it=  6 C=2.3e-07 dlam=1.4e-07 sin=5.8e-08 (<= 1.4e-05) res=1.6e-07 dphi=9.6e-08 e2e=1.0e-07 (<= 1.4e-05)
+ok   N=8 K=1 P=4 g0=.9 ginf=.2 tau=8 W=36 coh 40dB #1   it=  6 C=1.8e-07 dlam=1.0e-07 sin=3.8e-07 (<= 1.5e-05) res=3.8e-07 dphi=1.2e-06 e2e=3.8e-07 (<= 1.5e-05)
+ok   N=8 K=1 P=4 g0=.9 ginf=.2 tau=8 W=36 coh #2        it=  6 C=1.9e-07 dlam=5.2e-08 sin=1.4e-07 (<= 1.4e-05) res=1.4e-07 dphi=2.2e-07 e2e=1.4e-07 (<= 1.4e-05)
+ok   N=8 K=1 P=4 g0=.9 ginf=.2 tau=8 W=36 coh 40dB #3   it=  6 C=2.0e-07 dlam=6.9e-08 sin=3.9e-08 (<= 1.4e-05) res=8.9e-08 dphi=6.7e-08 e2e=4.2e-08 (<= 1.4e-05)
+ok   N=8 K=1 P=4 g0=.9 ginf=.2 tau=8 W=36 coh #4        it=  6 C=1.9e-07 dlam=3.8e-08 sin=1.1e-07 (<= 1.3e-05) res=1.1e-07 dphi=1.4e-07 e2e=1.3e-07 (<= 1.4e-05)
+ok   N=8 K=1 P=4 g0=.7 ginf=.05 tau=3 W=36 coh #0       it=  8 C=2.4e-07 dlam=1.1e-07 sin=8.9e-07 (<= 1.8e-05) res=7.8e-07 dphi=9.2e-07 e2e=9.2e-07 (<= 1.9e-05)
+ok   N=8 K=1 P=4 g0=.7 ginf=.05 tau=3 W=36 coh 40dB #1  it=  8 C=1.2e-07 dlam=1.3e-07 sin=2.3e-07 (<= 2.0e-05) res=2.4e-07 dphi=6.1e-07 e2e=2.4e-07 (<= 2.1e-05)
+ok   N=8 K=1 P=4 g0=.7 ginf=.05 tau=3 W=36 coh #2       it=  8 C=1.2e-07 dlam=5.1e-08 sin=2.7e-06 (<= 3.2e-05) res=2.3e-06 dphi=8.9e-06 e2e=2.7e-06 (<= 3.3e-05)
+ok   N=8 K=1 P=4 g0=.7 ginf=.05 tau=3 W=36 coh 40dB #3  it= 10 C=1.2e-07 dlam=1.3e-08 sin=1.9e-07 (<= 2.2e-05) res=1.5e-07 dphi=4.2e-07 e2e=2.2e-07 (<= 2.3e-05)
+ok   N=8 K=1 P=4 g0=.7 ginf=.05 tau=3 W=36 coh #4       it=  8 C=1.2e-07 dlam=7.5e-08 sin=2.0e-06 (<= 1.9e-05) res=1.7e-06 dphi=5.2e-06 e2e=2.0e-06 (<= 1.9e-05)
+ok   N=8 K=1 P=4 g0=.5 ginf=0 tau=2 W=32 coh #0         it= 10 C=1.2e-07 dlam=4.9e-09 sin=5.8e-07 (<= 2.8e-05) res=4.5e-07 dphi=1.2e-06 e2e=5.9e-07 (<= 3.0e-05)
+ok   N=8 K=1 P=4 g0=.5 ginf=0 tau=2 W=32 coh 40dB #1    it= 12 C=1.2e-07 dlam=1.3e-07 sin=1.7e-06 (<= 7.3e-05) res=1.2e-06 dphi=3.4e-06 e2e=1.7e-06 (<= 7.9e-05)
+ok   N=8 K=1 P=4 g0=.5 ginf=0 tau=2 W=32 coh #2         it= 12 C=1.2e-07 dlam=3.0e-08 sin=5.0e-07 (<= 3.3e-05) res=3.5e-07 dphi=1.3e-06 e2e=5.0e-07 (<= 3.5e-05)
+ok   N=8 K=1 P=4 g0=.5 ginf=0 tau=2 W=32 coh 40dB #3    it= 12 C=1.2e-07 dlam=2.6e-08 sin=3.2e-06 (<= 5.2e-05) res=2.2e-06 dphi=6.0e-06 e2e=3.2e-06 (<= 5.6e-05)
+ok   N=8 K=1 P=4 g0=.5 ginf=0 tau=2 W=32 coh #4         it= 12 C=1.2e-07 dlam=1.1e-07 sin=5.7e-07 (<= 3.0e-05) res=4.1e-07 dphi=1.0e-06 e2e=5.7e-07 (<= 3.2e-05)
+ok   N=8 K=1 P=4 g0=.9 ginf=.3 tau=10 W=36 cov #0       it=  6 C=2.4e-07 dlam=4.2e-08 sin=7.3e-08 (<= 1.3e-05) res=9.2e-08 dphi=7.3e-08 e2e=9.7e-08 (<= 1.3e-05)
+ok   N=8 K=1 P=4 g0=.9 ginf=.3 tau=10 W=36 cov 40dB #1  it=  4 C=4.6e-08 dlam=6.3e-08 sin=1.1e-07 (<= 1.2e-05) res=1.2e-07 dphi=1.8e-07 e2e=1.1e-07 (<= 1.3e-05)
+ok   N=8 K=1 P=4 g0=.9 ginf=.3 tau=10 W=36 cov #2       it=  6 C=1.9e-07 dlam=2.0e-08 sin=6.3e-08 (<= 1.3e-05) res=6.5e-08 dphi=1.2e-07 e2e=7.5e-08 (<= 1.3e-05)
+ok   N=8 K=1 P=4 g0=.9 ginf=.3 tau=10 W=36 cov 40dB #3  it=  4 C=1.3e-07 dlam=1.8e-07 sin=6.0e-08 (<= 1.2e-05) res=1.9e-07 dphi=5.4e-08 e2e=7.9e-08 (<= 1.3e-05)
+ok   N=8 K=1 P=4 g0=.9 ginf=.3 tau=10 W=36 cov #4       it=  6 C=1.8e-07 dlam=9.9e-08 sin=7.2e-08 (<= 1.3e-05) res=1.2e-07 dphi=9.5e-08 e2e=7.5e-08 (<= 1.3e-05)
+ok   N=8 K=1 P=4 rank-deficient W<N W=5 cov #0          it=  4 C=2.2e-07 dlam=1.6e-07 sin=2.0e-06 (<= 1.4e-05) res=2.0e-06 dphi=2.8e-06 e2e=2.0e-06 (<= 1.4e-05)
+ok   N=8 K=1 P=4 rank-deficient W<N W=5 cov 40dB #1     it=  4 C=4.0e-08 dlam=7.3e-08 sin=4.2e-08 (<= 1.3e-05) res=9.1e-08 dphi=3.6e-07 e2e=5.4e-08 (<= 1.4e-05)
+ok   N=8 K=1 P=4 rank-deficient W<N W=5 cov #2          it=  6 C=5.2e-08 dlam=9.0e-08 sin=1.3e-07 (<= 3.8e-05) res=1.1e-07 dphi=5.6e-07 e2e=1.8e-07 (<= 4.0e-05)
+ok   N=8 K=1 P=4 rank-deficient W<N W=5 cov 40dB #3     it=  4 C=4.4e-08 dlam=7.4e-08 sin=1.2e-07 (<= 1.5e-05) res=1.4e-07 dphi=2.6e-07 e2e=1.1e-07 (<= 1.7e-05)
+ok   N=8 K=1 P=4 rank-deficient W<N W=5 cov #4          it=  6 C=1.1e-07 dlam=5.5e-08 sin=2.6e-08 (<= 1.5e-05) res=7.5e-08 dphi=4.8e-08 e2e=4.6e-08 (<= 1.5e-05)
+ok   N=8 K=1 P=4 spectrum geometric 0.7^i #0            it= 10 C=0.0e+00 dlam=2.5e-07 sin=1.5e-06 (<= 3.8e-05) res=1.2e-06 dphi=9.0e-06
+ok   N=8 K=1 P=4 spectrum geometric 0.7^i #1            it= 10 C=0.0e+00 dlam=2.2e-07 sin=2.1e-06 (<= 3.8e-05) res=1.6e-06 dphi=2.4e-06
+ok   N=8 K=1 P=4 spectrum geometric 0.7^i #2            it= 10 C=0.0e+00 dlam=3.1e-09 sin=3.1e-06 (<= 3.8e-05) res=2.4e-06 dphi=1.9e-05
+ok   N=8 K=1 P=4 spectrum geometric 0.7^i #3            it= 12 C=0.0e+00 dlam=1.1e-07 sin=3.3e-07 (<= 3.8e-05) res=2.6e-07 dphi=7.1e-07
+ok   N=8 K=1 P=4 spectrum geometric 0.7^i #4            it= 12 C=0.0e+00 dlam=1.3e-08 sin=4.2e-07 (<= 3.8e-05) res=3.2e-07 dphi=2.7e-06
+ok   N=8 K=1 P=4 spectrum K-separated + cluster #0      it=  8 C=0.0e+00 dlam=1.8e-07 sin=1.9e-07 (<= 1.3e-05) res=2.5e-07 dphi=3.1e-07
+ok   N=8 K=1 P=4 spectrum K-separated + cluster #1      it=  8 C=0.0e+00 dlam=5.0e-09 sin=1.3e-07 (<= 1.3e-05) res=1.2e-07 dphi=5.0e-07
+ok   N=8 K=1 P=4 spectrum K-separated + cluster #2      it=  8 C=0.0e+00 dlam=8.0e-08 sin=8.9e-08 (<= 1.3e-05) res=1.2e-07 dphi=3.5e-07
+ok   N=8 K=1 P=4 spectrum K-separated + cluster #3      it=  8 C=0.0e+00 dlam=6.7e-09 sin=1.3e-07 (<= 1.3e-05) res=1.2e-07 dphi=1.6e-07
+ok   N=8 K=1 P=4 spectrum K-separated + cluster #4      it=  8 C=0.0e+00 dlam=9.7e-08 sin=9.9e-08 (<= 1.3e-05) res=1.3e-07 dphi=4.6e-07
+ok   N=8 K=1 P=4 spectrum rank K+1 #0                   it=  2 C=0.0e+00 dlam=1.9e-07 sin=1.9e-07 (<= 5.7e-05) res=2.0e-07 dphi=5.2e-07
+ok   N=8 K=1 P=4 spectrum rank K+1 #1                   it=  2 C=0.0e+00 dlam=1.2e-09 sin=2.4e-07 (<= 5.7e-05) res=1.1e-07 dphi=5.2e-07
+ok   N=8 K=1 P=4 spectrum rank K+1 #2                   it=  2 C=0.0e+00 dlam=5.6e-09 sin=3.0e-07 (<= 5.7e-05) res=1.0e-07 dphi=1.7e-06
+ok   N=8 K=1 P=4 spectrum rank K+1 #3                   it=  2 C=0.0e+00 dlam=2.0e-07 sin=2.9e-07 (<= 5.7e-05) res=2.2e-07 dphi=6.4e-07
+ok   N=8 K=1 P=4 spectrum rank K+1 #4                   it=  2 C=0.0e+00 dlam=7.2e-09 sin=4.6e-07 (<= 5.7e-05) res=1.4e-07 dphi=1.1e-06
+ok   N=16 K=1 P=4 g0=.9 ginf=.2 tau=8 W=52 coh #0       it=  6 C=2.4e-07 dlam=7.4e-08 sin=1.1e-07 (<= 2.1e-05) res=1.3e-07 dphi=1.8e-07 e2e=9.1e-08 (<= 2.2e-05)
+ok   N=16 K=1 P=4 g0=.9 ginf=.2 tau=8 W=52 coh 40dB #1  it=  6 C=2.8e-07 dlam=5.8e-08 sin=9.7e-07 (<= 2.1e-05) res=9.2e-07 dphi=2.0e-06 e2e=9.8e-07 (<= 2.2e-05)
+ok   N=16 K=1 P=4 g0=.9 ginf=.2 tau=8 W=52 coh #2       it=  6 C=3.6e-07 dlam=6.0e-08 sin=7.6e-08 (<= 2.0e-05) res=1.0e-07 dphi=1.7e-07 e2e=8.0e-08 (<= 2.2e-05)
+ok   N=16 K=1 P=4 g0=.9 ginf=.2 tau=8 W=52 coh 40dB #3  it=  6 C=2.4e-07 dlam=1.8e-07 sin=1.4e-07 (<= 2.0e-05) res=2.2e-07 dphi=3.0e-07 e2e=1.5e-07 (<= 2.1e-05)
+ok   N=16 K=1 P=4 g0=.9 ginf=.2 tau=8 W=52 coh #4       it=  6 C=2.3e-07 dlam=2.8e-07 sin=1.5e-06 (<= 2.1e-05) res=1.4e-06 dphi=1.5e-06 e2e=1.5e-06 (<= 2.2e-05)
+ok   N=16 K=1 P=4 g0=.7 ginf=.05 tau=3 W=52 coh #0      it= 10 C=1.8e-07 dlam=2.6e-08 sin=4.3e-06 (<= 3.5e-05) res=3.3e-06 dphi=6.5e-06 e2e=4.3e-06 (<= 3.7e-05)
+ok   N=16 K=1 P=4 g0=.7 ginf=.05 tau=3 W=52 coh 40dB #1 it= 10 C=1.6e-07 dlam=2.2e-07 sin=1.2e-06 (<= 2.9e-05) res=9.8e-07 dphi=2.5e-06 e2e=1.2e-06 (<= 3.1e-05)
+ok   N=16 K=1 P=4 g0=.7 ginf=.05 tau=3 W=52 coh #2      it= 10 C=1.8e-07 dlam=1.2e-07 sin=2.3e-06 (<= 5.1e-05) res=1.7e-06 dphi=2.2e-06 e2e=2.3e-06 (<= 5.6e-05)
+ok   N=16 K=1 P=4 g0=.7 ginf=.05 tau=3 W=52 coh 40dB #3 it= 10 C=1.7e-07 dlam=1.5e-07 sin=2.2e-06 (<= 3.5e-05) res=1.7e-06 dphi=8.0e-06 e2e=2.2e-06 (<= 3.8e-05)
+ok   N=16 K=1 P=4 g0=.7 ginf=.05 tau=3 W=52 coh #4      it= 10 C=1.2e-07 dlam=7.1e-08 sin=1.7e-06 (<= 3.4e-05) res=1.3e-06 dphi=6.0e-06 e2e=1.7e-06 (<= 3.6e-05)
+ok   N=16 K=1 P=4 g0=.5 ginf=0 tau=2 W=64 coh #0        it= 14 C=1.8e-07 dlam=3.7e-09 sin=6.6e-06 (<= 6.1e-05) res=3.7e-06 dphi=1.3e-05 e2e=6.5e-06 (<= 6.9e-05)
+ok   N=16 K=1 P=4 g0=.5 ginf=0 tau=2 W=64 coh 40dB #1   it= 18 C=1.5e-07 dlam=1.6e-08 sin=5.1e-06 (<= 1.2e-04) res=2.6e-06 dphi=1.0e-05 e2e=5.1e-06 (<= 1.3e-04)
+ok   N=16 K=1 P=4 g0=.5 ginf=0 tau=2 W=64 coh #2        it= 16 C=1.2e-07 dlam=3.3e-08 sin=2.2e-06 (<= 5.0e-05) res=1.3e-06 dphi=5.5e-06 e2e=2.2e-06 (<= 5.5e-05)
+ok   N=16 K=1 P=4 g0=.5 ginf=0 tau=2 W=64 coh 40dB #3   it= 16 C=1.2e-07 dlam=1.4e-07 sin=3.5e-06 (<= 8.1e-05) res=1.9e-06 dphi=1.0e-05 e2e=3.5e-06 (<= 8.8e-05)
+ok   N=16 K=1 P=4 g0=.5 ginf=0 tau=2 W=64 coh #4        it= 20 C=1.8e-07 dlam=4.5e-08 sin=3.2e-06 (<= 6.6e-05) res=1.6e-06 dphi=1.4e-05 e2e=3.2e-06 (<= 7.5e-05)
+ok   N=16 K=1 P=4 g0=.9 ginf=.3 tau=10 W=52 cov #0      it=  6 C=2.7e-07 dlam=2.7e-08 sin=8.2e-08 (<= 1.8e-05) res=9.1e-08 dphi=1.3e-07 e2e=9.1e-08 (<= 1.9e-05)
+ok   N=16 K=1 P=4 g0=.9 ginf=.3 tau=10 W=52 cov 40dB #1 it=  4 C=1.2e-07 dlam=1.1e-07 sin=3.4e-06 (<= 1.7e-05) res=3.4e-06 dphi=1.4e-05 e2e=3.4e-06 (<= 1.9e-05)
+ok   N=16 K=1 P=4 g0=.9 ginf=.3 tau=10 W=52 cov #2      it=  6 C=2.1e-07 dlam=2.0e-08 sin=8.9e-08 (<= 1.8e-05) res=9.9e-08 dphi=1.1e-07 e2e=1.0e-07 (<= 1.9e-05)
+ok   N=16 K=1 P=4 g0=.9 ginf=.3 tau=10 W=52 cov 40dB #3 it=  6 C=8.7e-08 dlam=9.8e-08 sin=7.7e-08 (<= 1.7e-05) res=1.3e-07 dphi=1.2e-07 e2e=1.2e-07 (<= 1.9e-05)
+ok   N=16 K=1 P=4 g0=.9 ginf=.3 tau=10 W=52 cov #4      it=  6 C=2.6e-07 dlam=1.5e-07 sin=4.7e-08 (<= 1.8e-05) res=1.7e-07 dphi=7.8e-08 e2e=7.1e-08 (<= 2.0e-05)
+ok   N=16 K=1 P=4 rank-deficient W<N W=9 cov #0         it=  8 C=1.1e-07 dlam=5.1e-08 sin=9.9e-08 (<= 2.6e-05) res=1.1e-07 dphi=1.9e-07 e2e=9.9e-08 (<= 2.7e-05)
+ok   N=16 K=1 P=4 rank-deficient W<N W=9 cov 40dB #1    it=  6 C=1.7e-08 dlam=1.6e-07 sin=1.0e-07 (<= 2.3e-05) res=1.8e-07 dphi=7.3e-07 e2e=7.9e-08 (<= 2.3e-05)
+ok   N=16 K=1 P=4 rank-deficient W<N W=9 cov #2         it=  6 C=1.0e-07 dlam=3.5e-08 sin=8.8e-07 (<= 2.1e-05) res=8.1e-07 dphi=1.5e-06 e2e=8.8e-07 (<= 2.1e-05)
+ok   N=16 K=1 P=4 rank-deficient W<N W=9 cov 40dB #3    it=  6 C=6.4e-08 dlam=1.7e-07 sin=5.4e-08 (<= 2.1e-05) res=1.9e-07 dphi=1.8e-07 e2e=8.2e-08 (<= 2.3e-05)
+ok   N=16 K=1 P=4 rank-deficient W<N W=9 cov #4         it=  6 C=9.9e-08 dlam=9.5e-08 sin=3.3e-06 (<= 2.2e-05) res=3.1e-06 dphi=1.5e-05 e2e=3.3e-06 (<= 2.2e-05)
+ok   N=16 K=1 P=4 spectrum geometric 0.7^i #0           it= 12 C=0.0e+00 dlam=1.2e-07 sin=4.1e-07 (<= 5.1e-05) res=3.3e-07 dphi=9.9e-07
+ok   N=16 K=1 P=4 spectrum geometric 0.7^i #1           it= 12 C=0.0e+00 dlam=1.2e-07 sin=1.1e-06 (<= 5.1e-05) res=8.5e-07 dphi=3.4e-06
+ok   N=16 K=1 P=4 spectrum geometric 0.7^i #2           it= 10 C=0.0e+00 dlam=1.2e-07 sin=3.0e-06 (<= 5.1e-05) res=2.3e-06 dphi=1.1e-05
+ok   N=16 K=1 P=4 spectrum geometric 0.7^i #3           it= 12 C=0.0e+00 dlam=1.1e-07 sin=2.9e-07 (<= 5.1e-05) res=2.5e-07 dphi=7.0e-07
+ok   N=16 K=1 P=4 spectrum geometric 0.7^i #4           it= 12 C=0.0e+00 dlam=1.1e-07 sin=3.3e-07 (<= 5.1e-05) res=2.7e-07 dphi=2.3e-06
+ok   N=16 K=1 P=4 spectrum K-separated + cluster #0     it=  8 C=0.0e+00 dlam=9.4e-08 sin=4.1e-07 (<= 1.7e-05) res=3.8e-07 dphi=9.2e-07
+ok   N=16 K=1 P=4 spectrum K-separated + cluster #1     it=  8 C=0.0e+00 dlam=9.4e-08 sin=2.0e-07 (<= 1.7e-05) res=2.0e-07 dphi=5.1e-06
+ok   N=16 K=1 P=4 spectrum K-separated + cluster #2     it=  8 C=0.0e+00 dlam=9.1e-08 sin=2.1e-07 (<= 1.7e-05) res=2.1e-07 dphi=6.4e-07
+ok   N=16 K=1 P=4 spectrum K-separated + cluster #3     it=  8 C=0.0e+00 dlam=9.7e-08 sin=2.2e-07 (<= 1.7e-05) res=2.2e-07 dphi=3.2e-07
+ok   N=16 K=1 P=4 spectrum K-separated + cluster #4     it=  8 C=0.0e+00 dlam=4.7e-09 sin=2.8e-07 (<= 1.7e-05) res=2.5e-07 dphi=1.2e-06
+ok   N=16 K=1 P=4 spectrum rank K+1 #0                  it=  2 C=0.0e+00 dlam=2.9e-07 sin=5.4e-07 (<= 7.6e-05) res=3.3e-07 dphi=2.6e-06
+ok   N=16 K=1 P=4 spectrum rank K+1 #1                  it=  2 C=0.0e+00 dlam=9.8e-08 sin=3.3e-07 (<= 7.6e-05) res=1.5e-07 dphi=2.0e-06
+ok   N=16 K=1 P=4 spectrum rank K+1 #2                  it=  2 C=0.0e+00 dlam=3.5e-09 sin=2.7e-07 (<= 7.6e-05) res=2.7e-07 dphi=7.6e-07
+ok   N=16 K=1 P=4 spectrum rank K+1 #3                  it=  2 C=0.0e+00 dlam=9.9e-08 sin=1.2e-07 (<= 7.6e-05) res=1.6e-07 dphi=3.9e-07
+ok   N=16 K=1 P=4 spectrum rank K+1 #4                  it=  2 C=0.0e+00 dlam=1.9e-07 sin=1.6e-07 (<= 7.6e-05) res=2.3e-07 dphi=3.5e-07
+ok   N=16 K=3 P=4 sjac g0=.9 ginf=.2 tau=8 W=52 coh #0  it= 10 C=2.4e-07 dlam=1.1e-07 sin=1.6e-05 (<= 8.1e-04) res=8.0e-07 dphi=1.6e-07 e2e=1.3e-07 (<= 2.2e-05)
+ok   N=16 K=3 P=4 sjac g0=.9 ginf=.2 tau=8 W=52 coh 40dB #1 it= 12 C=2.8e-07 dlam=5.8e-08 sin=5.4e-06 (<= 4.3e-04) res=4.5e-07 dphi=1.3e-07 e2e=6.5e-08 (<= 2.2e-05)
+ok   N=16 K=3 P=4 sjac g0=.9 ginf=.2 tau=8 W=52 coh #2  it= 10 C=3.6e-07 dlam=2.2e-07 sin=4.5e-05 (<= 4.1e-04) res=2.8e-06 dphi=5.0e-08 e2e=4.5e-08 (<= 2.2e-05)
+ok   N=16 K=3 P=4 sjac g0=.9 ginf=.2 tau=8 W=52 coh 40dB #3 it=  8 C=2.4e-07 dlam=2.1e-07 sin=1.8e-05 (<= 2.7e-04) res=1.6e-06 dphi=9.9e-08 e2e=5.9e-08 (<= 2.1e-05)
+ok   N=16 K=3 P=4 sjac g0=.9 ginf=.2 tau=8 W=52 coh #4  it= 10 C=2.3e-07 dlam=1.8e-07 sin=1.1e-05 (<= 4.4e-04) res=8.2e-07 dphi=5.4e-08 e2e=8.9e-08 (<= 2.2e-05)
+ok   N=16 K=3 P=4 sjac g0=.7 ginf=.05 tau=3 W=52 coh #0 it= 14 C=1.8e-07 dlam=7.9e-08 sin=1.8e-06 (<= 1.2e-04) res=4.9e-07 dphi=1.3e-07 e2e=1.2e-07 (<= 3.7e-05)
+ok   N=16 K=3 P=4 sjac g0=.7 ginf=.05 tau=3 W=52 coh 40dB #1 it= 18 C=1.6e-07 dlam=2.3e-08 sin=2.5e-05 (<= 3.2e-04) res=3.6e-06 dphi=1.5e-07 e2e=1.7e-07 (<= 3.1e-05)
+ok   N=16 K=3 P=4 sjac g0=.7 ginf=.05 tau=3 W=52 coh #2 it= 12 C=1.8e-07 dlam=1.2e-07 sin=1.2e-05 (<= 7.1e-05) res=3.8e-06 dphi=2.3e-07 e2e=1.6e-07 (<= 5.6e-05)
+ok   N=16 K=3 P=4 sjac g0=.7 ginf=.05 tau=3 W=52 coh 40dB #3 it= 12 C=1.7e-07 dlam=1.7e-07 sin=1.6e-05 (<= 2.3e-04) res=3.6e-06 dphi=1.3e-07 e2e=1.0e-07 (<= 3.8e-05)
+ok   N=16 K=3 P=4 sjac g0=.7 ginf=.05 tau=3 W=52 coh #4 it= 12 C=1.2e-07 dlam=3.8e-07 sin=1.4e-05 (<= 1.5e-04) res=3.1e-06 dphi=1.1e-07 e2e=8.6e-08 (<= 3.6e-05)
+ok   N=16 K=3 P=4 sjac g0=.5 ginf=0 tau=2 W=64 coh #0   it= 28 C=1.8e-07 dlam=1.6e-07 sin=1.5e-05 (<= 1.2e-03) res=2.4e-06 dphi=1.3e-07 e2e=2.7e-07 (<= 6.9e-05)
+ok   N=16 K=3 P=4 sjac g0=.5 ginf=0 tau=2 W=64 coh 40dB #1 it= 18 C=1.5e-07 dlam=2.7e-07 sin=3.8e-06 (<= 1.4e-04) res=1.8e-06 dphi=4.5e-07 e2e=4.3e-07 (<= 1.3e-04)
+ok   N=16 K=3 P=4 sjac g0=.5 ginf=0 tau=2 W=64 coh #2   it= 22 C=1.2e-07 dlam=9.6e-08 sin=1.4e-05 (<= 2.0e-04) res=3.6e-06 dphi=1.6e-07 e2e=2.1e-07 (<= 5.5e-05)
+ok   N=16 K=3 P=4 sjac g0=.5 ginf=0 tau=2 W=64 coh 40dB #3 it= 24 C=1.2e-07 dlam=5.3e-08 sin=8.6e-06 (<= 1.2e-04) res=2.3e-06 dphi=8.2e-08 e2e=2.3e-07 (<= 8.8e-05)
+ok   N=16 K=3 P=4 sjac g0=.5 ginf=0 tau=2 W=64 coh #4   it= 20 C=1.8e-07 dlam=9.0e-08 sin=4.2e-06 (<= 1.4e-04) res=1.3e-06 dphi=1.5e-07 e2e=2.2e-07 (<= 7.5e-05)
+ok   N=16 K=3 P=4 sjac g0=.9 ginf=.3 tau=10 W=52 cov #0 it=  8 C=2.7e-07 dlam=1.0e-07 sin=4.6e-05 (<= 5.3e-04) res=2.3e-06 dphi=1.3e-07 e2e=7.3e-08 (<= 1.9e-05)
+ok   N=16 K=3 P=4 sjac g0=.9 ginf=.3 tau=10 W=52 cov 40dB #1 it=  6 C=1.2e-07 dlam=1.3e-07 sin=8.3e-05 (<= 9.2e-04) res=2.7e-06 dphi=1.4e-07 e2e=6.0e-08 (<= 1.9e-05)
+ok   N=16 K=3 P=4 sjac g0=.9 ginf=.3 tau=10 W=52 cov #2 it= 10 C=2.1e-07 dlam=2.0e-07 sin=2.9e-05 (<= 5.2e-04) res=1.4e-06 dphi=9.9e-08 e2e=7.3e-08 (<= 1.9e-05)
+ok   N=16 K=3 P=4 sjac g0=.9 ginf=.3 tau=10 W=52 cov 40dB #3 it=  6 C=8.7e-08 dlam=6.1e-08 sin=1.7e-06 (<= 5.8e-04) res=9.2e-08 dphi=7.7e-08 e2e=7.3e-08 (<= 1.9e-05)
+ok   N=16 K=3 P=4 sjac g0=.9 ginf=.3 tau=10 W=52 cov #4 it= 10 C=2.6e-07 dlam=2.5e-07 sin=7.2e-06 (<= 3.6e-04) res=4.5e-07 dphi=8.2e-08 e2e=6.0e-08 (<= 2.0e-05)
+ok   N=16 K=3 P=4 sjac rank-deficient W<N W=9 cov #0    it= 10 C=1.1e-07 dlam=5.8e-08 sin=1.4e-06 (<= 1.8e-04) res=2.6e-07 dphi=1.8e-07 e2e=9.4e-08 (<= 2.7e-05)
+ok   N=16 K=3 P=4 sjac rank-deficient W<N W=9 cov 40dB #1 it=  6 C=1.7e-08 dlam=2.9e-07 sin=9.8e-07 (<= 4.6e-04) res=2.9e-07 dphi=1.2e-07 e2e=0.0e+00 (<= 2.3e-05)
+ok   N=16 K=3 P=4 sjac rank-deficient W<N W=9 cov #2    it=  8 C=1.0e-07 dlam=3.5e-08 sin=3.0e-06 (<= 2.1e-04) res=4.5e-07 dphi=6.4e-08 e2e=2.1e-08 (<= 2.1e-05)
+ok   N=16 K=3 P=4 sjac rank-deficient W<N W=9 cov 40dB #3 it=  4 C=6.4e-08 dlam=3.0e-08 sin=8.2e-07 (<= 1.6e-04) res=1.4e-07 dphi=6.6e-07 e2e=1.5e-07 (<= 2.3e-05)
+ok   N=16 K=3 P=4 sjac rank-deficient W<N W=9 cov #4    it=  8 C=9.9e-08 dlam=3.2e-08 sin=2.5e-05 (<= 1.5e-04) res=3.3e-06 dphi=5.0e-08 e2e=8.6e-08 (<= 2.2e-05)
+ok   N=16 K=3 P=4 sjac spectrum geometric 0.7^i #0      it= 10 C=0.0e+00 dlam=1.2e-07 sin=1.5e-06 (<= 1.0e-04) res=5.7e-07 dphi=1.2e-07
+ok   N=16 K=3 P=4 sjac spectrum geometric 0.7^i #1      it= 10 C=0.0e+00 dlam=1.2e-07 sin=3.1e-06 (<= 1.0e-04) res=1.1e-06 dphi=8.3e-08
+ok   N=16 K=3 P=4 sjac spectrum geometric 0.7^i #2      it= 10 C=0.0e+00 dlam=1.1e-07 sin=1.4e-06 (<= 1.0e-04) res=5.1e-07 dphi=1.0e-07
+ok   N=16 K=3 P=4 sjac spectrum geometric 0.7^i #3      it= 10 C=0.0e+00 dlam=1.7e-07 sin=1.5e-06 (<= 1.0e-04) res=5.5e-07 dphi=4.4e-07
+ok   N=16 K=3 P=4 sjac spectrum geometric 0.7^i #4      it= 10 C=0.0e+00 dlam=1.3e-07 sin=5.6e-06 (<= 1.0e-04) res=2.1e-06 dphi=1.2e-07
+ok   N=16 K=3 P=4 sjac spectrum K-separated + cluster #0 it=  8 C=0.0e+00 dlam=2.8e-07 sin=7.3e-07 (<= 3.1e-04) res=3.6e-07 dphi=3.5e-06
+ok   N=16 K=3 P=4 sjac spectrum K-separated + cluster #1 it=  8 C=0.0e+00 dlam=2.0e-07 sin=1.0e-06 (<= 3.1e-04) res=4.8e-07 dphi=1.3e-05
+ok   N=16 K=3 P=4 sjac spectrum K-separated + cluster #2 it=  8 C=0.0e+00 dlam=1.0e-07 sin=5.8e-07 (<= 3.1e-04) res=3.9e-07 dphi=1.0e-06
+ok   N=16 K=3 P=4 sjac spectrum K-separated + cluster #3 it=  8 C=0.0e+00 dlam=9.9e-08 sin=5.6e-07 (<= 3.1e-04) res=3.8e-07 dphi=9.0e-07
+ok   N=16 K=3 P=4 sjac spectrum K-separated + cluster #4 it=  8 C=0.0e+00 dlam=1.1e-07 sin=6.6e-07 (<= 3.1e-04) res=4.4e-07 dphi=1.6e-06
+ok   N=16 K=3 P=4 sjac spectrum rank K+1 #0             it=  2 C=0.0e+00 dlam=2.9e-07 sin=6.5e-07 (<= 7.6e-05) res=3.5e-07 dphi=3.0e-06
+ok   N=16 K=3 P=4 sjac spectrum rank K+1 #1             it=  2 C=0.0e+00 dlam=3.9e-07 sin=3.9e-07 (<= 7.6e-05) res=4.3e-07 dphi=1.6e-06
+ok   N=16 K=3 P=4 sjac spectrum rank K+1 #2             it=  2 C=0.0e+00 dlam=3.8e-07 sin=4.9e-07 (<= 7.6e-05) res=4.3e-07 dphi=7.8e-07
+ok   N=16 K=3 P=4 sjac spectrum rank K+1 #3             it=  2 C=0.0e+00 dlam=9.9e-08 sin=8.6e-07 (<= 7.6e-05) res=6.6e-07 dphi=5.1e-07
+ok   N=16 K=3 P=4 sjac spectrum rank K+1 #4             it=  2 C=0.0e+00 dlam=8.6e-07 sin=3.7e-06 (<= 7.6e-05) res=2.6e-06 dphi=1.1e-05
+ok   N=24 K=1 P=3 g0=.9 ginf=.2 tau=8 W=68 coh #0       it=  6 C=3.2e-07 dlam=1.8e-07 sin=1.1e-06 (<= 3.6e-05) res=1.1e-06 dphi=3.7e-06 e2e=1.1e-06 (<= 3.8e-05)
+ok   N=24 K=1 P=3 g0=.9 ginf=.2 tau=8 W=68 coh 40dB #1  it=  6 C=2.4e-07 dlam=1.8e-07 sin=1.5e-06 (<= 3.5e-05) res=1.4e-06 dphi=6.1e-06 e2e=1.5e-06 (<= 3.6e-05)
+ok   N=24 K=1 P=3 g0=.9 ginf=.2 tau=8 W=68 coh #2       it=  6 C=3.0e-07 dlam=3.5e-08 sin=2.5e-07 (<= 3.1e-05) res=2.4e-07 dphi=8.0e-07 e2e=2.6e-07 (<= 3.3e-05)
+ok   N=24 K=1 P=3 g0=.9 ginf=.2 tau=8 W=68 coh 40dB #3  it=  6 C=3.2e-07 dlam=1.3e-09 sin=1.6e-06 (<= 3.1e-05) res=1.5e-06 dphi=2.3e-06 e2e=1.6e-06 (<= 3.3e-05)
+ok   N=24 K=1 P=3 g0=.7 ginf=.05 tau=3 W=68 coh #0      it= 12 C=1.6e-07 dlam=1.2e-07 sin=1.6e-06 (<= 7.1e-05) res=1.2e-06 dphi=2.5e-06 e2e=1.7e-06 (<= 7.6e-05)
+ok   N=24 K=1 P=3 g0=.7 ginf=.05 tau=3 W=68 coh 40dB #1 it= 12 C=1.8e-07 dlam=1.6e-08 sin=5.3e-06 (<= 4.7e-05) res=3.6e-06 dphi=1.2e-05 e2e=5.3e-06 (<= 5.0e-05)
+ok   N=24 K=1 P=3 g0=.7 ginf=.05 tau=3 W=68 coh #2      it= 12 C=1.8e-07 dlam=5.1e-08 sin=3.5e-06 (<= 7.6e-05) res=2.4e-06 dphi=2.3e-05 e2e=3.5e-06 (<= 8.2e-05)
+ok   N=24 K=1 P=3 g0=.7 ginf=.05 tau=3 W=68 coh 40dB #3 it= 12 C=1.8e-07 dlam=1.1e-07 sin=1.1e-06 (<= 5.4e-05) res=7.9e-07 dphi=3.0e-06 e2e=1.1e-06 (<= 5.7e-05)
+ok   N=24 K=1 P=3 g0=.5 ginf=0 tau=2 W=96 coh #0        it= 22 C=1.6e-07 dlam=7.2e-08 sin=1.1e-05 (<= 1.8e-04) res=4.8e-06 dphi=3.7e-05 e2e=1.1e-05 (<= 2.0e-04)
+ok   N=24 K=1 P=3 g0=.5 ginf=0 tau=2 W=96 coh 40dB #1   it= 20 C=1.4e-07 dlam=4.1e-08 sin=5.1e-06 (<= 1.1e-04) res=2.4e-06 dphi=1.9e-05 e2e=5.0e-06 (<= 1.2e-04)
+ok   N=24 K=1 P=3 g0=.5 ginf=0 tau=2 W=96 coh #2        it= 22 C=2.4e-07 dlam=1.8e-09 sin=6.9e-06 (<= 1.8e-04) res=2.9e-06 dphi=2.7e-05 e2e=6.9e-06 (<= 2.1e-04)
+ok   N=24 K=1 P=3 g0=.5 ginf=0 tau=2 W=96 coh 40dB #3   it= 18 C=1.5e-07 dlam=3.0e-08 sin=1.1e-05 (<= 1.8e-04) res=5.4e-06 dphi=1.0e-04 e2e=1.1e-05 (<= 2.0e-04)
+ok   N=24 K=1 P=3 g0=.9 ginf=.3 tau=10 W=68 cov #0      it=  6 C=2.5e-07 dlam=9.8e-08 sin=1.0e-07 (<= 2.9e-05) res=1.5e-07 dphi=1.5e-07 e2e=9.7e-08 (<= 3.0e-05)
+ok   N=24 K=1 P=3 g0=.9 ginf=.3 tau=10 W=68 cov 40dB #1 it=  4 C=1.1e-07 dlam=3.6e-07 sin=5.2e-06 (<= 2.5e-05) res=5.2e-06 dphi=2.9e-05 e2e=5.2e-06 (<= 2.7e-05)
+ok   N=24 K=1 P=3 g0=.9 ginf=.3 tau=10 W=68 cov #2      it=  6 C=3.6e-07 dlam=2.4e-08 sin=8.7e-08 (<= 2.9e-05) res=9.6e-08 dphi=1.4e-07 e2e=8.8e-08 (<= 3.1e-05)
+ok   N=24 K=1 P=3 g0=.9 ginf=.3 tau=10 W=68 cov 40dB #3 it=  6 C=1.4e-07 dlam=9.6e-08 sin=8.0e-08 (<= 2.6e-05) res=1.4e-07 dphi=4.2e-07 e2e=6.1e-08 (<= 2.9e-05)
+ok   N=24 K=1 P=3 rank-deficient W<N W=13 cov #0        it=  8 C=1.8e-07 dlam=1.7e-07 sin=1.7e-07 (<= 3.1e-05) res=2.3e-07 dphi=3.0e-07 e2e=1.7e-07 (<= 3.2e-05)
+ok   N=24 K=1 P=3 rank-deficient W<N W=13 cov 40dB #1   it=  6 C=1.0e-07 dlam=6.8e-08 sin=2.1e-07 (<= 2.6e-05) res=2.2e-07 dphi=1.2e-06 e2e=2.1e-07 (<= 2.9e-05)
+ok   N=24 K=1 P=3 rank-deficient W<N W=13 cov #2        it=  8 C=2.8e-07 dlam=6.6e-08 sin=8.0e-07 (<= 3.8e-05) res=6.9e-07 dphi=2.2e-06 e2e=8.1e-07 (<= 4.0e-05)
+ok   N=24 K=1 P=3 rank-deficient W<N W=13 cov 40dB #3   it=  6 C=7.7e-08 dlam=4.2e-07 sin=1.0e-07 (<= 2.6e-05) res=4.4e-07 dphi=5.0e-07 e2e=9.3e-08 (<= 2.8e-05)
+ok   N=24 K=1 P=3 spectrum geometric 0.7^i #0           it= 10 C=0.0e+00 dlam=6.3e-08 sin=4.3e-07 (<= 7.6e-05) res=3.1e-07 dphi=1.5e-06
+ok   N=24 K=1 P=3 spectrum geometric 0.7^i #1           it= 10 C=0.0e+00 dlam=3.3e-09 sin=5.0e-07 (<= 7.6e-05) res=3.8e-07 dphi=3.0e-06
+ok   N=24 K=1 P=3 spectrum geometric 0.7^i #2           it= 10 C=0.0e+00 dlam=1.2e-07 sin=1.5e-06 (<= 7.6e-05) res=1.2e-06 dphi=1.3e-05
+ok   N=24 K=1 P=3 spectrum geometric 0.7^i #3           it= 12 C=0.0e+00 dlam=1.2e-07 sin=1.6e-06 (<= 7.6e-05) res=1.2e-06 dphi=6.0e-06
+ok   N=24 K=1 P=3 spectrum K-separated + cluster #0     it=  8 C=0.0e+00 dlam=1.9e-07 sin=2.6e-07 (<= 2.6e-05) res=3.0e-07 dphi=1.1e-06
+ok   N=24 K=1 P=3 spectrum K-separated + cluster #1     it=  8 C=0.0e+00 dlam=9.8e-08 sin=3.5e-07 (<= 2.6e-05) res=3.4e-07 dphi=1.1e-06
+ok   N=24 K=1 P=3 spectrum K-separated + cluster #2     it=  8 C=0.0e+00 dlam=2.4e-10 sin=9.0e-07 (<= 2.6e-05) res=8.1e-07 dphi=5.7e-06
+ok   N=24 K=1 P=3 spectrum K-separated + cluster #3     it=  8 C=0.0e+00 dlam=9.1e-08 sin=2.6e-07 (<= 2.6e-05) res=2.6e-07 dphi=1.3e-06
+ok   N=24 K=1 P=3 spectrum rank K+1 #0                  it=  2 C=0.0e+00 dlam=2.9e-07 sin=1.9e-07 (<= 1.1e-04) res=3.5e-07 dphi=8.0e-07
+ok   N=24 K=1 P=3 spectrum rank K+1 #1                  it=  2 C=0.0e+00 dlam=9.3e-08 sin=6.0e-07 (<= 1.1e-04) res=2.0e-07 dphi=1.8e-06
+ok   N=24 K=1 P=3 spectrum rank K+1 #2                  it=  2 C=0.0e+00 dlam=3.8e-07 sin=2.3e-07 (<= 1.1e-04) res=4.4e-07 dphi=1.6e-06
+ok   N=24 K=1 P=3 spectrum rank K+1 #3                  it=  2 C=0.0e+00 dlam=3.8e-07 sin=1.5e-07 (<= 1.1e-04) res=4.0e-07 dphi=9.9e-07
+ok   N=32 K=1 P=2 g0=.9 ginf=.2 tau=8 W=84 coh #0       it=  6 C=4.2e-07 dlam=1.6e-07 sin=4.4e-07 (<= 3.7e-05) res=4.4e-07 dphi=9.9e-07 e2e=4.3e-07 (<= 4.0e-05)
+ok   N=32 K=1 P=2 g0=.9 ginf=.2 tau=8 W=84 coh 40dB #1  it=  6 C=4.6e-07 dlam=2.6e-07 sin=4.4e-06 (<= 3.9e-05) res=4.1e-06 dphi=1.2e-05 e2e=4.4e-06 (<= 4.1e-05)
+ok   N=32 K=1 P=2 g0=.9 ginf=.2 tau=8 W=84 coh #2       it=  6 C=3.5e-07 dlam=2.4e-07 sin=9.2e-07 (<= 3.9e-05) res=8.9e-07 dphi=2.7e-06 e2e=9.2e-07 (<= 4.1e-05)
+ok   N=32 K=1 P=2 g0=.7 ginf=.05 tau=3 W=84 coh #0      it= 12 C=2.8e-07 dlam=1.9e-08 sin=5.3e-06 (<= 5.7e-05) res=3.5e-06 dphi=1.3e-05 e2e=5.3e-06 (<= 6.3e-05)
+ok   N=32 K=1 P=2 g0=.7 ginf=.05 tau=3 W=84 coh 40dB #1 it= 12 C=2.0e-07 dlam=1.2e-09 sin=4.3e-06 (<= 8.5e-05) res=2.9e-06 dphi=1.3e-05 e2e=4.3e-06 (<= 9.2e-05)
+ok   N=32 K=1 P=2 g0=.7 ginf=.05 tau=3 W=84 coh #2      it= 14 C=2.2e-07 dlam=2.1e-07 sin=4.4e-06 (<= 9.5e-05) res=2.8e-06 dphi=2.4e-05 e2e=4.4e-06 (<= 1.1e-04)
+ok   N=32 K=1 P=2 g0=.5 ginf=0 tau=2 W=128 coh #0       it= 26 C=2.4e-07 dlam=9.4e-10 sin=1.3e-05 (<= 2.2e-04) res=4.6e-06 dphi=4.4e-05 e2e=1.3e-05 (<= 2.6e-04)
+ok   N=32 K=1 P=2 g0=.5 ginf=0 tau=2 W=128 coh 40dB #1  it= 24 C=1.2e-07 dlam=6.0e-08 sin=5.3e-06 (<= 1.8e-04) res=2.1e-06 dphi=1.7e-04 e2e=5.2e-06 (<= 1.9e-04)
+ok   N=32 K=1 P=2 g0=.5 ginf=0 tau=2 W=128 coh #2       it= 28 C=1.6e-07 dlam=9.6e-08 sin=1.5e-05 (<= 2.7e-04) res=4.7e-06 dphi=4.4e-05 e2e=1.5e-05 (<= 3.1e-04)
+ok   N=32 K=1 P=2 g0=.9 ginf=.3 tau=10 W=84 cov #0      it=  6 C=3.9e-07 dlam=1.6e-07 sin=2.8e-07 (<= 3.5e-05) res=3.2e-07 dphi=5.8e-07 e2e=2.9e-07 (<= 3.7e-05)
+ok   N=32 K=1 P=2 g0=.9 ginf=.3 tau=10 W=84 cov 40dB #1 it=  6 C=1.7e-07 dlam=1.2e-07 sin=1.5e-07 (<= 3.0e-05) res=2.0e-07 dphi=2.9e-07 e2e=1.6e-07 (<= 3.4e-05)
+ok   N=32 K=1 P=2 g0=.9 ginf=.3 tau=10 W=84 cov #2      it=  6 C=3.5e-07 dlam=2.7e-07 sin=1.9e-07 (<= 3.4e-05) res=3.3e-07 dphi=3.7e-07 e2e=1.8e-07 (<= 3.6e-05)
+ok   N=32 K=1 P=2 rank-deficient W<N W=17 cov #0        it= 10 C=1.6e-07 dlam=1.3e-08 sin=2.8e-07 (<= 4.3e-05) res=2.4e-07 dphi=6.2e-07 e2e=2.8e-07 (<= 4.5e-05)
+ok   N=32 K=1 P=2 rank-deficient W<N W=17 cov 40dB #1   it=  6 C=6.1e-08 dlam=3.3e-07 sin=6.7e-07 (<= 3.3e-05) res=7.0e-07 dphi=3.5e-06 e2e=6.7e-07 (<= 3.5e-05)
+ok   N=32 K=1 P=2 rank-deficient W<N W=17 cov #2        it=  8 C=2.9e-07 dlam=2.0e-07 sin=4.3e-07 (<= 4.4e-05) res=4.3e-07 dphi=1.1e-06 e2e=4.3e-07 (<= 4.7e-05)
+ok   N=32 K=1 P=2 spectrum geometric 0.7^i #0           it= 10 C=0.0e+00 dlam=2.4e-07 sin=2.9e-06 (<= 8.9e-05) res=2.3e-06 dphi=1.5e-05
+ok   N=32 K=1 P=2 spectrum geometric 0.7^i #1           it= 10 C=0.0e+00 dlam=2.4e-07 sin=6.1e-07 (<= 8.9e-05) res=5.3e-07 dphi=3.7e-06
+ok   N=32 K=1 P=2 spectrum geometric 0.7^i #2           it= 10 C=0.0e+00 dlam=1.2e-07 sin=2.4e-06 (<= 8.9e-05) res=1.8e-06 dphi=2.7e-05
+ok   N=32 K=1 P=2 spectrum K-separated + cluster #0     it=  8 C=0.0e+00 dlam=2.1e-09 sin=3.3e-07 (<= 3.0e-05) res=3.0e-07 dphi=2.3e-06
+ok   N=32 K=1 P=2 spectrum K-separated + cluster #1     it=  8 C=0.0e+00 dlam=2.9e-07 sin=6.8e-07 (<= 3.0e-05) res=6.8e-07 dphi=6.3e-06
+ok   N=32 K=1 P=2 spectrum K-separated + cluster #2     it=  8 C=0.0e+00 dlam=2.0e-09 sin=3.4e-07 (<= 3.0e-05) res=3.1e-07 dphi=1.2e-06
+ok   N=32 K=1 P=2 spectrum rank K+1 #0                  it=  2 C=0.0e+00 dlam=1.9e-07 sin=6.0e-07 (<= 1.3e-04) res=2.4e-07 dphi=3.1e-06
+ok   N=32 K=1 P=2 spectrum rank K+1 #1                  it=  2 C=0.0e+00 dlam=1.9e-07 sin=9.6e-07 (<= 1.3e-04) res=3.4e-07 dphi=5.9e-06
+ok   N=32 K=1 P=2 spectrum rank K+1 #2                  it=  2 C=0.0e+00 dlam=1.9e-07 sin=9.4e-07 (<= 1.3e-04) res=7.2e-07 dphi=4.4e-06
+ok   N=16 K=1 P=4 herk=fp16x3 g0=.9 ginf=.2 tau=8 W=52 coh #0 it=  6 C=1.9e-07 dlam=1.5e-08 sin=7.9e-08 (<= 2.1e-05) res=9.8e-08 dphi=1.3e-07 e2e=1.3e-07 (<= 2.1e-05)
+ok   N=16 K=1 P=4 herk=fp16x3 g0=.9 ginf=.2 tau=8 W=52 coh 40dB #1 it=  6 C=1.5e-07 dlam=1.9e-07 sin=9.4e-07 (<= 2.1e-05) res=9.1e-07 dphi=2.0e-06 e2e=9.4e-07 (<= 2.1e-05)
+ok   N=16 K=1 P=4 herk=fp16x3 g0=.9 ginf=.2 tau=8 W=52 coh #2 it=  6 C=3.2e-07 dlam=1.1e-07 sin=7.3e-08 (<= 2.0e-05) res=1.4e-07 dphi=2.0e-07 e2e=9.3e-08 (<= 2.1e-05)
+ok   N=16 K=1 P=4 herk=fp16x3 g0=.9 ginf=.2 tau=8 W=52 coh 40dB #3 it=  6 C=3.6e-07 dlam=1.7e-07 sin=1.3e-07 (<= 2.0e-05) res=2.1e-07 dphi=1.9e-07 e2e=1.5e-07 (<= 2.2e-05)
+ok   N=16 K=1 P=4 herk=fp16x3 g0=.9 ginf=.2 tau=8 W=52 coh #4 it=  6 C=2.4e-07 dlam=3.3e-08 sin=1.5e-06 (<= 2.1e-05) res=1.4e-06 dphi=1.5e-06 e2e=1.5e-06 (<= 2.2e-05)
+ok   N=16 K=1 P=4 herk=fp16x3 g0=.7 ginf=.05 tau=3 W=52 coh #0 it= 10 C=2.4e-07 dlam=2.3e-08 sin=4.3e-06 (<= 3.5e-05) res=3.4e-06 dphi=6.5e-06 e2e=4.3e-06 (<= 3.8e-05)
+ok   N=16 K=1 P=4 herk=fp16x3 g0=.7 ginf=.05 tau=3 W=52 coh 40dB #1 it= 10 C=2.4e-07 dlam=1.1e-07 sin=1.2e-06 (<= 2.9e-05) res=9.4e-07 dphi=2.9e-06 e2e=1.2e-06 (<= 3.2e-05)
+ok   N=16 K=1 P=4 herk=fp16x3 g0=.7 ginf=.05 tau=3 W=52 coh #2 it= 10 C=1.9e-07 dlam=1.0e-07 sin=2.3e-06 (<= 5.1e-05) res=1.7e-06 dphi=2.2e-06 e2e=2.3e-06 (<= 5.6e-05)
+ok   N=16 K=1 P=4 herk=fp16x3 g0=.7 ginf=.05 tau=3 W=52 coh 40dB #3 it= 10 C=1.2e-07 dlam=9.5e-08 sin=2.2e-06 (<= 3.5e-05) res=1.7e-06 dphi=8.0e-06 e2e=2.2e-06 (<= 3.7e-05)
+ok   N=16 K=1 P=4 herk=fp16x3 g0=.7 ginf=.05 tau=3 W=52 coh #4 it= 10 C=1.4e-07 dlam=4.1e-08 sin=1.7e-06 (<= 3.4e-05) res=1.3e-06 dphi=5.9e-06 e2e=1.7e-06 (<= 3.6e-05)
+ok   N=16 K=1 P=4 herk=fp16x3 g0=.5 ginf=0 tau=2 W=64 coh #0 it= 14 C=1.2e-07 dlam=3.0e-07 sin=6.5e-06 (<= 6.1e-05) res=3.7e-06 dphi=1.3e-05 e2e=6.6e-06 (<= 6.6e-05)
+ok   N=16 K=1 P=4 herk=fp16x3 g0=.5 ginf=0 tau=2 W=64 coh 40dB #1 it= 18 C=1.2e-07 dlam=3.9e-08 sin=5.1e-06 (<= 1.2e-04) res=2.6e-06 dphi=1.2e-05 e2e=5.0e-06 (<= 1.3e-04)
+ok   N=16 K=1 P=4 herk=fp16x3 g0=.5 ginf=0 tau=2 W=64 coh #2 it= 16 C=2.4e-07 dlam=1.1e-07 sin=2.2e-06 (<= 5.0e-05) res=1.3e-06 dphi=5.5e-06 e2e=2.2e-06 (<= 5.9e-05)
+ok   N=16 K=1 P=4 herk=fp16x3 g0=.5 ginf=0 tau=2 W=64 coh 40dB #3 it= 16 C=1.2e-07 dlam=6.7e-08 sin=3.5e-06 (<= 8.1e-05) res=1.9e-06 dphi=1.1e-05 e2e=3.5e-06 (<= 8.8e-05)
+ok   N=16 K=1 P=4 herk=fp16x3 g0=.5 ginf=0 tau=2 W=64 coh #4 it= 20 C=1.8e-07 dlam=6.2e-08 sin=3.2e-06 (<= 6.6e-05) res=1.5e-06 dphi=1.4e-05 e2e=3.2e-06 (<= 7.5e-05)
+ok   N=16 K=1 P=4 herk=fp16x3 g0=.9 ginf=.3 tau=10 W=52 cov #0 it=  6 C=2.3e-07 dlam=1.0e-07 sin=7.0e-08 (<= 1.8e-05) res=1.3e-07 dphi=9.0e-08 e2e=7.5e-08 (<= 1.9e-05)
+ok   N=16 K=1 P=4 herk=fp16x3 g0=.9 ginf=.3 tau=10 W=52 cov 40dB #1 it=  4 C=8.6e-08 dlam=3.4e-07 sin=3.4e-06 (<= 1.7e-05) res=3.4e-06 dphi=1.4e-05 e2e=3.4e-06 (<= 1.8e-05)
+ok   N=16 K=1 P=4 herk=fp16x3 g0=.9 ginf=.3 tau=10 W=52 cov #2 it=  6 C=1.7e-07 dlam=1.2e-07 sin=6.8e-08 (<= 1.8e-05) res=1.4e-07 dphi=1.6e-07 e2e=8.3e-08 (<= 1.9e-05)
+ok   N=16 K=1 P=4 herk=fp16x3 g0=.9 ginf=.3 tau=10 W=52 cov 40dB #3 it=  6 C=9.1e-08 dlam=3.0e-07 sin=0.0e+00 (<= 1.7e-05) res=3.1e-07 dphi=1.1e-07 e2e=8.7e-08 (<= 1.9e-05)
+ok   N=16 K=1 P=4 herk=fp16x3 g0=.9 ginf=.3 tau=10 W=52 cov #4 it=  6 C=2.0e-07 dlam=3.4e-08 sin=4.7e-08 (<= 1.8e-05) res=7.4e-08 dphi=1.2e-07 e2e=5.6e-08 (<= 1.9e-05)
+ok   N=16 K=1 P=4 herk=fp16x3 rank-deficient W<N W=9 cov #0 it=  8 C=1.1e-07 dlam=4.2e-08 sin=6.0e-08 (<= 2.6e-05) res=8.3e-08 dphi=1.7e-07 e2e=6.0e-08 (<= 2.7e-05)
+ok   N=16 K=1 P=4 herk=fp16x3 rank-deficient W<N W=9 cov 40dB #1 it=  6 C=1.5e-08 dlam=1.7e-07 sin=6.5e-08 (<= 2.3e-05) res=1.9e-07 dphi=7.7e-07 e2e=6.8e-08 (<= 2.3e-05)
+ok   N=16 K=1 P=4 herk=fp16x3 rank-deficient W<N W=9 cov #2 it=  6 C=1.7e-07 dlam=3.9e-08 sin=8.9e-07 (<= 2.1e-05) res=8.2e-07 dphi=1.6e-06 e2e=8.9e-07 (<= 2.1e-05)
+ok   N=16 K=1 P=4 herk=fp16x3 rank-deficient W<N W=9 cov 40dB #3 it=  6 C=6.0e-08 dlam=2.7e-07 sin=2.1e-08 (<= 2.1e-05) res=2.7e-07 dphi=2.4e-07 e2e=3.9e-08 (<= 2.3e-05)
+ok   N=16 K=1 P=4 herk=fp16x3 rank-deficient W<N W=9 cov #4 it=  6 C=1.4e-07 dlam=1.4e-07 sin=3.3e-06 (<= 2.2e-05) res=3.1e-06 dphi=1.4e-05 e2e=3.3e-06 (<= 2.2e-05)
+ok   N=32 K=1 P=2 herk=fp16x3 g0=.9 ginf=.2 tau=8 W=84 coh #0 it=  6 C=3.0e-07 dlam=5.8e-09 sin=4.2e-07 (<= 3.7e-05) res=3.9e-07 dphi=9.0e-07 e2e=4.2e-07 (<= 3.9e-05)
+ok   N=32 K=1 P=2 herk=fp16x3 g0=.9 ginf=.2 tau=8 W=84 coh 40dB #1 it=  6 C=2.8e-07 dlam=4.5e-07 sin=4.4e-06 (<= 3.9e-05) res=4.1e-06 dphi=1.2e-05 e2e=4.4e-06 (<= 4.0e-05)
+ok   N=32 K=1 P=2 herk=fp16x3 g0=.9 ginf=.2 tau=8 W=84 coh #2 it=  6 C=2.4e-07 dlam=1.3e-07 sin=9.2e-07 (<= 3.9e-05) res=8.8e-07 dphi=2.7e-06 e2e=9.2e-07 (<= 4.1e-05)
+ok   N=32 K=1 P=2 herk=fp16x3 g0=.7 ginf=.05 tau=3 W=84 coh #0 it= 12 C=1.8e-07 dlam=8.0e-08 sin=5.3e-06 (<= 5.7e-05) res=3.5e-06 dphi=1.4e-05 e2e=5.3e-06 (<= 6.1e-05)
+ok   N=32 K=1 P=2 herk=fp16x3 g0=.7 ginf=.05 tau=3 W=84 coh 40dB #1 it= 12 C=1.4e-07 dlam=1.6e-07 sin=4.3e-06 (<= 8.5e-05) res=2.9e-06 dphi=1.3e-05 e2e=4.3e-06 (<= 9.0e-05)
+ok   N=32 K=1 P=2 herk=fp16x3 g0=.7 ginf=.05 tau=3 W=84 coh #2 it= 14 C=1.8e-07 dlam=1.7e-07 sin=4.4e-06 (<= 9.5e-05) res=2.7e-06 dphi=2.4e-05 e2e=4.4e-06 (<= 1.0e-04)
+ok   N=32 K=1 P=2 herk=fp16x3 g0=.5 ginf=0 tau=2 W=128 coh #0 it= 26 C=1.8e-07 dlam=1.9e-07 sin=1.3e-05 (<= 2.2e-04) res=4.6e-06 dphi=4.4e-05 e2e=1.3e-05 (<= 2.5e-04)
+ok   N=32 K=1 P=2 herk=fp16x3 g0=.5 ginf=0 tau=2 W=128 coh 40dB #1 it= 24 C=1.2e-07 dlam=5.7e-08 sin=5.3e-06 (<= 1.8e-04) res=2.1e-06 dphi=1.7e-04 e2e=5.3e-06 (<= 1.9e-04)
+ok   N=32 K=1 P=2 herk=fp16x3 g0=.5 ginf=0 tau=2 W=128 coh #2 it= 28 C=1.8e-07 dlam=1.3e-07 sin=1.5e-05 (<= 2.7e-04) res=4.7e-06 dphi=4.3e-05 e2e=1.5e-05 (<= 3.1e-04)
+ok   N=32 K=1 P=2 herk=fp16x3 g0=.9 ginf=.3 tau=10 W=84 cov #0 it=  6 C=3.0e-07 dlam=4.1e-08 sin=3.0e-07 (<= 3.5e-05) res=3.0e-07 dphi=5.3e-07 e2e=3.0e-07 (<= 3.7e-05)
+ok   N=32 K=1 P=2 herk=fp16x3 g0=.9 ginf=.3 tau=10 W=84 cov 40dB #1 it=  6 C=7.1e-08 dlam=5.3e-08 sin=1.6e-07 (<= 3.0e-05) res=1.8e-07 dphi=3.7e-07 e2e=1.7e-07 (<= 3.1e-05)
+ok   N=32 K=1 P=2 herk=fp16x3 g0=.9 ginf=.3 tau=10 W=84 cov #2 it=  6 C=3.2e-07 dlam=2.7e-07 sin=2.0e-07 (<= 3.4e-05) res=3.3e-07 dphi=3.9e-07 e2e=1.9e-07 (<= 3.5e-05)
+ok   N=32 K=1 P=2 herk=fp16x3 rank-deficient W<N W=17 cov #0 it= 10 C=2.7e-07 dlam=1.2e-07 sin=3.0e-07 (<= 4.3e-05) res=2.8e-07 dphi=6.4e-07 e2e=3.1e-07 (<= 4.6e-05)
+ok   N=32 K=1 P=2 herk=fp16x3 rank-deficient W<N W=17 cov 40dB #1 it=  6 C=7.0e-08 dlam=4.3e-07 sin=6.8e-07 (<= 3.3e-05) res=7.7e-07 dphi=3.4e-06 e2e=7.0e-07 (<= 3.5e-05)
+ok   N=32 K=1 P=2 herk=fp16x3 rank-deficient W<N W=17 cov #2 it=  8 C=2.0e-07 dlam=1.3e-07 sin=4.3e-07 (<= 4.4e-05) res=4.0e-07 dphi=1.0e-06 e2e=4.3e-07 (<= 4.6e-05)
+ok   N=8 K=1 P=1 pjac g0=.9 ginf=.2 tau=8 W=36 coh #0   it=  8 C=2.3e-07 dlam=1.4e-07 sin=1.9e-07 (<= 1.4e-05) res=2.2e-07 dphi=3.9e-07 e2e=2.0e-07 (<= 1.4e-05)
+ok   N=8 K=1 P=1 pjac g0=.9 ginf=.2 tau=8 W=36 coh 40dB #1 it= 10 C=1.8e-07 dlam=1.5e-08 sin=1.4e-06 (<= 1.5e-05) res=1.1e-06 dphi=4.3e-06 e2e=1.5e-06 (<= 1.5e-05)
+ok   N=8 K=1 P=1 pjac g0=.7 ginf=.05 tau=3 W=36 coh #0  it= 14 C=2.4e-07 dlam=1.8e-08 sin=2.8e-06 (<= 1.8e-05) res=1.8e-06 dphi=2.5e-06 e2e=2.9e-06 (<= 1.9e-05)
+ok   N=8 K=1 P=1 pjac g0=.7 ginf=.05 tau=3 W=36 coh 40dB #1 it= 16 C=1.2e-07 dlam=1.3e-07 sin=3.1e-06 (<= 2.0e-05) res=1.8e-06 dphi=5.6e-06 e2e=3.1e-06 (<= 2.1e-05)
+ok   N=8 K=1 P=1 pjac g0=.5 ginf=0 tau=2 W=32 coh #0    it= 22 C=1.2e-07 dlam=1.7e-07 sin=9.2e-06 (<= 2.8e-05) res=3.7e-06 dphi=2.4e-05 e2e=9.2e-06 (<= 3.0e-05)
+ok   N=8 K=1 P=1 pjac g0=.5 ginf=0 tau=2 W=32 coh 40dB #1 it= 60 C=1.2e-07 dlam=9.7e-08 sin=2.0e-05 (<= 7.3e-05) res=3.1e-06 dphi=6.9e-05 e2e=2.0e-05 (<= 7.9e-05)
+ok   N=8 K=1 P=1 pjac g0=.9 ginf=.3 tau=10 W=36 cov #0  it=  8 C=2.4e-07 dlam=2.5e-08 sin=1.3e-07 (<= 1.3e-05) res=1.3e-07 dphi=7.3e-08 e2e=1.4e-07 (<= 1.3e-05)
+ok   N=8 K=1 P=1 pjac g0=.9 ginf=.3 tau=10 W=36 cov 40dB #1 it=  6 C=4.6e-08 dlam=6.3e-08 sin=1.2e-06 (<= 1.2e-05) res=1.1e-06 dphi=2.6e-06 e2e=1.2e-06 (<= 1.3e-05)
+ok   N=8 K=1 P=1 pjac rank-deficient W<N W=5 cov #0     it=  8 C=2.2e-07 dlam=6.7e-08 sin=3.1e-06 (<= 1.4e-05) res=2.6e-06 dphi=3.8e-06 e2e=3.1e-06 (<= 1.4e-05)
+ok   N=8 K=1 P=1 pjac rank-deficient W<N W=5 cov 40dB #1 it=  8 C=4.0e-08 dlam=1.6e-09 sin=1.4e-06 (<= 1.3e-05) res=1.2e-06 dphi=4.9e-06 e2e=1.4e-06 (<= 1.4e-05)
+ok   N=8 K=1 P=1 pjac spectrum geometric 0.7^i #0       it= 34 C=0.0e+00 dlam=1.3e-07 sin=8.8e-06 (<= 3.8e-05) res=2.6e-06 dphi=5.0e-05
+ok   N=8 K=1 P=1 pjac spectrum geometric 0.7^i #1       it= 32 C=0.0e+00 dlam=1.4e-08 sin=7.7e-06 (<= 3.8e-05) res=2.3e-06 dphi=2.0e-05
+ok   N=8 K=1 P=1 pjac spectrum K-separated + cluster #0 it=  8 C=0.0e+00 dlam=8.7e-09 sin=6.6e-07 (<= 1.3e-05) res=5.9e-07 dphi=1.6e-06
+ok   N=8 K=1 P=1 pjac spectrum K-separated + cluster #1 it=  8 C=0.0e+00 dlam=9.0e-08 sin=3.6e-07 (<= 1.3e-05) res=3.4e-07 dphi=4.5e-07
+ok   N=8 K=1 P=1 pjac spectrum rank K+1 #0              it= 50 C=0.0e+00 dlam=9.1e-08 sin=1.4e-05 (<= 5.7e-05) res=2.8e-06 dphi=5.8e-05
+ok   N=8 K=1 P=1 pjac spectrum rank K+1 #1              it= 50 C=0.0e+00 dlam=9.7e-08 sin=1.8e-05 (<= 5.7e-05) res=3.5e-06 dphi=5.5e-05
+ok   N=16 K=1 P=1 pjac g0=.9 ginf=.2 tau=8 W=52 coh #0  it= 10 C=2.4e-07 dlam=1.7e-07 sin=2.2e-06 (<= 2.1e-05) res=1.7e-06 dphi=6.4e-06 e2e=2.2e-06 (<= 2.2e-05)
+ok   N=16 K=1 P=1 pjac g0=.9 ginf=.2 tau=8 W=52 coh 40dB #1 it= 12 C=2.8e-07 dlam=5.8e-08 sin=3.6e-07 (<= 2.1e-05) res=2.8e-07 dphi=2.2e-07 e2e=3.9e-07 (<= 2.2e-05)
+ok   N=16 K=1 P=1 pjac g0=.7 ginf=.05 tau=3 W=52 coh #0 it= 24 C=1.8e-07 dlam=1.3e-07 sin=2.9e-06 (<= 3.5e-05) res=1.3e-06 dphi=2.8e-06 e2e=2.9e-06 (<= 3.7e-05)
+ok   N=16 K=1 P=1 pjac g0=.7 ginf=.05 tau=3 W=52 coh 40dB #1 it= 18 C=1.6e-07 dlam=2.0e-08 sin=5.2e-06 (<= 2.9e-05) res=2.8e-06 dphi=1.8e-05 e2e=5.2e-06 (<= 3.1e-05)
+ok   N=16 K=1 P=1 pjac g0=.5 ginf=0 tau=2 W=64 coh #0   it= 40 C=1.8e-07 dlam=1.6e-07 sin=9.4e-06 (<= 6.1e-05) res=2.4e-06 dphi=2.7e-05 e2e=9.3e-06 (<= 6.9e-05)
+ok   N=16 K=1 P=1 pjac g0=.5 ginf=0 tau=2 W=64 coh 40dB #1 it= 72 C=1.5e-07 dlam=2.7e-07 sin=2.7e-05 (<= 1.2e-04) res=3.6e-06 dphi=5.1e-05 e2e=2.7e-05 (<= 1.3e-04)
+ok   N=16 K=1 P=1 pjac g0=.9 ginf=.3 tau=10 W=52 cov #0 it=  8 C=2.7e-07 dlam=1.0e-07 sin=2.3e-06 (<= 1.8e-05) res=2.0e-06 dphi=6.4e-06 e2e=2.3e-06 (<= 1.9e-05)
+ok   N=16 K=1 P=1 pjac g0=.9 ginf=.3 tau=10 W=52 cov 40dB #1 it=  8 C=1.2e-07 dlam=1.3e-07 sin=7.1e-08 (<= 1.7e-05) res=1.5e-07 dphi=9.9e-08 e2e=7.6e-08 (<= 1.9e-05)
+ok   N=16 K=1 P=1 pjac rank-deficient W<N W=9 cov #0    it= 14 C=1.1e-07 dlam=2.2e-08 sin=1.9e-06 (<= 2.6e-05) res=1.2e-06 dphi=4.4e-06 e2e=1.9e-06 (<= 2.7e-05)
+ok   N=16 K=1 P=1 pjac rank-deficient W<N W=9 cov 40dB #1 it= 12 C=1.7e-08 dlam=2.9e-07 sin=6.0e-07 (<= 2.3e-05) res=5.0e-07 dphi=2.1e-06 e2e=6.1e-07 (<= 2.3e-05)
+ok   N=16 K=1 P=1 pjac spectrum geometric 0.7^i #0      it= 34 C=0.0e+00 dlam=7.0e-11 sin=9.2e-06 (<= 5.1e-05) res=2.8e-06 dphi=3.8e-05
+ok   N=16 K=1 P=1 pjac spectrum geometric 0.7^i #1      it= 32 C=0.0e+00 dlam=4.8e-09 sin=1.1e-05 (<= 5.1e-05) res=3.4e-06 dphi=2.3e-05
+ok   N=16 K=1 P=1 pjac spectrum K-separated + cluster #0 it=  8 C=0.0e+00 dlam=9.4e-08 sin=7.2e-07 (<= 1.7e-05) res=6.5e-07 dphi=2.2e-06
+ok   N=16 K=1 P=1 pjac spectrum K-separated + cluster #1 it=  8 C=0.0e+00 dlam=9.4e-08 sin=3.4e-07 (<= 1.7e-05) res=3.2e-07 dphi=7.9e-06
+ok   N=16 K=1 P=1 pjac spectrum rank K+1 #0             it= 50 C=0.0e+00 dlam=1.9e-07 sin=1.4e-05 (<= 7.6e-05) res=2.8e-06 dphi=5.2e-05
+ok   N=16 K=1 P=1 pjac spectrum rank K+1 #1             it= 50 C=0.0e+00 dlam=2.9e-07 sin=1.3e-05 (<= 7.6e-05) res=2.7e-06 dphi=9.1e-05
+ok   N=16 K=3 P=1 pjac g0=.9 ginf=.2 tau=8 W=52 coh #0  it= 30 C=2.4e-07 dlam=1.1e-07 sin=1.3e-04 (<= 8.1e-04) res=2.4e-06 dphi=9.8e-08 e2e=8.5e-08 (<= 2.2e-05)
+ok   N=16 K=3 P=1 pjac g0=.9 ginf=.2 tau=8 W=52 coh 40dB #1 it= 28 C=2.8e-07 dlam=1.6e-07 sin=9.6e-05 (<= 4.3e-04) res=3.4e-06 dphi=1.6e-07 e2e=7.9e-08 (<= 2.2e-05)
+ok   N=16 K=3 P=1 pjac g0=.7 ginf=.05 tau=3 W=52 coh #0 it= 38 C=1.8e-07 dlam=1.8e-07 sin=2.9e-05 (<= 1.2e-04) res=3.7e-06 dphi=2.0e-07 e2e=9.7e-08 (<= 3.7e-05)
+ok   N=16 K=3 P=1 pjac g0=.7 ginf=.05 tau=3 W=52 coh 40dB #1 it= 62 C=1.6e-07 dlam=7.9e-08 sin=5.8e-05 (<= 3.2e-04) res=2.8e-06 dphi=1.4e-07 e2e=1.2e-07 (<= 3.1e-05)
+ok   N=16 K=3 P=1 pjac g0=.9 ginf=.3 tau=10 W=52 cov #0 it= 18 C=2.7e-07 dlam=2.7e-08 sin=8.0e-05 (<= 5.3e-04) res=2.3e-06 dphi=9.5e-08 e2e=7.1e-08 (<= 1.9e-05)
+ok   N=16 K=3 P=1 pjac g0=.9 ginf=.3 tau=10 W=52 cov 40dB #1 it= 16 C=1.2e-07 dlam=1.3e-07 sin=1.7e-04 (<= 9.2e-04) res=2.8e-06 dphi=1.6e-07 e2e=4.5e-08 (<= 1.9e-05)
+ok   N=16 K=3 P=1 pjac rank-deficient W<N W=9 cov #0    it= 26 C=1.1e-07 dlam=1.2e-07 sin=3.6e-05 (<= 1.8e-04) res=3.0e-06 dphi=1.8e-07 e2e=9.3e-08 (<= 2.7e-05)
+ok   N=16 K=3 P=1 pjac rank-deficient W<N W=9 cov 40dB #1 it= 24 C=1.7e-08 dlam=3.3e-08 sin=6.6e-05 (<= 4.6e-04) res=2.2e-06 dphi=7.8e-08 e2e=0.0e+00 (<= 2.3e-05)
+ok   N=16 K=3 P=1 pjac spectrum geometric 0.7^i #0      it= 34 C=0.0e+00 dlam=1.4e-08 sin=1.9e-05 (<= 1.0e-04) res=3.0e-06 dphi=3.8e-05
+ok   N=16 K=3 P=1 pjac spectrum geometric 0.7^i #1      it= 34 C=0.0e+00 dlam=1.0e-07 sin=8.2e-06 (<= 1.0e-04) res=2.1e-06 dphi=1.1e-05
+ok   N=16 K=3 P=1 pjac spectrum K-separated + cluster #0 it=190 C=0.0e+00 dlam=2.9e-07 sin=7.4e-05 (<= 3.1e-04) res=3.7e-06 dphi=3.1e-04
+ok   N=16 K=3 P=1 pjac spectrum K-separated + cluster #1 it=200 C=0.0e+00 dlam=1.0e-07 sin=7.5e-05 (<= 3.1e-04) res=3.7e-06 dphi=2.0e-03
+ok   N=16 K=3 P=1 pjac spectrum rank K+1 #0             it= 54 C=0.0e+00 dlam=9.3e-08 sin=1.5e-05 (<= 7.6e-05) res=2.9e-06 dphi=5.4e-05
+ok   N=16 K=3 P=1 pjac spectrum rank K+1 #1             it= 54 C=0.0e+00 dlam=1.0e-07 sin=1.4e-05 (<= 7.6e-05) res=2.8e-06 dphi=9.6e-05
+ok   N=32 K=1 P=1 pjac g0=.9 ginf=.2 tau=8 W=84 coh #0  it= 10 C=4.2e-07 dlam=1.6e-07 sin=7.5e-06 (<= 3.7e-05) res=5.4e-06 dphi=1.8e-05 e2e=7.5e-06 (<= 4.0e-05)
+ok   N=32 K=1 P=1 pjac g0=.9 ginf=.2 tau=8 W=84 coh 40dB #1 it= 12 C=4.6e-07 dlam=1.5e-07 sin=4.4e-06 (<= 3.9e-05) res=3.0e-06 dphi=5.2e-06 e2e=4.4e-06 (<= 4.1e-05)
+ok   N=32 K=1 P=1 pjac g0=.7 ginf=.05 tau=3 W=84 coh #0 it= 20 C=2.8e-07 dlam=1.3e-07 sin=9.3e-06 (<= 5.7e-05) res=4.4e-06 dphi=1.5e-05 e2e=9.4e-06 (<= 6.3e-05)
+ok   N=32 K=1 P=1 pjac g0=.7 ginf=.05 tau=3 W=84 coh 40dB #1 it= 32 C=2.0e-07 dlam=8.1e-08 sin=1.5e-05 (<= 8.5e-05) res=4.6e-06 dphi=3.1e-05 e2e=1.5e-05 (<= 9.2e-05)
+ok   N=32 K=1 P=1 pjac g0=.5 ginf=0 tau=2 W=128 coh #0  it= 80 C=2.4e-07 dlam=9.4e-10 sin=3.6e-05 (<= 2.2e-04) res=4.4e-06 dphi=2.3e-04 e2e=3.6e-05 (<= 2.6e-04)
+ok   N=32 K=1 P=1 pjac g0=.5 ginf=0 tau=2 W=128 coh 40dB #1 it= 58 C=1.2e-07 dlam=1.5e-08 sin=3.0e-05 (<= 1.8e-04) res=4.5e-06 dphi=6.5e-04 e2e=3.0e-05 (<= 1.9e-04)
+ok   N=32 K=1 P=1 pjac g0=.9 ginf=.3 tau=10 W=84 cov #0 it= 10 C=3.9e-07 dlam=4.8e-08 sin=3.8e-06 (<= 3.5e-05) res=2.9e-06 dphi=2.2e-06 e2e=3.8e-06 (<= 3.7e-05)
+ok   N=32 K=1 P=1 pjac g0=.9 ginf=.3 tau=10 W=84 cov 40dB #1 it=  8 C=1.7e-07 dlam=3.6e-08 sin=1.6e-07 (<= 3.0e-05) res=1.8e-07 dphi=3.4e-07 e2e=1.7e-07 (<= 3.4e-05)
+ok   N=32 K=1 P=1 pjac rank-deficient W<N W=17 cov #0   it= 14 C=1.6e-07 dlam=1.0e-07 sin=5.9e-06 (<= 4.3e-05) res=3.6e-06 dphi=9.1e-06 e2e=5.9e-06 (<= 4.5e-05)
+ok   N=32 K=1 P=1 pjac rank-deficient W<N W=17 cov 40dB #1 it= 10 C=6.1e-08 dlam=5.1e-07 sin=1.1e-06 (<= 3.3e-05) res=1.0e-06 dphi=7.3e-06 e2e=1.1e-06 (<= 3.5e-05)
+ok   N=32 K=1 P=1 pjac spectrum geometric 0.7^i #0      it= 30 C=0.0e+00 dlam=2.4e-07 sin=1.6e-05 (<= 8.9e-05) res=4.7e-06 dphi=6.0e-05
+ok   N=32 K=1 P=1 pjac spectrum geometric 0.7^i #1      it= 32 C=0.0e+00 dlam=1.2e-07 sin=1.8e-05 (<= 8.9e-05) res=5.5e-06 dphi=5.9e-05
+ok   N=32 K=1 P=1 pjac spectrum K-separated + cluster #0 it=  8 C=0.0e+00 dlam=9.7e-08 sin=3.9e-07 (<= 3.0e-05) res=3.7e-07 dphi=2.5e-06
+ok   N=32 K=1 P=1 pjac spectrum K-separated + cluster #1 it=  8 C=0.0e+00 dlam=2.9e-07 sin=1.1e-06 (<= 3.0e-05) res=1.0e-06 dphi=5.6e-06
+ok   N=32 K=1 P=1 pjac spectrum rank K+1 #0             it= 48 C=0.0e+00 dlam=1.9e-07 sin=2.9e-05 (<= 1.3e-04) res=5.7e-06 dphi=1.3e-04
+ok   N=32 K=1 P=1 pjac spectrum rank K+1 #1             it= 48 C=0.0e+00 dlam=1.9e-07 sin=2.5e-05 (<= 1.3e-04) res=5.0e-06 dphi=2.2e-04
+ok   N=64 K=2 P=1 pjac g0=.9 ginf=.2 tau=8 W=148 coh #0 it= 30 C=4.3e-07 dlam=1.3e-07 sin=2.5e-05 (<= 3.2e-04) res=3.6e-06 dphi=2.0e-07 e2e=1.1e-07 (<= 8.6e-05)
+ok   N=64 K=2 P=1 pjac g0=.9 ginf=.2 tau=8 W=148 coh 40dB #1 it= 40 C=5.3e-07 dlam=3.6e-07 sin=7.7e-05 (<= 6.1e-04) res=5.8e-06 dphi=1.9e-07 e2e=1.2e-07 (<= 7.6e-05)
+ok   N=64 K=2 P=1 pjac g0=.7 ginf=.05 tau=3 W=148 coh #0 it= 70 C=3.4e-07 dlam=1.9e-07 sin=9.7e-05 (<= 6.2e-04) res=7.2e-06 dphi=3.0e-07 e2e=1.4e-07 (<= 1.6e-04)
+ok   N=64 K=2 P=1 pjac g0=.7 ginf=.05 tau=3 W=148 coh 40dB #1 it= 62 C=3.2e-07 dlam=3.2e-07 sin=9.1e-05 (<= 5.9e-04) res=7.1e-06 dphi=2.8e-07 e2e=1.5e-07 (<= 1.1e-04)
+ok   N=64 K=2 P=1 pjac g0=.5 ginf=0 tau=2 W=256 coh #0  it=100 C=1.9e-07 dlam=1.2e-07 sin=8.8e-05 (<= 5.6e-04) res=7.4e-06 dphi=2.4e-04 e2e=4.9e-05 (<= 5.9e-04)
+ok   N=64 K=2 P=1 pjac g0=.5 ginf=0 tau=2 W=256 coh 40dB #1 it=142 C=2.0e-07 dlam=1.5e-07 sin=1.3e-04 (<= 8.4e-04) res=7.0e-06 dphi=1.8e-05 e2e=2.9e-06 (<= 6.1e-04)
+ok   N=64 K=2 P=1 pjac g0=.9 ginf=.3 tau=10 W=148 cov #0 it= 60 C=5.2e-07 dlam=1.7e-07 sin=2.3e-04 (<= 1.4e-03) res=7.5e-06 dphi=2.8e-07 e2e=8.4e-08 (<= 6.3e-05)
+ok   N=64 K=2 P=1 pjac g0=.9 ginf=.3 tau=10 W=148 cov 40dB #1 it= 14 C=2.5e-07 dlam=2.3e-08 sin=3.2e-05 (<= 5.9e-04) res=2.5e-06 dphi=3.0e-07 e2e=1.6e-07 (<= 6.1e-05)
+ok   N=64 K=2 P=1 pjac rank-deficient W<N W=33 cov #0   it= 50 C=2.6e-07 dlam=9.1e-08 sin=9.8e-05 (<= 8.1e-04) res=5.6e-06 dphi=2.4e-07 e2e=5.6e-08 (<= 6.8e-05)
+ok   N=64 K=2 P=1 pjac rank-deficient W<N W=33 cov 40dB #1 it= 22 C=2.2e-07 dlam=3.6e-07 sin=6.7e-05 (<= 6.4e-04) res=4.8e-06 dphi=5.2e-07 e2e=1.3e-07 (<= 6.6e-05)
+ok   N=64 K=2 P=1 pjac spectrum geometric 0.7^i #0      it= 32 C=0.0e+00 dlam=2.3e-07 sin=1.4e-05 (<= 2.2e-04) res=4.0e-06 dphi=1.0e-04
+ok   N=64 K=2 P=1 pjac spectrum geometric 0.7^i #1      it= 30 C=0.0e+00 dlam=1.2e-07 sin=2.2e-05 (<= 2.2e-04) res=6.0e-06 dphi=9.2e-05
+ok   N=64 K=2 P=1 pjac spectrum K-separated + cluster #0 it=152 C=0.0e+00 dlam=1.9e-07 sin=1.4e-04 (<= 9.2e-04) res=7.2e-06 dphi=7.2e-04
+ok   N=64 K=2 P=1 pjac spectrum K-separated + cluster #1 it=162 C=0.0e+00 dlam=2.8e-07 sin=1.4e-04 (<= 9.2e-04) res=6.9e-06 dphi=1.1e-03
+ok   N=64 K=2 P=1 pjac spectrum rank K+1 #0             it= 48 C=0.0e+00 dlam=2.9e-07 sin=3.2e-05 (<= 2.3e-04) res=6.5e-06 dphi=2.0e-04
+ok   N=64 K=2 P=1 pjac spectrum rank K+1 #1             it= 44 C=0.0e+00 dlam=4.7e-08 sin=3.5e-05 (<= 2.3e-04) res=6.9e-06 dphi=1.6e-04
+ok   N=32 K=4 P=1 pjac g0=.9 ginf=.2 tau=8 W=84 coh #0  it= 26 C=4.2e-07 dlam=4.6e-08 sin=1.2e-04 (<= 9.3e-04) res=3.5e-06 dphi=2.0e-07 e2e=8.8e-08 (<= 4.0e-05)
+ok   N=32 K=4 P=1 pjac g0=.9 ginf=.2 tau=8 W=84 coh 40dB #1 it= 36 C=4.6e-07 dlam=8.9e-08 sin=2.8e-04 (<= 1.5e-03) res=5.0e-06 dphi=1.3e-07 e2e=9.1e-08 (<= 4.1e-05)
+ok   N=32 K=4 P=1 pjac g0=.7 ginf=.05 tau=3 W=84 coh #0 it=114 C=2.8e-07 dlam=2.5e-07 sin=1.1e-04 (<= 6.3e-04) res=4.9e-06 dphi=1.4e-07 e2e=1.4e-07 (<= 6.3e-05)
+ok   N=32 K=4 P=1 pjac g0=.7 ginf=.05 tau=3 W=84 coh 40dB #1 it= 48 C=2.0e-07 dlam=1.8e-07 sin=2.9e-05 (<= 2.5e-04) res=3.9e-06 dphi=2.1e-07 e2e=1.3e-07 (<= 9.2e-05)
+ok   N=32 K=4 P=1 pjac g0=.9 ginf=.3 tau=10 W=84 cov #0 it= 30 C=3.9e-07 dlam=5.8e-08 sin=2.3e-04 (<= 1.8e-03) res=3.5e-06 dphi=2.1e-07 e2e=6.6e-08 (<= 3.7e-05)
+ok   N=32 K=4 P=1 pjac g0=.9 ginf=.3 tau=10 W=84 cov 40dB #1 it= 26 C=1.7e-07 dlam=2.1e-07 sin=5.0e-04 (<= 2.5e-03) res=5.6e-06 dphi=2.6e-07 e2e=1.1e-07 (<= 3.4e-05)
+ok   N=32 K=4 P=1 pjac rank-deficient W<N W=17 cov #0   it= 58 C=1.6e-07 dlam=1.2e-07 sin=7.8e-05 (<= 4.9e-04) res=4.3e-06 dphi=1.7e-07 e2e=7.6e-08 (<= 4.5e-05)
+ok   N=32 K=4 P=1 pjac rank-deficient W<N W=17 cov 40dB #1 it= 40 C=6.1e-08 dlam=1.4e-07 sin=2.5e-04 (<= 1.4e-03) res=4.7e-06 dphi=1.9e-07 e2e=9.1e-08 (<= 3.5e-05)
+ok   N=32 K=4 P=1 pjac spectrum geometric 0.7^i #0      it= 34 C=0.0e+00 dlam=1.7e-07 sin=2.0e-05 (<= 2.6e-04) res=3.2e-06 dphi=1.4e-05
+ok   N=32 K=4 P=1 pjac spectrum geometric 0.7^i #1      it= 34 C=0.0e+00 dlam=1.7e-07 sin=1.1e-05 (<= 2.6e-04) res=3.0e-06 dphi=2.9e-05
+ok   N=32 K=4 P=1 pjac spectrum K-separated + cluster #0 it=162 C=0.0e+00 dlam=3.8e-07 sin=1.0e-04 (<= 5.3e-04) res=5.2e-06 dphi=1.8e-04
+ok   N=32 K=4 P=1 pjac spectrum K-separated + cluster #1 it=178 C=0.0e+00 dlam=1.9e-07 sin=1.1e-04 (<= 5.3e-04) res=5.7e-06 dphi=2.9e-04
+ok   N=32 K=4 P=1 pjac spectrum rank K+1 #0             it= 48 C=0.0e+00 dlam=1.9e-07 sin=2.9e-05 (<= 1.3e-04) res=5.7e-06 dphi=1.3e-04
+ok   N=32 K=4 P=1 pjac spectrum rank K+1 #1             it= 52 C=0.0e+00 dlam=2.4e-07 sin=1.9e-05 (<= 1.3e-04) res=3.8e-06 dphi=2.4e-04
+ok   N=16 K=1 P=4 pjac g0=.9 ginf=.2 tau=8 W=52 coh #0  it= 10 C=2.4e-07 dlam=1.7e-07 sin=2.2e-06 (<= 2.1e-05) res=1.7e-06 dphi=6.4e-06 e2e=2.2e-06 (<= 2.2e-05)
+ok   N=16 K=1 P=4 pjac g0=.9 ginf=.2 tau=8 W=52 coh 40dB #1 it= 12 C=2.8e-07 dlam=5.8e-08 sin=3.6e-07 (<= 2.1e-05) res=2.8e-07 dphi=2.2e-07 e2e=3.9e-07 (<= 2.2e-05)
+ok   N=16 K=1 P=4 pjac g0=.9 ginf=.2 tau=8 W=52 coh #2  it= 10 C=3.6e-07 dlam=3.5e-08 sin=1.9e-06 (<= 2.0e-05) res=1.4e-06 dphi=5.4e-06 e2e=1.9e-06 (<= 2.2e-05)
+ok   N=16 K=1 P=4 pjac g0=.9 ginf=.2 tau=8 W=52 coh 40dB #3 it= 10 C=2.4e-07 dlam=1.1e-07 sin=3.8e-06 (<= 2.0e-05) res=2.9e-06 dphi=7.4e-06 e2e=3.8e-06 (<= 2.1e-05)
+ok   N=16 K=1 P=4 pjac g0=.9 ginf=.2 tau=8 W=52 coh #4  it= 12 C=2.3e-07 dlam=1.2e-07 sin=9.0e-07 (<= 2.1e-05) res=6.8e-07 dphi=2.7e-06 e2e=9.0e-07 (<= 2.2e-05)
+ok   N=16 K=1 P=4 pjac g0=.7 ginf=.05 tau=3 W=52 coh #0 it= 24 C=1.8e-07 dlam=1.3e-07 sin=2.9e-06 (<= 3.5e-05) res=1.3e-06 dphi=2.8e-06 e2e=2.9e-06 (<= 3.7e-05)
+ok   N=16 K=1 P=4 pjac g0=.7 ginf=.05 tau=3 W=52 coh 40dB #1 it= 18 C=1.6e-07 dlam=2.0e-08 sin=5.2e-06 (<= 2.9e-05) res=2.8e-06 dphi=1.8e-05 e2e=5.2e-06 (<= 3.1e-05)
+ok   N=16 K=1 P=4 pjac g0=.7 ginf=.05 tau=3 W=52 coh #2 it= 34 C=1.8e-07 dlam=5.8e-09 sin=1.1e-05 (<= 5.1e-05) res=3.3e-06 dphi=2.6e-05 e2e=1.1e-05 (<= 5.6e-05)
+ok   N=16 K=1 P=4 pjac g0=.7 ginf=.05 tau=3 W=52 coh 40dB #3 it= 20 C=1.7e-07 dlam=5.0e-08 sin=6.8e-06 (<= 3.5e-05) res=3.0e-06 dphi=3.1e-05 e2e=6.8e-06 (<= 3.8e-05)
+ok   N=16 K=1 P=4 pjac g0=.7 ginf=.05 tau=3 W=52 coh #4 it= 18 C=1.2e-07 dlam=1.4e-07 sin=5.8e-06 (<= 3.4e-05) res=2.6e-06 dphi=1.1e-05 e2e=5.8e-06 (<= 3.6e-05)
+ok   N=16 K=1 P=4 pjac g0=.5 ginf=0 tau=2 W=64 coh #0   it= 40 C=1.8e-07 dlam=1.6e-07 sin=9.4e-06 (<= 6.1e-05) res=2.4e-06 dphi=2.7e-05 e2e=9.3e-06 (<= 6.9e-05)
+ok   N=16 K=1 P=4 pjac g0=.5 ginf=0 tau=2 W=64 coh 40dB #1 it= 72 C=1.5e-07 dlam=2.7e-07 sin=2.7e-05 (<= 1.2e-04) res=3.6e-06 dphi=5.1e-05 e2e=2.7e-05 (<= 1.3e-04)
+ok   N=16 K=1 P=4 pjac g0=.5 ginf=0 tau=2 W=64 coh #2   it= 30 C=1.2e-07 dlam=1.2e-07 sin=1.1e-05 (<= 5.0e-05) res=3.2e-06 dphi=2.8e-05 e2e=1.1e-05 (<= 5.5e-05)
+ok   N=16 K=1 P=4 pjac g0=.5 ginf=0 tau=2 W=64 coh 40dB #3 it= 48 C=1.2e-07 dlam=1.4e-07 sin=1.8e-05 (<= 8.1e-05) res=3.5e-06 dphi=2.7e-05 e2e=1.8e-05 (<= 8.8e-05)
+ok   N=16 K=1 P=4 pjac g0=.5 ginf=0 tau=2 W=64 coh #4   it= 44 C=1.8e-07 dlam=4.0e-08 sin=1.6e-05 (<= 6.6e-05) res=3.7e-06 dphi=3.1e-05 e2e=1.6e-05 (<= 7.5e-05)
+ok   N=16 K=1 P=4 pjac g0=.9 ginf=.3 tau=10 W=52 cov #0 it=  8 C=2.7e-07 dlam=1.0e-07 sin=2.3e-06 (<= 1.8e-05) res=2.0e-06 dphi=6.4e-06 e2e=2.3e-06 (<= 1.9e-05)
+ok   N=16 K=1 P=4 pjac g0=.9 ginf=.3 tau=10 W=52 cov 40dB #1 it=  8 C=1.2e-07 dlam=1.3e-07 sin=7.1e-08 (<= 1.7e-05) res=1.5e-07 dphi=9.9e-08 e2e=7.6e-08 (<= 1.9e-05)
+ok   N=16 K=1 P=4 pjac g0=.9 ginf=.3 tau=10 W=52 cov #2 it=  8 C=2.1e-07 dlam=6.9e-08 sin=9.6e-07 (<= 1.8e-05) res=8.1e-07 dphi=1.4e-06 e2e=9.6e-07 (<= 1.9e-05)
+ok   N=16 K=1 P=4 pjac g0=.9 ginf=.3 tau=10 W=52 cov 40dB #3 it=  8 C=8.7e-08 dlam=1.9e-08 sin=1.1e-07 (<= 1.7e-05) res=1.1e-07 dphi=2.3e-07 e2e=1.0e-07 (<= 1.9e-05)
+ok   N=16 K=1 P=4 pjac g0=.9 ginf=.3 tau=10 W=52 cov #4 it= 10 C=2.6e-07 dlam=5.5e-08 sin=2.6e-07 (<= 1.8e-05) res=2.3e-07 dphi=6.1e-07 e2e=2.5e-07 (<= 2.0e-05)
+ok   N=16 K=1 P=4 pjac rank-deficient W<N W=9 cov #0    it= 14 C=1.1e-07 dlam=2.2e-08 sin=1.9e-06 (<= 2.6e-05) res=1.2e-06 dphi=4.4e-06 e2e=1.9e-06 (<= 2.7e-05)
+ok   N=16 K=1 P=4 pjac rank-deficient W<N W=9 cov 40dB #1 it= 12 C=1.7e-08 dlam=2.9e-07 sin=6.0e-07 (<= 2.3e-05) res=5.0e-07 dphi=2.1e-06 e2e=6.1e-07 (<= 2.3e-05)
+ok   N=16 K=1 P=4 pjac rank-deficient W<N W=9 cov #2    it= 12 C=1.0e-07 dlam=1.3e-07 sin=4.0e-07 (<= 2.1e-05) res=3.3e-07 dphi=5.0e-07 e2e=4.1e-07 (<= 2.1e-05)
+ok   N=16 K=1 P=4 pjac rank-deficient W<N W=9 cov 40dB #3 it= 10 C=6.4e-08 dlam=2.6e-07 sin=5.0e-06 (<= 2.1e-05) res=3.6e-06 dphi=2.7e-05 e2e=4.9e-06 (<= 2.3e-05)
+ok   N=16 K=1 P=4 pjac rank-deficient W<N W=9 cov #4    it= 12 C=9.9e-08 dlam=3.2e-08 sin=1.5e-06 (<= 2.2e-05) res=1.1e-06 dphi=4.8e-06 e2e=1.5e-06 (<= 2.2e-05)
+ok   N=16 K=1 P=4 pjac spectrum geometric 0.7^i #0      it= 34 C=0.0e+00 dlam=7.0e-11 sin=9.2e-06 (<= 5.1e-05) res=2.8e-06 dphi=3.8e-05
+ok   N=16 K=1 P=4 pjac spectrum geometric 0.7^i #1      it= 32 C=0.0e+00 dlam=4.8e-09 sin=1.1e-05 (<= 5.1e-05) res=3.4e-06 dphi=2.3e-05
+ok   N=16 K=1 P=4 pjac spectrum geometric 0.7^i #2      it= 30 C=0.0e+00 dlam=1.2e-07 sin=1.0e-05 (<= 5.1e-05) res=3.1e-06 dphi=3.7e-05
+ok   N=16 K=1 P=4 pjac spectrum geometric 0.7^i #3      it= 32 C=0.0e+00 dlam=1.2e-07 sin=8.4e-06 (<= 5.1e-05) res=2.5e-06 dphi=3.8e-05
+ok   N=16 K=1 P=4 pjac spectrum geometric 0.7^i #4      it= 36 C=0.0e+00 dlam=5.4e-09 sin=7.2e-06 (<= 5.1e-05) res=2.2e-06 dphi=5.6e-05
+ok   N=16 K=1 P=4 pjac spectrum K-separated + cluster #0 it=  8 C=0.0e+00 dlam=9.4e-08 sin=7.2e-07 (<= 1.7e-05) res=6.5e-07 dphi=2.2e-06
+ok   N=16 K=1 P=4 pjac spectrum K-separated + cluster #1 it=  8 C=0.0e+00 dlam=9.4e-08 sin=3.4e-07 (<= 1.7e-05) res=3.2e-07 dphi=7.9e-06
+ok   N=16 K=1 P=4 pjac spectrum K-separated + cluster #2 it=  8 C=0.0e+00 dlam=9.1e-08 sin=6.1e-07 (<= 1.7e-05) res=5.5e-07 dphi=1.7e-06
+ok   N=16 K=1 P=4 pjac spectrum K-separated + cluster #3 it=  8 C=0.0e+00 dlam=9.7e-08 sin=3.3e-07 (<= 1.7e-05) res=3.1e-07 dphi=2.0e-06
+ok   N=16 K=1 P=4 pjac spectrum K-separated + cluster #4 it=  8 C=0.0e+00 dlam=1.9e-07 sin=3.6e-07 (<= 1.7e-05) res=3.7e-07 dphi=2.3e-06
+ok   N=16 K=1 P=4 pjac spectrum rank K+1 #0             it= 50 C=0.0e+00 dlam=1.9e-07 sin=1.4e-05 (<= 7.6e-05) res=2.8e-06 dphi=5.2e-05
+ok   N=16 K=1 P=4 pjac spectrum rank K+1 #1             it= 50 C=0.0e+00 dlam=2.9e-07 sin=1.3e-05 (<= 7.6e-05) res=2.7e-06 dphi=9.1e-05
+ok   N=16 K=1 P=4 pjac spectrum rank K+1 #2             it= 42 C=0.0e+00 dlam=3.5e-09 sin=1.8e-05 (<= 7.6e-05) res=3.6e-06 dphi=5.6e-05
+ok   N=16 K=1 P=4 pjac spectrum rank K+1 #3             it= 42 C=0.0e+00 dlam=1.9e-07 sin=1.4e-05 (<= 7.6e-05) res=2.7e-06 dphi=2.7e-05
+ok   N=16 K=1 P=4 pjac spectrum rank K+1 #4             it= 46 C=0.0e+00 dlam=3.8e-07 sin=1.6e-05 (<= 7.6e-05) res=3.1e-06 dphi=4.3e-05
+ok   N=64 K=1 P=1 herk=fp16x3 pjac g0=.9 ginf=.2 tau=8 W=148 coh #0 it=  8 C=3.4e-07 dlam=2.1e-07 sin=1.1e-06 (<= 8.2e-05) res=1.0e-06 dphi=3.0e-06 e2e=1.1e-06 (<= 8.5e-05)
+ok   N=64 K=1 P=1 herk=fp16x3 pjac g0=.9 ginf=.2 tau=8 W=148 coh 40dB #1 it=  8 C=3.6e-07 dlam=4.7e-07 sin=3.9e-07 (<= 7.1e-05) res=5.9e-07 dphi=1.1e-06 e2e=3.9e-07 (<= 7.5e-05)
+ok   N=64 K=1 P=1 herk=fp16x3 pjac g0=.7 ginf=.05 tau=3 W=148 coh #0 it= 16 C=1.9e-07 dlam=1.2e-07 sin=4.1e-06 (<= 1.4e-04) res=2.3e-06 dphi=1.7e-05 e2e=4.1e-06 (<= 1.5e-04)
+ok   N=64 K=1 P=1 herk=fp16x3 pjac g0=.7 ginf=.05 tau=3 W=148 coh 40dB #1 it= 14 C=2.2e-07 dlam=2.0e-07 sin=6.6e-06 (<= 1.0e-04) res=4.2e-06 dphi=1.9e-05 e2e=6.5e-06 (<= 1.1e-04)
+ok   N=64 K=1 P=1 herk=fp16x3 pjac g0=.5 ginf=0 tau=2 W=256 coh #0 it= 34 C=1.8e-07 dlam=1.0e-07 sin=3.0e-05 (<= 5.1e-04) res=7.4e-06 dphi=2.5e-04 e2e=3.0e-05 (<= 5.9e-04)
+ok   N=64 K=1 P=1 herk=fp16x3 pjac g0=.5 ginf=0 tau=2 W=256 coh 40dB #1 it= 44 C=1.8e-07 dlam=1.3e-07 sin=2.2e-05 (<= 5.2e-04) res=4.8e-06 dphi=1.3e-04 e2e=2.2e-05 (<= 6.0e-04)
+ok   N=64 K=1 P=1 herk=fp16x3 pjac g0=.9 ginf=.3 tau=10 W=148 cov #0 it=  6 C=4.1e-07 dlam=2.6e-08 sin=3.0e-06 (<= 6.0e-05) res=2.7e-06 dphi=8.8e-06 e2e=3.0e-06 (<= 6.2e-05)
+ok   N=64 K=1 P=1 herk=fp16x3 pjac g0=.9 ginf=.3 tau=10 W=148 cov 40dB #1 it=  6 C=4.4e-07 dlam=6.0e-07 sin=1.7e-07 (<= 5.4e-05) res=6.3e-07 dphi=4.7e-07 e2e=1.6e-07 (<= 6.6e-05)
+ok   N=64 K=1 P=1 herk=fp16x3 pjac rank-deficient W<N W=33 cov #0 it=  8 C=3.2e-07 dlam=1.9e-07 sin=7.1e-06 (<= 6.6e-05) res=5.9e-06 dphi=2.2e-05 e2e=7.1e-06 (<= 6.9e-05)
+ok   N=64 K=1 P=1 herk=fp16x3 pjac rank-deficient W<N W=33 cov 40dB #1 it=  6 C=9.6e-08 dlam=2.1e-08 sin=2.6e-06 (<= 5.8e-05) res=2.4e-06 dphi=1.9e-05 e2e=2.6e-06 (<= 6.2e-05)
+ok   N=16 K=1 P=1 sjac g0=.9 ginf=.2 tau=8 W=52 coh #0  it=  6 C=2.4e-07 dlam=7.4e-08 sin=1.1e-07 (<= 2.1e-05) res=1.3e-07 dphi=1.8e-07 e2e=9.1e-08 (<= 2.2e-05)
+ok   N=16 K=1 P=1 sjac g0=.9 ginf=.2 tau=8 W=52 coh 40dB #1 it=  6 C=2.8e-07 dlam=5.8e-08 sin=9.7e-07 (<= 2.1e-05) res=9.2e-07 dphi=2.0e-06 e2e=9.8e-07 (<= 2.2e-05)
+ok   N=16 K=1 P=1 sjac g0=.7 ginf=.05 tau=3 W=52 coh #0 it= 10 C=1.8e-07 dlam=2.6e-08 sin=4.3e-06 (<= 3.5e-05) res=3.3e-06 dphi=6.5e-06 e2e=4.3e-06 (<= 3.7e-05)
+ok   N=16 K=1 P=1 sjac g0=.7 ginf=.05 tau=3 W=52 coh 40dB #1 it= 10 C=1.6e-07 dlam=2.2e-07 sin=1.2e-06 (<= 2.9e-05) res=9.8e-07 dphi=2.5e-06 e2e=1.2e-06 (<= 3.1e-05)
+ok   N=16 K=1 P=1 sjac g0=.5 ginf=0 tau=2 W=64 coh #0   it= 14 C=1.8e-07 dlam=3.7e-09 sin=6.6e-06 (<= 6.1e-05) res=3.7e-06 dphi=1.3e-05 e2e=6.5e-06 (<= 6.9e-05)
+ok   N=16 K=1 P=1 sjac g0=.5 ginf=0 tau=2 W=64 coh 40dB #1 it= 18 C=1.5e-07 dlam=1.6e-08 sin=5.1e-06 (<= 1.2e-04) res=2.6e-06 dphi=1.0e-05 e2e=5.1e-06 (<= 1.3e-04)
+ok   N=16 K=1 P=1 sjac g0=.9 ginf=.3 tau=10 W=52 cov #0 it=  6 C=2.7e-07 dlam=2.7e-08 sin=8.2e-08 (<= 1.8e-05) res=9.1e-08 dphi=1.3e-07 e2e=9.1e-08 (<= 1.9e-05)
+ok   N=16 K=1 P=1 sjac g0=.9 ginf=.3 tau=10 W=52 cov 40dB #1 it=  4 C=1.2e-07 dlam=1.1e-07 sin=3.4e-06 (<= 1.7e-05) res=3.4e-06 dphi=1.4e-05 e2e=3.4e-06 (<= 1.9e-05)
+ok   N=16 K=1 P=1 sjac rank-deficient W<N W=9 cov #0    it=  8 C=1.1e-07 dlam=5.1e-08 sin=9.9e-08 (<= 2.6e-05) res=1.1e-07 dphi=1.9e-07 e2e=9.9e-08 (<= 2.7e-05)
+ok   N=16 K=1 P=1 sjac rank-deficient W<N W=9 cov 40dB #1 it=  6 C=1.7e-08 dlam=1.6e-07 sin=1.0e-07 (<= 2.3e-05) res=1.8e-07 dphi=7.3e-07 e2e=7.9e-08 (<= 2.3e-05)
+ok   N=16 K=1 P=1 sjac spectrum geometric 0.7^i #0      it= 12 C=0.0e+00 dlam=1.2e-07 sin=4.1e-07 (<= 5.1e-05) res=3.3e-07 dphi=9.9e-07
+ok   N=16 K=1 P=1 sjac spectrum geometric 0.7^i #1      it= 12 C=0.0e+00 dlam=1.2e-07 sin=1.1e-06 (<= 5.1e-05) res=8.5e-07 dphi=3.4e-06
+ok   N=16 K=1 P=1 sjac spectrum K-separated + cluster #0 it=  8 C=0.0e+00 dlam=9.4e-08 sin=4.1e-07 (<= 1.7e-05) res=3.8e-07 dphi=9.2e-07
+ok   N=16 K=1 P=1 sjac spectrum K-separated + cluster #1 it=  8 C=0.0e+00 dlam=9.4e-08 sin=2.0e-07 (<= 1.7e-05) res=2.0e-07 dphi=5.1e-06
+ok   N=16 K=1 P=1 sjac spectrum rank K+1 #0             it=  2 C=0.0e+00 dlam=2.9e-07 sin=5.4e-07 (<= 7.6e-05) res=3.3e-07 dphi=2.6e-06
+ok   N=16 K=1 P=1 sjac spectrum rank K+1 #1             it=  2 C=0.0e+00 dlam=9.8e-08 sin=3.3e-07 (<= 7.6e-05) res=1.5e-07 dphi=2.0e-06
+ok   N=64 K=1 P=1 sjac g0=.9 ginf=.2 tau=8 W=148 coh #0 it=  8 C=4.3e-07 dlam=1.3e-07 sin=1.1e-06 (<= 8.2e-05) res=1.0e-06 dphi=3.2e-06 e2e=1.1e-06 (<= 8.6e-05)
+ok   N=64 K=1 P=1 sjac g0=.9 ginf=.2 tau=8 W=148 coh 40dB #1 it=  8 C=5.3e-07 dlam=2.7e-08 sin=4.0e-07 (<= 7.1e-05) res=3.7e-07 dphi=9.8e-07 e2e=4.0e-07 (<= 7.6e-05)
+ok   N=64 K=1 P=1 sjac g0=.7 ginf=.05 tau=3 W=148 coh #0 it= 16 C=3.4e-07 dlam=1.9e-07 sin=4.1e-06 (<= 1.4e-04) res=2.3e-06 dphi=1.7e-05 e2e=4.1e-06 (<= 1.6e-04)
+ok   N=64 K=1 P=1 sjac g0=.7 ginf=.05 tau=3 W=148 coh 40dB #1 it= 14 C=3.2e-07 dlam=2.6e-08 sin=6.5e-06 (<= 1.0e-04) res=4.1e-06 dphi=1.9e-05 e2e=6.6e-06 (<= 1.1e-04)
+ok   N=64 K=1 P=1 sjac g0=.5 ginf=0 tau=2 W=256 coh #0  it= 34 C=1.9e-07 dlam=1.9e-07 sin=3.0e-05 (<= 5.1e-04) res=7.5e-06 dphi=2.5e-04 e2e=3.1e-05 (<= 5.9e-04)
+ok   N=64 K=1 P=1 sjac g0=.5 ginf=0 tau=2 W=256 coh 40dB #1 it= 44 C=2.0e-07 dlam=1.5e-07 sin=2.2e-05 (<= 5.2e-04) res=4.8e-06 dphi=1.4e-04 e2e=2.2e-05 (<= 6.1e-04)
+ok   N=64 K=1 P=1 sjac g0=.9 ginf=.3 tau=10 W=148 cov #0 it=  6 C=5.2e-07 dlam=4.4e-08 sin=3.0e-06 (<= 6.0e-05) res=2.7e-06 dphi=8.7e-06 e2e=3.0e-06 (<= 6.3e-05)
+ok   N=64 K=1 P=1 sjac g0=.9 ginf=.3 tau=10 W=148 cov 40dB #1 it=  6 C=2.5e-07 dlam=1.1e-07 sin=2.0e-07 (<= 5.4e-05) res=2.5e-07 dphi=2.6e-07 e2e=2.0e-07 (<= 6.1e-05)
+ok   N=64 K=1 P=1 sjac rank-deficient W<N W=33 cov #0   it=  8 C=2.6e-07 dlam=9.5e-10 sin=7.1e-06 (<= 6.6e-05) res=5.9e-06 dphi=2.2e-05 e2e=7.1e-06 (<= 6.8e-05)
+ok   N=64 K=1 P=1 sjac rank-deficient W<N W=33 cov 40dB #1 it=  6 C=2.2e-07 dlam=3.2e-08 sin=2.7e-06 (<= 5.8e-05) res=2.5e-06 dphi=1.8e-05 e2e=2.7e-06 (<= 6.6e-05)
+ok   N=64 K=1 P=1 sjac spectrum geometric 0.7^i #0      it= 10 C=0.0e+00 dlam=2.4e-07 sin=9.3e-07 (<= 1.5e-04) res=7.5e-07 dphi=3.5e-06
+ok   N=64 K=1 P=1 sjac spectrum geometric 0.7^i #1      it= 10 C=0.0e+00 dlam=2.4e-07 sin=8.6e-07 (<= 1.5e-04) res=7.0e-07 dphi=3.5e-06
+ok   N=64 K=1 P=1 sjac spectrum K-separated + cluster #0 it=  8 C=0.0e+00 dlam=2.9e-07 sin=4.3e-07 (<= 5.1e-05) res=4.9e-07 dphi=4.2e-06
+ok   N=64 K=1 P=1 sjac spectrum K-separated + cluster #1 it=  8 C=0.0e+00 dlam=1.9e-07 sin=5.1e-07 (<= 5.1e-05) res=5.0e-07 dphi=1.2e-05
+ok   N=64 K=1 P=1 sjac spectrum rank K+1 #0             it=  2 C=0.0e+00 dlam=9.5e-08 sin=5.6e-08 (<= 2.3e-04) res=1.5e-07 dphi=4.9e-07
+ok   N=64 K=1 P=1 sjac spectrum rank K+1 #1             it=  2 C=0.0e+00 dlam=9.7e-08 sin=5.3e-07 (<= 2.3e-04) res=2.7e-07 dphi=2.9e-06
+ok   N=16 K=3 P=1 sjac g0=.9 ginf=.2 tau=8 W=52 coh #0  it= 10 C=2.4e-07 dlam=1.1e-07 sin=1.6e-05 (<= 8.1e-04) res=8.0e-07 dphi=1.6e-07 e2e=1.3e-07 (<= 2.2e-05)
+ok   N=16 K=3 P=1 sjac g0=.9 ginf=.2 tau=8 W=52 coh 40dB #1 it= 12 C=2.8e-07 dlam=5.8e-08 sin=5.4e-06 (<= 4.3e-04) res=4.5e-07 dphi=1.3e-07 e2e=6.5e-08 (<= 2.2e-05)
+ok   N=16 K=3 P=1 sjac g0=.7 ginf=.05 tau=3 W=52 coh #0 it= 14 C=1.8e-07 dlam=7.9e-08 sin=1.8e-06 (<= 1.2e-04) res=4.9e-07 dphi=1.3e-07 e2e=1.2e-07 (<= 3.7e-05)
+ok   N=16 K=3 P=1 sjac g0=.7 ginf=.05 tau=3 W=52 coh 40dB #1 it= 18 C=1.6e-07 dlam=2.3e-08 sin=2.5e-05 (<= 3.2e-04) res=3.6e-06 dphi=1.5e-07 e2e=1.7e-07 (<= 3.1e-05)
+ok   N=16 K=3 P=1 sjac g0=.5 ginf=0 tau=2 W=64 coh #0   it= 28 C=1.8e-07 dlam=1.6e-07 sin=1.5e-05 (<= 1.2e-03) res=2.4e-06 dphi=1.3e-07 e2e=2.7e-07 (<= 6.9e-05)
+ok   N=16 K=3 P=1 sjac g0=.5 ginf=0 tau=2 W=64 coh 40dB #1 it= 18 C=1.5e-07 dlam=2.7e-07 sin=3.8e-06 (<= 1.4e-04) res=1.8e-06 dphi=4.5e-07 e2e=4.3e-07 (<= 1.3e-04)
+ok   N=16 K=3 P=1 sjac g0=.9 ginf=.3 tau=10 W=52 cov #0 it=  8 C=2.7e-07 dlam=1.0e-07 sin=4.6e-05 (<= 5.3e-04) res=2.3e-06 dphi=1.3e-07 e2e=7.3e-08 (<= 1.9e-05)
+ok   N=16 K=3 P=1 sjac g0=.9 ginf=.3 tau=10 W=52 cov 40dB #1 it=  6 C=1.2e-07 dlam=1.3e-07 sin=8.3e-05 (<= 9.2e-04) res=2.7e-06 dphi=1.4e-07 e2e=6.0e-08 (<= 1.9e-05)
+ok   N=16 K=3 P=1 sjac rank-deficient W<N W=9 cov #0    it= 10 C=1.1e-07 dlam=5.8e-08 sin=1.4e-06 (<= 1.8e-04) res=2.6e-07 dphi=1.8e-07 e2e=9.4e-08 (<= 2.7e-05)
+ok   N=16 K=3 P=1 sjac rank-deficient W<N W=9 cov 40dB #1 it=  6 C=1.7e-08 dlam=2.9e-07 sin=9.8e-07 (<= 4.6e-04) res=2.9e-07 dphi=1.2e-07 e2e=0.0e+00 (<= 2.3e-05)
+ok   N=16 K=3 P=1 sjac spectrum geometric 0.7^i #0      it= 10 C=0.0e+00 dlam=1.2e-07 sin=1.5e-06 (<= 1.0e-04) res=5.7e-07 dphi=1.2e-07
+ok   N=16 K=3 P=1 sjac spectrum geometric 0.7^i #1      it= 10 C=0.0e+00 dlam=1.2e-07 sin=3.1e-06 (<= 1.0e-04) res=1.1e-06 dphi=8.3e-08
+ok   N=16 K=3 P=1 sjac spectrum K-separated + cluster #0 it=  8 C=0.0e+00 dlam=2.8e-07 sin=7.3e-07 (<= 3.1e-04) res=3.6e-07 dphi=3.5e-06
+ok   N=16 K=3 P=1 sjac spectrum K-separated + cluster #1 it=  8 C=0.0e+00 dlam=2.0e-07 sin=1.0e-06 (<= 3.1e-04) res=4.8e-07 dphi=1.3e-05
+ok   N=16 K=3 P=1 sjac spectrum rank K+1 #0             it=  2 C=0.0e+00 dlam=2.9e-07 sin=6.5e-07 (<= 7.6e-05) res=3.5e-07 dphi=3.0e-06
+ok   N=16 K=3 P=1 sjac spectrum rank K+1 #1             it=  2 C=0.0e+00 dlam=3.9e-07 sin=3.9e-07 (<= 7.6e-05) res=4.3e-07 dphi=1.6e-06
+626 / 626 passed
+<end of output>
+Test time =  12.10 sec
+----------------------------------------------------------
+Test Passed.
+"tceig_host_accuracy" end time: Dec 03 14:47 CST
+"tceig_host_accuracy" time elapsed: 00:00:12
+----------------------------------------------------------
+
+End testing: Dec 03 14:47 CST

@@ -1,0 +1,21 @@
+raw_to_complex multiple=0 fft=256 batch=1 l2=1.15339e-05 phase99=1.75461e-05
+raw_to_complex multiple=0 fft=256 batch=7 l2=1.15365e-05 phase99=1.77517e-05
+raw_to_complex multiple=0 fft=256 batch=16 l2=1.15414e-05 phase99=1.74151e-05
+raw_to_complex multiple=0 fft=256 batch=33 l2=1.15339e-05 phase99=1.75461e-05
+raw_to_complex multiple=0 fft=256 batch=99 l2=1.15339e-05 phase99=1.75461e-05
+raw_to_complex multiple=0 fft=1024 batch=1 l2=1.15324e-05 phase99=1.75544e-05
+raw_to_complex multiple=0 fft=1024 batch=7 l2=1.15344e-05 phase99=1.77525e-05
+raw_to_complex multiple=0 fft=1024 batch=16 l2=1.15371e-05 phase99=1.74227e-05
+raw_to_complex multiple=0 fft=1024 batch=33 l2=1.15324e-05 phase99=1.75544e-05
+raw_to_complex multiple=0 fft=1024 batch=99 l2=1.15324e-05 phase99=1.75544e-05
+raw_to_complex multiple=1 fft=256 batch=1 l2=1.13192e-05 phase99=1.71826e-05
+raw_to_complex multiple=1 fft=256 batch=7 l2=1.13276e-05 phase99=1.75529e-05
+raw_to_complex multiple=1 fft=256 batch=16 l2=1.13424e-05 phase99=1.7513e-05
+raw_to_complex multiple=1 fft=256 batch=33 l2=1.13192e-05 phase99=1.71826e-05
+raw_to_complex multiple=1 fft=256 batch=99 l2=1.13192e-05 phase99=1.71826e-05
+raw_to_complex multiple=1 fft=1024 batch=1 l2=1.13125e-05 phase99=1.71435e-05
+raw_to_complex multiple=1 fft=1024 batch=7 l2=1.13244e-05 phase99=1.75521e-05
+raw_to_complex multiple=1 fft=1024 batch=16 l2=1.13342e-05 phase99=1.75113e-05
+raw_to_complex multiple=1 fft=1024 batch=33 l2=1.13125e-05 phase99=1.71435e-05
+raw_to_complex multiple=1 fft=1024 batch=99 l2=1.13125e-05 phase99=1.71435e-05
+124 execution checks passed

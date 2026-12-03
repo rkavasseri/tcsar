@@ -8,6 +8,18 @@ cores), measured against the vendor libraries. The same header-only sources
 compile with HIP and CUDA and run under host emulation for testing; NVIDIA
 is used for correctness CI.
 
+## Execution architecture branch
+
+The [execution architecture](docs/execution-architecture/README.md) now connects
+**raw complex chirped echoes → K3 range compression → K8 backprojection →
+phase-preserving complex image**. A runnable host integration supports bounded
+pulse batches, canonical acquisition files, explicit memory accounting and an
+independent numerical reference. See [src/execution](src/execution/) for the
+code and [the contract](docs/execution-architecture/CONTRACT.md) for input,
+phase, normalization and measurement semantics. GPU orchestration, real raw
+acquisitions, measured traffic/energy and the FPGA/ASIC case are explicitly
+tracked as subsequent milestones; the host results are not accelerator benchmarks.
+
 ## What is here
 
 | Directory | Kernel | Result on AMD (MI325X gfx942 / MI355X gfx950) |
