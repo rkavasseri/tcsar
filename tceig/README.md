@@ -16,8 +16,9 @@ libraries takes three steps:
    hipSOLVER on AMD, `cusolverDnCheevjBatched` on NVIDIA, which is limited to
    n ≤ 32).
 
-The fused kernel reads each window once, never writes C, and computes only
-the eigenpairs it needs.
+The fused kernel never writes C to global memory and computes only the
+eigenpairs it needs. The FP32 path reads each window once; the FP16x3 path
+reads it twice (a row-range pass, then a scaled operand-staging pass).
 
 ```cpp
 #include <tceig/kernels.h>
@@ -33,6 +34,7 @@ Options:
   on MFMA/WMMA GPUs; accuracy matches FP32. `BF16x3`, `FP16`, `BF16` are also
   available.
 - `ProblemsPerBlock<P>`: pack P problems per block (default 1; see below).
+- `Certify<true>`: leading-eigenvalue guard with restarts (see below).
 - Defaults: register-resident Ritz Jacobi (`RitzSolver<RegisterJacobi>`),
   `HerkTile<4>`, and `MinWavesPerEU<4>` on AMD. These are the fastest
   configuration measured on MI325X and MI355X.
@@ -97,23 +99,52 @@ call handles all `EIG::problems` problems of the block:
   Rotations only need to be orthogonal to working precision, and the residual
   test checks the final eigenpairs independently.
 
-## Accuracy guarantee (FP32 solver, u = 2⁻²⁴)
-With tol the stopping tolerance and gap_k the eigengap at λ_k:
-- eigenvalue: |λ_k − λ_k,ref| ≤ 2·tol·λ₁ + 4uN·λ₁
-- eigenvector: sin θ_k ≤ 2·(tol + 4uN)·λ₁ / gap_k (Davis–Kahan)
-- HERK, FP32: max |C − C_ref| ≤ 8u·√W·max|C_ref|
-- HERK, FP16x3: max |C − C_ref| ≤ (12u·√W + 17u)·max|C_ref|. Derivation in
-  `paper/pasc27/sections/accuracy.tex`; the √W split term comes from FP16
-  subnormal lo parts, since lo is not rescaled. It is a worst case for one
-  dominant sample per row and negligible for speckle data. Earlier versions of
-  this README gave 8u·√W + 16u, which under-counted that term. Measured
-  2–4e-7, the same as FP32, including 40 dB row-power spreads.
-- HERK, BF16x3: ≤ 64·2⁻¹⁵·max|C_ref| (measured about 1e-5).
-- End to end, the leading vector is checked against that of the exact
-  covariance using Davis–Kahan with ‖ΔC‖₂ ≤ N·max|ΔC|.
+## Accuracy (FP32 solver, u = 2⁻²⁴)
+The paper's §4 (`paper/pasc27/draft2/sections/accuracy.tex`) is the reference
+for what is and is not established. In short:
 
-These hold in every test so far, against a long-double cyclic-Jacobi EVD
-(`tests/reference.h`).
+- **Residual.** For the exact residual r of a returned unit pair,
+  dist(λ̂, spectrum) ≤ ‖r‖₂, and sin θ ≤ min(1, q/δ) with q = ‖r‖₂ + ‖E‖₂ and δ
+  the separation from the rest of the spectrum. This holds only for the pair
+  the Ritz pair actually approximates, which need not be the leading one.
+- **The kernel's residual is an FP32 monitor** (YU − ZΛ̂ from rounded
+  products), not an exact residual, so the stopping test is not a rigorous
+  certificate. No hardware-specific allowance for that gap is claimed; the
+  tolerances are assessed empirically.
+- **Fixed start.** The initial basis is the same for every pixel, so a matrix
+  whose leading vector is orthogonal to it can converge to a non-leading pair
+  with a tiny residual (`tests/counterexample.h`). `Certify<true>` below
+  addresses this.
+- **Covariance formation.** No hardware-wide error bound is claimed for
+  FP16x3: MFMA accumulation is not sequential IEEE FP32 summation, and the
+  host emulator is not bit-accurate. Measured agreement with higher-precision
+  formation is 2–4e-7 for both FP32 and FP16x3, including 40 dB row-power
+  spreads. BF16x3 measures about 1e-5 and is not the default.
+- Pixels that reach the iteration cap (200) are flagged non-converged.
+
+The tests accept a covariance within empirical thresholds, 8u·√W (FP32) and
+8u·√W + 16u (FP16x3), times 4 for coherence, and check eigenpairs and the
+leading-vector association against a long-double cyclic-Jacobi EVD
+(`tests/reference.h`). These are checks at stated tolerances, not proofs.
+
+## Leading-eigenvalue guard (`Certify<true>`, off by default)
+After the residual test accepts, the guard checks that no eigenvalue exceeds
+σ = λ̂₁(1 + 2⁻¹⁰):
+1. An O(N²) norm screen bounds λ₁ from ‖C‖_F and the Ritz residuals
+   (Weyl's inequality on the [Q, Q⊥] partition; best of m = 1..4 Ritz
+   vectors, with 2⁻¹² slack).
+2. If the screen cannot decide, an unpivoted LDLᴴ of σI − C in LDS tests
+   positive definiteness, then restores C.
+3. On failure the problem restarts from a new deterministic basis, at most
+   twice; after that it is reported non-converged.
+
+`result::certified` is the API name, but this is a *leading-eigenvalue
+guard*, not a leading-vector certificate: both checks run in FP32 with fixed
+slack, and a non-leading eigenvalue within the 2⁻¹⁰ margin passes. With
+Γ = (1 − α/16)I + α·uuᴴ from `tests/counterexample.h`, α = 0.5 is repaired
+(one restart, 34 iterations); α = 5×10⁻⁴ still returns a non-leading pair.
+Measured overhead (FP16x3, default tolerance, MI300X VF): 3–4% at moderate
+coherence, 7–20% at low coherence, 3–11% on the Long Beach stack.
 
 **Coverage:**
 - InSAR stacks with exponential decorrelation: high, moderate and low
@@ -125,12 +156,38 @@ These hold in every test so far, against a long-double cyclic-Jacobi EVD
 - Packed blocks with P = 2–4, including a partial last block.
 
 **Results:**
-- Host: 436 of 436 checks pass (`tests/host_test.cpp`,
+- Host: 626 of 626 checks pass (`tests/host_test.cpp`,
   `results/host_test.txt`). The MMA tiles are emulated with exact 16-bit
   rounding.
 - T4 device: 300 of 300 pass (`results/t4_e2_device_test.txt`), including
   WMMA HERK and packed blocks, with every pixel converging.
-- MI355X device: E1 passes 196 of 196 (below). E2 has not run on AMD yet.
+- MI325X and MI355X device: 305 of 305 pass on each, including FP16x3 HERK on
+  MFMA and packed blocks (`../results/amd/tcsar-mi325x_gfx942_20261129T1631Z_baselines/`,
+  `../results/amd/tcsar-mi355x_gfx950_20261129T1712Z_baselines/`). These are the
+  runs reported in the paper. The dated sections below record earlier runs.
+- Guard: host 28 of 28 (`tests/certify_test.cpp`); MI300X VF device 341 of 341,
+  the 305 above plus 36 guard checks
+  (`../results/amd/tcsar-20261209172542/`, source f9c573b).
+
+## Against dolphin at common error budgets (MI300X VF, 2026-12-09)
+Both codes read the same serialized stack and are scored against the same
+complex128 coherence and `numpy.linalg.eigh` reference at 4,096 sampled
+pixels. For each 99th-percentile phase-error budget (10⁻² to 3×10⁻⁵ rad), the
+fastest tested setting of each that meets it is compared: tceig over 11
+tolerances × FP32/FP16x3 × guard off/on, dolphin 0.43 (JAX 0.10) over
+bisected iteration caps. dolphin time ÷ guarded tceig time:
+
+| Input | N = 16–64 |
+|---|---|
+| Low coherence (synthetic) | 1.6–3.4× |
+| Long Beach Sentinel-1 stack, 64 dates | 1.3–3.6× (1.58–2.59× at 10⁻³ rad) |
+| Moderate coherence (synthetic) | 0.54–0.79×: dolphin is faster |
+
+Phase linking only, not a full workflow; within-harness ratios on one GPU
+model, not comparable with the MI325X/MI355X tables. Some high-cap dolphin
+settings segfault and are excluded, none of them selected. Details and
+caveats: `../results/amd/tcsar-20261209172542/NOTE.md` and the paper's §5.
+`bench/run_matched.sh` reproduces a run.
 
 ## MI325X (gfx942, CDNA3), register experiments (2026-11-28 17:42Z)
 First gfx942 run. Raw data: `../results/amd/tcsar-mi325x_gfx942_20261128T1742Z/`.

@@ -432,7 +432,7 @@ TCCORE_HD inline void cholesky_rinv(const cf* G, cf* Rinv, float* scale_out, flo
 struct result {
     unsigned iterations;
     bool converged;          // residual monitor accepted (see certified)
-    bool certified = false;  // Certify<true>: leading eigenvalue certified (else not checked or failed)
+    bool certified = false;  // Certify<true>: leading-eigenvalue guard passed (FP32 margin 2^-10; not a vector certificate)
     unsigned restarts = 0;   // Certify<true>: restarts after a failed certificate
     bool certified_by_bound = false;  // Certify<true>: certified by the O(N^2) Frobenius bound (no LDL^H)
 };

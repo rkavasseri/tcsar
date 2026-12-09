@@ -12,7 +12,7 @@ is used for correctness CI.
 
 | Directory | Kernel | Result on AMD (MI325X gfx942 / MI355X gfx950) |
 |---|---|---|
-| [`tceig/`](tceig/) | Fused phase linking: coherence matrix (FP32 or FP16x3 matrix-core HERK) + leading eigenpairs by subspace iteration, one kernel per batch of pixels | 1.06–10.6× vs MAGMA 2.10 batched Jacobi, 2–40× vs hipSOLVER `heevj`, 2–30× vs rocSOLVER `heevx`; 1.3–1.8× vs dolphin (JAX) on a real Sentinel-1 stack with 160× smaller p99 phase error |
+| [`tceig/`](tceig/) | Fused phase linking: coherence matrix (FP32 or FP16x3 matrix-core HERK) + leading eigenpairs by subspace iteration, one kernel per batch of pixels | 1.06–10.6× vs MAGMA 2.10 batched Jacobi, 2–40× vs hipSOLVER `heevj`, 2–30× vs rocSOLVER `heevx`. vs dolphin (JAX) at common p99 phase-error budgets on MI300X VF: 1.6–3.4× at low coherence, 1.3–3.6× on a real Sentinel-1 stack, 0.54–0.79× (dolphin faster) at moderate coherence |
 | [`src/k3_fastconv/`](src/k3_fastconv/) | Fused range compression (FFT, matched filter, IFFT) | 1.53–1.84× vs the best hipFFT pipeline |
 | [`src/backprojection/`](src/backprojection/) | Back-projection: K8 tiled gather; K4 Chebyshev butterfly with GEMM-shaped levels | K8: 366–525 Gbp/s. K4: 1.45× (MI355X) and 1.65× (MI325X) over K8 at n = 4096, −61.6 dB |
 | [`src/rda_azimuth/`](src/rda_azimuth/) | Range-Doppler azimuth (RCMC + azimuth compression) | Correct; 0.84–1.11× vs vendor, so **not** a speedup yet |

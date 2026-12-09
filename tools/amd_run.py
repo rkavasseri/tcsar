@@ -9,7 +9,8 @@ One MI300X (gpu-mi300x1-192gb-devcloud, atl1, ROCm 7.2 image) at a time. A
 detached local watchdog deletes the machine at the deadline even if this
 process dies. Only an allowlist of source folders is uploaded (no .env,
 results, paper or docs); AMD_PAT is read from the environment or .env and
-never printed. Results land in results/amd/<name>/.
+never printed. AMD_SSH_KEY_ID (the account's id for the public half of
+~/.ssh/tcsar_amd) is read the same way. Results land in results/amd/<name>/.
 """
 import argparse
 from datetime import datetime, timezone
@@ -30,9 +31,22 @@ from amd_preflight import BASE, token  # noqa: E402
 ROOT = Path(__file__).resolve().parents[1]
 STATE = ROOT / "results/amd/session.json"
 KEY = Path.home() / ".ssh/tcsar_amd"
-SIZE, REGION, IMAGE, SSH_KEY_ID = "gpu-mi300x1-192gb-devcloud", "atl1", 222743415, 61214773  # ROCm 7.2 image
+SIZE, REGION, IMAGE = "gpu-mi300x1-192gb-devcloud", "atl1", 222743415  # public ROCm 7.2 image
 MAX_PRICE = 1.99
 UPLOAD = ("tccore", "tcfft", "tceig", "src", "tools")
+
+
+def ssh_key_id():
+    """The account's SSH key id, from the environment or this checkout's .env."""
+    v = os.environ.get("AMD_SSH_KEY_ID", "")
+    env = ROOT / ".env"
+    if not v and env.exists():
+        for line in env.read_text().splitlines():
+            if line.startswith("AMD_SSH_KEY_ID="):
+                v = line.split("=", 1)[1].strip().strip("'\"")
+    if not v.isdigit():
+        raise RuntimeError("AMD_SSH_KEY_ID is missing: set it in the environment or .env")
+    return int(v)
 
 
 def api(method, path, body=None):
@@ -158,7 +172,7 @@ def launch(minutes):
     name = "tcsar-" + datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")
     started = time.time()
     d = api("POST", "droplets", {"name": name, "region": REGION, "size": SIZE, "image": IMAGE,
-                                 "ssh_keys": [SSH_KEY_ID], "backups": False, "ipv6": False,
+                                 "ssh_keys": [ssh_key_id()], "backups": False, "ipv6": False,
                                  "monitoring": False, "tags": ["tcsar"]})["droplet"]
     save({"id": d["id"], "name": name, "started_epoch": started, "deadline_epoch": started + 60 * minutes,
           "price_hourly": size["price_hourly"], "minutes": minutes})
