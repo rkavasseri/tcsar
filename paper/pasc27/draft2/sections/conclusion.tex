@@ -1,0 +1,27 @@
+\section{Conclusion}
+\label{sec:conclusion}
+\tceig combines matrix-core covariance formation, coherence normalization and
+four-vector partial EVD in one GPU block per pixel.
+FP16x3 formation has measured accuracy comparable to FP32 on the tested workloads and
+reduces fused-kernel time by 6--8\% geometrically.
+Original MI325X/MI355X comparisons show lower median times than the tested completing
+MAGMA, hipSOLVER and rocSOLVER pipelines.
+The new MI300X common-input/reference comparison shows that the guarded kernel is
+1.6--3.4$\times$ faster than dolphin at low coherence and 1.3--3.6$\times$ faster on
+one real Sentinel-1 stack across tested p99 error budgets.
+At $10^{-3}$~rad, real-stack gains are 1.58--2.59$\times$ for 16--64 acquisitions;
+dolphin is faster at moderate coherence.
+
+The result is a workload-dependent implementation advantage for fixed-window EVD.
+The optional guard addresses a demonstrated large-gap association failure with measured
+overhead, while retaining explicit finite-precision and small-gap limits.
+Broader claims require production-estimator and displacement-level validation.
+
+\paragraph{Availability.} The Apache-2.0 repository is
+\url{https://github.com/rkavasseri/tcsar}. The original library/resource campaign is
+archived as \href{https://doi.org/10.5281/zenodo.24686298}{doi:10.5281/zenodo.24686298}
+\cite{tcsar}. The new guard/common-budget campaign uses source
+\texttt{f9c573b} and result bundle
+\texttt{tcsar-20261209172542}; its manifests, raw setting outputs and reproducible
+table/figure generators accompany this revision locally.
+An updated public archive is pending; the earlier DOI does not contain these additions.

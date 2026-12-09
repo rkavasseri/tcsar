@@ -1,0 +1,26 @@
+\begin{table*}[t]
+\centering
+\caption{Common phase-error budget $\varepsilon=10^{-3}$ rad on MI300X VF. Fastest successful tested settings with sampled $\delta\phi_{99}\le\varepsilon$; all selected \tceig paths use FP16x3. Ratios are dolphin time divided by \tceig time within the matched harness: above one favors \tceig. The guard is optional. Both pipelines include covariance and EVD; output and timing conventions differ as detailed in \S\ref{sec:setup}. Synthetic batches contain 131{,}072 pixels; the real crop contains 524{,}288.}
+\label{tab:matched}
+\small
+\begin{tabular}{llrrrr}
+\toprule
+Input & $N$ & \tceig tolerance multiplier & dolphin cap & ratio, guard off & ratio, guard on \\
+\midrule
+Low & 16 & 8 & 173 & 2.08 & 1.92 \\
+Low & 32 & 2 & 258 & 2.89 & 2.49 \\
+Low & 48 & 1 & 387 & 3.75 & 3.14 \\
+Low & 64 & 0.5 & 500 & 3.29 & 2.76 \\
+\midrule
+Moderate & 16 & 64 & 10 & 0.60 & 0.58 \\
+Moderate & 32 & 32 & 10 & 0.69 & 0.66 \\
+Moderate & 48 & 64 & 10 & 0.81 & 0.77 \\
+Moderate & 64 & 64 & 10 & 0.63 & 0.60 \\
+\midrule
+Real & 16 & 16 & 64 & 1.64 & 1.58 \\
+Real & 32 & 8 & 81 & 2.41 & 2.23 \\
+Real & 48 & 4 & 93 & 2.85 & 2.59 \\
+Real & 64 & 4 & 87 & 2.27 & 2.03 \\
+\bottomrule
+\end{tabular}
+\end{table*}

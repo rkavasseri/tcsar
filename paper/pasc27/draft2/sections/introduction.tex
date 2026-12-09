@@ -1,0 +1,55 @@
+\section{Introduction}
+\label{sec:intro}
+Interferometric synthetic aperture radar (InSAR) time series measure ground deformation
+over continental areas~\cite{ferretti2011squeesar,ansari2018emi}. Operational pipelines
+such as OPERA, NASA's Observational Products for End-Users from Remote Sensing Analysis,
+process Sentinel-1 bursts repeatedly as acquisitions arrive~\cite{staniewicz2026opera}.
+Their distributed-scatterer processing includes \emph{phase linking}: estimating one
+consistent phase history from the sample coherence matrix of a pixel's neighborhood.
+For $N$ acquisitions and $W$ samples, covariance formation costs $O(N^2W)$ per pixel;
+a full eigendecomposition adds $O(N^3)$, repeated over $10^5$--$10^7$ pixels.
+In OPERA's reported CPU workflow, the wrapped-phase stage, including phase linking and
+persistent-scatterer selection, takes about 1.5~h of a 6.7~h median mini-stack
+run~\cite{staniewicz2026opera}.
+
+The numerical workload is a large batch of independent small dense problems. A library
+pipeline typically gathers windows into a batch, forms covariance matrices with a general
+matrix multiply (GEMM), normalizes them, and calls an eigensolver. Batched Jacobi solvers
+compute the full spectrum although the eigenvector-based (EVD) phase-linking estimator
+needs one vector; partial-spectrum alternatives exist, but retain the intermediate
+matrices. Power iteration, used by dolphin's GPU EVD routine~\cite{dolphin}, computes
+one vector cheaply when the leading eigengap is large. Its convergence slows as that gap
+shrinks. Custom block-local GPU phase linking also exists: Moraine implements an
+on-chip maximum-likelihood phase-linking solver~\cite{morainegpu}.
+
+We present \tceig for fixed-window EVD phase linking. One thread block forms the covariance,
+normalizes it, and solves for the leading eigenvector without writing the coherence matrix
+to global memory. The matrix-core path reads the window twice: a row-range pass and an
+operand-staging pass. Three half-precision (FP16) products approximate each real
+single-precision (FP32) product, with FP32 accumulation. A four-vector subspace iteration
+uses Rayleigh--Ritz extraction and a register-resident Jacobi solve. Each block stops on
+its own floating-point residual monitor. An optional leading-eigenvalue guard checks accepted pairs and restarts suspicious
+problems. Its fixed numerical margin and leading-vector implications are examined
+in \S\ref{sec:accuracy}.
+
+Our contributions are:
+\begin{enumerate}
+\item A fused kernel for matrix-core covariance formation, coherence normalization and
+      partial EVD phase linking, with one source for AMD HIP and NVIDIA CUDA
+      (\S\ref{sec:design}).
+\item An empirical accuracy assessment of split-precision formation and the eigensolve,
+      including unequal row powers, normalized coherence matrices, and a structured
+      counterexample separating residual convergence from leading-pair correctness,
+      plus an optional norm/factorization guard and restart strategy
+      (\S\ref{sec:accuracy}).
+\item Library comparisons on AMD Instinct MI325X and MI355X, a matrix-core versus
+      vector-formation ablation, and common-input, common-error-budget comparisons
+      with dolphin/JAX on MI300X, including a real Sentinel-1 stack
+      (\S\ref{sec:eval}).
+\item A register/LDS study and instrumented phase profiles that identify resource and
+      serial-work tradeoffs (\S\ref{sec:registers}, \S\ref{sec:profile}).
+\end{enumerate}
+The contribution is the combination of matrix-core window formation and a fused partial
+EVD on AMD CDNA GPUs, rather than a new phase estimator or eigensolver algorithm.
+The original benchmark release is archived~\cite{tcsar}; the new guard and common-budget
+campaign are identified separately in the artifact description.

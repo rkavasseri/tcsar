@@ -1,0 +1,48 @@
+\section{Background}
+\label{sec:background}
+\subsection{Phase linking and workload scope}
+For $N$ coregistered acquisitions and $W$ window samples $z_w\in\mathbb C^N$,
+the sample covariance and coherence are
+\begin{equation}
+ C=\frac1W\sum_w z_wz_w^H,\qquad
+ \Gamma=D^{-1/2}CD^{-1/2},\quad D=\operatorname{diag}(C).
+\end{equation}
+For positive row powers, $\Gamma$ is Hermitian positive semidefinite with unit diagonal.
+Phase linking seeks $\phi\in\mathbb R^N$, referenced to one date, for which
+$\Gamma\approx|\Gamma|\circ\theta\theta^H$, with $\theta_i=e^{j\phi_i}$.
+The EVD estimator takes the phases of the leading eigenvector of $\Gamma$ or a
+weighted variant~\cite{fornaro2015caesar,cao2016evd}. The eigendecomposition-based
+maximum-likelihood estimator of interferometric phase (EMI) instead uses the smallest
+eigenvector of $|\Gamma|^{-1}\circ\Gamma$~\cite{ansari2018emi}; phase triangulation
+uses iterative maximum-likelihood estimation~\cite{guarnieri2008pta}.
+
+We evaluate the unweighted EVD estimator, $K=1$, on fixed rectangular windows with
+$N=16,32,48,64$ and $W=49,81,121,165$, respectively. Production mini-stacks commonly
+have 15--30 acquisitions~\cite{staniewicz2026opera}. Statistically homogeneous pixel
+selection, spatially varying sample counts, persistent-scatterer substitution and EMI
+are not evaluated. The block interface also supports several vectors, but no performance claim
+here depends on $K>1$. The iteration targets positive-semidefinite covariance/coherence
+problems; for general indefinite Hermitian matrices, multiplication by the matrix favors
+eigenvalues of largest magnitude, not necessarily largest algebraic value.
+
+\subsection{AMD Instinct matrix cores}
+CDNA3 (MI300X/MI325X, gfx942) and CDNA4 (MI355X, gfx950) provide matrix fused multiply-add
+(MFMA) instructions with FP16 operands and FP32 accumulation~\cite{amdcdna3,amdcdna4}.
+We use $16\times16\times16$ tiles. A compute unit (CU) has 64~KiB of local data share
+(LDS) on CDNA3 and 160~KiB on CDNA4. Vector and accumulation general-purpose registers
+(VGPRs and AGPRs) share the vector register resources; occupancy depends on their
+combined allocation, allocation granularity, block size and LDS use. Each single-instruction
+multiple-data (SIMD) unit hosts wavefronts; a wavefront has
+64 threads. The resource limits reported below are computed limits, not measurements of
+achieved occupancy.
+
+\subsection{Split-precision formation}
+For an FP32 value, let $x_h=\mathrm{fl}_{16}(x)$ and
+$x_l=\mathrm{fl}_{16}(x-x_h)$, so $x=x_h+x_l+\varepsilon_x$.
+The three-product approximation
+$x_hy_h+x_hy_l+x_ly_h$ omits the low--low product and the representation remainders
+\cite{markidis2018tensor,ootomo2022sgemm}. Two FP16 components provide approximately
+22 significand bits when relative rounding applies. With bfloat16 (BF16), the analogous
+approximation provides about 16 bits~\cite{henry2019bf16}; it is less accurate than FP32.
+We use FP16x3, managing operand range by power-of-two row scaling. Hardware accumulation
+and subnormal behavior require separate consideration (\S\ref{sec:accuracy}).

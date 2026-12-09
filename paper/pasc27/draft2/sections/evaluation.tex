@@ -1,0 +1,181 @@
+\section{Evaluation}
+\label{sec:eval}
+\subsection{Setup}
+\label{sec:setup}
+\paragraph{Two measurement campaigns.} The original library/resource campaign uses one
+AMD Instinct MI325X (CDNA3, gfx942, 304 CUs) or MI355X (CDNA4, gfx950, 256 CUs),
+exposed as a virtual function on a single-GPU cloud instance. Hosts have an AMD EPYC
+9575F and 20 or 24 virtual CPUs. The new common-budget campaign uses a separate
+MI300X VF (CDNA3, gfx942, 304 CUs), with an Intel Xeon Platinum 8568Y+ host.
+All use ROCm~7.2.0, HIP~7.2.26015, AMD clang~22 and \texttt{-O3}; clocks were not pinned.
+Original baselines use ROCm~7.2 hipBLAS, hipSOLVER and rocSOLVER, and MAGMA~2.10.0
+with OpenBLAS. Dolphin~0.43.0 uses JAX~0.10.0 and the ROCm~7.2 plugin.
+The new campaign uses source commit \texttt{f9c573b}; its measurements are not pooled
+with MI325X/MI355X results. A limited NVIDIA T4 check establishes CUDA portability,
+rather than a cross-vendor performance comparison.
+
+\paragraph{Problems and scope.} Synthetic images contain 131{,}072 pixels
+($256\times512$). For $N=16,32,48,64$, windows are $7\times7$, $9\times9$,
+$11\times11$ and $11\times15$, respectively. Spatial samples are independent draws
+of a circular complex Gaussian date vector with random date phases. Off-diagonal
+population coherence magnitude at separation $d$ is
+$(\gamma_0-\gamma_\infty)e^{-d/T}+\gamma_\infty$, with unit diagonal.
+Moderate coherence uses $(\gamma_0,\gamma_\infty,T)=(0.8,0.2,6)$; low coherence uses
+$(0.5,0,2)$. Overlapping windows correlate neighboring problems.
+The original C++ and Python drivers drew separate realizations. The new campaign
+instead serializes one 64-date stack per scenario (seed 2026), and both methods take
+its $N$ most recent planes. All experiments evaluate unweighted boxcar EVD phase
+linking, not the production maximum-likelihood workflow.
+
+\paragraph{Pipelines and timing.} Original library pipelines gather windows, form
+$ZZ^H/W$ with single-complex GEMM, normalize to coherence, then apply full-spectrum
+hipSOLVER \texttt{CheevjBatched}, leading-pair rocSOLVER
+\texttt{cheevx\_strided\_batched}, or full-spectrum MAGMA
+\texttt{cheevj\_batched\_}\allowbreak\texttt{strided\_small\_sm}~\cite{magma210}.
+They chunk the batch to limit window-buffer memory. The fused kernel uses one block
+per pixel, $K=1$, FP16x3 HERK and register Jacobi.
+Dolphin combines jitted \texttt{estimate\_stack\_covariance} and
+\texttt{eigh\_largest\_stack} (vmapped power iteration) in one jitted call.
+The \tceig and library paths return unit phasors; dolphin returns eigenvalues/vectors,
+with reference-date phase extraction outside timing.
+
+All timings exclude compilation and input transfer. C++ uses GPU events; JAX uses
+synchronized wall-clock timing including dispatch. Original library comparisons use
+medians of 11 warmed repetitions in one session per GPU, without recorded dispersion.
+The matched harness records median and 10th/90th percentiles from 31 C++ and 11 JAX
+repetitions, measuring covariance and EVD together on the same GPU allocation.
+Its default unguarded \tceig times differ from the standard run by about 9--10\% at
+$N=16$ and at most 2.3\% at larger $N$ on the synthetic cases. The cause is unresolved.
+We therefore report within-harness ratios for the new campaign, without transferring
+absolute times across harnesses or hardware. Timing conventions and output work still
+differ, and repeated-session uncertainty was not measured.
+
+\paragraph{Common reference and setting search.} The new campaign forms coherence in
+complex128 and uses \texttt{numpy.linalg.eigh} at the same 4{,}096 interior draws,
+with replacement. There are 4{,}026 unique pixels per synthetic scenario and 4{,}071
+in the real crop. Each draw's error is the maximum absolute wrapped phase difference
+across dates, after referencing both vectors to date zero. We require its sampled
+99th percentile, $\delta\phi_{99}$, to be at most a budget
+$\varepsilon\in\{10^{-2},3\times10^{-3},10^{-3},3\times10^{-4},10^{-4},3\times10^{-5}\}$~rad.
+
+The \tceig sweep tests FP32 and FP16x3, guard off/on, and eleven residual-tolerance
+multipliers $2^k$, $k=-4,\ldots,6$. Settings with any full-batch non-convergence flag
+are excluded. Dolphin tests caps 10--1{,}000 at tolerance $10^{-7}$ and a tolerance
+sweep at cap 1{,}000; successful error-budget brackets are refined by geometric cap
+bisection toward 10\% width or one iteration. Each setting runs in an isolated process.
+Some high-cap settings terminate with SIGSEGV and are recorded as non-completing;
+no selected p99 result uses a failed setting. These failures constrain the tested
+search, not the mathematical method. Dolphin has no corresponding full-batch residual
+status filter, so its eligibility depends on completion and sampled phase error.
+Both methods are selected by the lowest measured median among eligible tested
+settings; these are empirical common-budget comparisons, not globally optimal tuning.
+
+\paragraph{Use of AI tools.} Anthropic Claude assisted kernel development (including
+the leading-eigenvalue guard), tests, benchmarks, the common-budget harness, cloud
+orchestration, analysis and literature search. OpenAI Codex assisted the
+technical review, manuscript revision, additional host stress case and integration of
+the new results. Recorded host/device suites and raw GPU results provide the stated
+validation evidence; the author is responsible for verifying code, analysis and claims.
+
+\subsection{Library pipeline comparisons}
+\input{generated/table_amd}
+In the original campaign, \tceig has lower observed median time than every tested
+library pipeline that completes. Against MAGMA, the range is 1.06--9.6$\times$ on
+MI325X and 1.2--10.6$\times$ on MI355X. MAGMA cannot run $N=64$ single-complex
+problems in its shared-memory path on CDNA3 because its storage exceeds available LDS.
+Across both GPUs, gains are 2--30$\times$ against the tested rocSOLVER partial-spectrum
+pipeline and 2--40$\times$ against hipSOLVER Jacobi. These comparisons use library
+defaults, not common-error tuning. Algorithms and intermediate storage both differ;
+the 1.06$\times$ minimum is an observed median without an uncertainty margin.
+
+\subsection{Common-budget comparison with dolphin}
+\label{sec:lowcoh}
+\input{generated/table_matched}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_matched.pdf}
+\Description{Three panels show dolphin time divided by tceig time at six common
+sampled p99 phase-error budgets on MI300X VF. Four colors and marker shapes distinguish
+16, 32, 48 and 64 dates. Solid lines enable the guard and dashed lines disable it.
+Ratios are above one for low coherence and the real stack, and below one for
+moderate coherence.}
+\caption{Fastest successful tested settings meeting a common sampled p99 phase-error
+budget on MI300X VF. A ratio above one favors \tceig. Solid: guard on; dashed:
+guard off. Budgets tighten from left to right. The reference, setting search and
+timing differences are specified in \S\ref{sec:setup}; p99 does not constrain every
+sampled or timed pixel.}
+\label{fig:matched}
+\end{figure*}
+Across sizes and tested budgets, dolphin/\tceig time ratios are
+1.78--3.99 at low coherence without the guard and 1.62--3.43 with it.
+At $\varepsilon=10^{-3}$~rad, guarded gains are 1.92, 2.49, 3.14 and 2.76$\times$
+for $N=16,32,48,64$ (Table~\ref{tab:matched}). The selected FP16x3 tolerance multipliers
+decrease from eight to one-half as size grows; dolphin selects caps 173--500.
+Thus the comparison accounts directly for the cost of meeting the specified numerical
+budget, rather than comparing a tightly converged solve with a default cap.
+
+At moderate coherence, dolphin is faster throughout the tested budgets: its time
+divided by guarded \tceig time is 0.54--0.79 (0.56--0.82 without the guard).
+The large-gap regime favors the cheaper power iteration; the fixed cost of a
+four-vector basis and Ritz extraction is not always recovered.
+For positive-semidefinite matrices, power iteration's asymptotic convergence depends
+on $|\lambda_2/\lambda_1|$, while a captured leading component in four-vector subspace
+iteration can benefit from separation from $\lambda_5$.
+Sampled median relative leading gaps are 0.085--0.212 at low coherence and
+0.656--0.716 at moderate coherence. This supports a spectral interpretation, without
+isolating it from scheduling or implementation differences. An independently
+scheduled fused power-iteration ablation was not measured.
+
+\paragraph{Guard cost.} Paired FP16x3 runs at the default residual tolerance show
+3--4\% overhead at moderate coherence, 7--20\% at low coherence, and 3--11\% on the
+real stack. The norm screen avoids the shifted factorization in favorable cases;
+the dedicated guard tests observe this fast path on all tested moderate-coherence
+problems but only a subset of low-coherence problems. These test counts explain the
+intended mechanism, not measured phase fractions of the full timed batch.
+Guarded and unguarded performance are both shown because their robustness/cost
+tradeoff depends on the workload.
+
+\subsection{Real data: Sentinel-1 over Long Beach}
+\label{sec:real}
+We use 64 OPERA coregistered single-look complex Sentinel-1 products
+(CSLC-S1)~\cite{operacslc} for burst T071\_151230\_IW2, 30 Aug 2024--29 Dec 2025,
+over Long Beach and the Wilmington oil field, California.
+The $512\times1024$ crop contains 524{,}288 problems, about $5\times5$~km at
+$10\times5$~m posting. The new stack was rebuilt from the same dates and crop.
+Each run takes the $N$ most recent dates and the corresponding benchmark window.
+Sampled median relative eigengaps are 0.753--0.818. Dolphin's normalized-matrix input
+check agrees with the complex128 reference to at most $1.8\times10^{-6}$ entrywise.
+
+At the common $10^{-3}$-rad budget, guarded gains are 1.58, 2.23, 2.59 and
+2.03$\times$ for 16--64 dates; unguarded gains are 1.64--2.85$\times$.
+Across all tested budgets, guarded gains are 1.33--3.58$\times$
+(Figure~\ref{fig:matched}). The whole-crop dolphin call completes at all four stack
+lengths, including $N=64$.
+
+\input{generated/table_real}
+Table~\ref{tab:real} separately reports default-setting accuracy, rather than a
+common-budget speedup. Guarded FP16x3 p99 errors are
+$3.6\times10^{-5}$--$2.2\times10^{-4}$~rad. Dolphin's default p99 errors are
+$4.7\times10^{-3}$--$7.0\times10^{-2}$~rad, with 10--34 sampled draws exceeding
+0.1~rad, versus zero for \tceig. Its sampled maximum errors are 2.40--3.06~rad.
+These are numerical differences from sample EVD, not displacement errors.
+
+A stricter criterion also requires no sampled error above 0.1~rad. Dolphin's cap
+search was refined for p99 only, so strict-tail selections can substantially oversolve
+and do not support an optimized strict-tail speedup. In the real $N=16$ case, cap 100
+leaves three draws above 0.1~rad and cap 150 leaves none; at $N=48$, caps 200 and 300
+bracket two such draws and zero. Per-pixel dolphin errors were not retained, preventing
+an eigengap-conditioned diagnosis of these few cases. We retain the tail counts as
+diagnostic evidence and base performance claims on the p99 criterion alone.
+
+\subsection{Instrumented phase costs}
+\label{sec:profile}
+The original MI325X/MI355X cycle profile uses FP32 HERK without the new guard.
+At moderate coherence and $N=16$, Rayleigh--Ritz Jacobi takes 52--53\% of instrumented
+cycles, CholQR2 17--19\%, and HERK 11--13\%. At $N=64$, HERK rises to 37\% on MI325X
+and 47\% on MI355X; Jacobi takes about 15\% and CholQR2 14\%.
+At low coherence and $N=64$ (mean 36.5 iterations), CholQR2 takes 25--31\% and
+matrix-vector/Ritz work 32--37\%, while HERK takes 12--16\%.
+These are profiles of the instrumented FP32 variant, not phase fractions of the
+timed guarded FP16x3 kernel. Table~\ref{tab:registers} supplies the controlled
+formation-path comparison.

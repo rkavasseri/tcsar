@@ -1,0 +1,22 @@
+{
+  "date": "2026-12-09",
+  "pdf_sha256": "9badb5569540118c4d3f7ab36cb4ab89178f003f6bb0f474fdca7c9566ff7b5c",
+  "pages_total": 9,
+  "references_start_page": 9,
+  "body_pages_including_partial_reference_page": 9,
+  "title_words": 8,
+  "abstract_whitespace_tokens": 215,
+  "original_files_preserved": true,
+  "original_pdf_sha256": "db1f78df2772000443a036d738a15f528d15b848c7bee0bf1a6009c240f83369",
+  "overfull_boxes": 0,
+  "unresolved_references": 0,
+  "integrated_result_bundle": "results/amd/tcsar-20261209172542",
+  "integrated_source": "f9c573b15e8e01792f19e6efa76c5f47246792a0",
+  "new_gpu_runs_launched": false,
+  "raw_checks": {
+    "cxx_phase_records_recomputed": 528,
+    "raw_timing_records_checked": 814,
+    "max_p99_difference": 8.68229099726392e-16
+  },
+  "visual_review": "All nine final rendered pages inspected at 120 dpi; tables and plots legible, no overlaps or clipping; final references balanced."
+}

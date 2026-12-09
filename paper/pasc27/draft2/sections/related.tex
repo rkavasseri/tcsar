@@ -1,0 +1,39 @@
+\section{Related work}
+\label{sec:related}
+\paragraph{GPU phase linking.} SqueeSAR~\cite{ferretti2011squeesar}, phase
+triangulation~\cite{guarnieri2008pta} and EMI~\cite{ansari2018emi} establish the estimation
+problem. Dolphin implements EVD by power iteration and EMI by shift-inverse
+iteration in JAX~\cite{dolphin}, so both can run on GPUs (we evaluate its EVD path). The reported OPERA production workflow uses CPUs
+\cite{staniewicz2026opera}. MiaplPy~\cite{miaplpy} and FRInGE~\cite{fringe} are further
+open-source phase-linking systems.
+
+Moraine's October 2026 design documents a custom \texttt{numba.cuda} EMI solver:
+one block per point, intermediate matrices in shared memory, and only the required
+eigenpairs~\cite{morainegpu}. It includes regularization, matrix inversion and a
+smallest-eigenvector solve. This is a direct precedent for block-local phase linking
+and resource/latency tradeoffs. It accepts an already formed coherence matrix and targets
+EMI. Our evaluated kernel instead fuses local-window covariance formation on matrix
+cores with normalization and an unweighted EVD solve, and evaluates this combination
+on AMD CDNA. We have not benchmarked Moraine, and do not claim the first custom GPU
+phase-linking kernel.
+
+\paragraph{Small batched solvers.} MAGMA~2.10 provides shared-memory batched Hermitian
+Jacobi~\cite{magma210}. Vendor libraries provide both full-spectrum Jacobi and
+partial-spectrum solvers; cuSOLVER's batched Jacobi is limited to $N\le32$
+\cite{cusolver}. EigenG evaluates batched real symmetric EVD in ensemble data
+assimilation~\cite{hasegawa2023eigengbatched}. Batched one-sided Jacobi
+SVD~\cite{abdelfattah2026magmajacobi} and W-cycle SVD~\cite{wcycle2022} address related
+decompositions. Device-callable cuSolverDx \texttt{heev}~\cite{cusolverdx} is another
+route to embedding a solve inside a larger kernel, rather than forcing a host-library
+boundary. Our measurements compare completed pipelines, not all possible fused designs.
+
+\paragraph{Mixed precision and portability.} Tensor-core symmetric EVD has been studied
+for large single matrices~\cite{ppopp23tcevd}; iterative refinement for symmetric
+EVD is another accuracy/performance approach~\cite{ogita2018refine}. Split-precision
+GEMM~\cite{markidis2018tensor,ootomo2022sgemm} and the Ozaki scheme~\cite{ozaki2025ii}
+establish the arithmetic context. CDNA numerical models~\cite{khattak2026amd} show why
+operand format and FP32 output alone do not specify accumulation accuracy.
+We apply a three-product split inside a small fused formation kernel and assess its
+accuracy empirically. Kokkos Kernels provides portable batched dense operations
+\cite{kokkoskernels}; our smaller abstraction exposes MFMA/WMMA tiles directly.
+Calling this block API from a Kokkos team kernel is possible in principle but untested.

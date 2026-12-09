@@ -1,0 +1,27 @@
+\begin{tikzpicture}[
+font=\sffamily\footnotesize, >=stealth,
+box/.style={draw=black!65,rounded corners=2pt,align=center,minimum height=12mm,inner sep=3pt,fill=white},
+flow/.style={->,thick,black!75},
+lab/.style={font=\sffamily\scriptsize,align=center,text=black!70}
+]
+\node[box,text width=13mm] (in) at (0,0) {SLC\\stack};
+\node[box,text width=17mm] (max) at (2.1,0) {Row maxima\\$2^{-e_i}$};
+\node[box,text width=21mm,fill=black!10] (h) at (4.5,0) {FP16x3 HERK\\$C=ZZ^H/W$\\MFMA};
+\node[box,text width=18mm] (n) at (6.9,0) {Normalize\\$\widehat\Gamma$};
+\node[box,text width=25mm] (it) at (9.7,0) {Subspace $B=4$\\CholQR2\\Ritz Jacobi};
+\node[box,text width=20mm,fill=black!5] (guard) at (12.5,0) {Optional guard\\norm / LDL$^H$};
+\node[box,text width=13mm] (out) at (14.9,0) {Phasors\\Ritz value\\status};
+\draw[flow] (in)--node[lab,above]{pass 1}(max);
+\draw[flow] (max)--(h);
+\draw[flow] (h)--(n);
+\draw[flow] (n)--(it);
+\draw[flow] (it)--(guard);
+\draw[flow] (guard)--(out);
+\draw[flow,rounded corners=3pt] (in.south)--++(0,-1.05)-|node[lab,pos=.25,below]{pass 2: scaled split operands}(h.south);
+\draw[flow,rounded corners=3pt] (it.south east)--++(0,-.80)-|node[lab,pos=.35,below]{FP32 residual loop}(it.south west);
+\draw[flow,rounded corners=3pt] (guard.south)--++(0,-1.55)-|node[lab,pos=.45,below]{failed check: restart, at most twice}(it.south);
+\begin{scope}[on background layer]
+\node[draw=black!50,dotted,rounded corners=3pt,fit=(max)(h)(n)(it)(guard),inner xsep=2mm,inner ysep=5mm] (blk) {};
+\end{scope}
+\node[lab,anchor=south] at (blk.north) {one block per pixel; covariance, coherence and basis remain on chip};
+\end{tikzpicture}

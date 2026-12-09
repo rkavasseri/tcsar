@@ -1,0 +1,29 @@
+\begin{table*}[t]
+\centering
+\caption{Time (ms) for 131{,}072 pixels, from the SLC stack to phasors; in parentheses, slowdown relative to \tceig. All pipelines in the same session on the same GPU. ``fails'': the solver returned errors for the batch.}
+\label{tab:amd}
+\small
+\begin{tabular}{llrrrr}
+\toprule
+GPU & $N$, coherence & \tceig & MAGMA 2.10 & hipSOLVER heevj & rocSOLVER heevx \\
+\midrule
+MI325X & 16, low & 10.8 & 11.4 (1.1$\times$) & 37.0 (3.4$\times$) & 92.4 (8.6$\times$) \\
+MI325X & 16, moderate & 4.9 & 12.1 (2.5$\times$) & 38.2 (7.8$\times$) & 96.0 (19.6$\times$) \\
+MI325X & 32, low & 39.9 & 69.8 (1.8$\times$) & 232.2 (5.8$\times$) & 151.9 (3.8$\times$) \\
+MI325X & 32, moderate & 15.7 & 74.9 (4.8$\times$) & 240.4 (15.3$\times$) & 161.2 (10.3$\times$) \\
+MI325X & 48, low & 105.4 & 336.5 (3.2$\times$) & 836.7 (7.9$\times$) & 244.8 (2.3$\times$) \\
+MI325X & 48, moderate & 36.6 & 353.1 (9.6$\times$) & 845.7 (23.1$\times$) & 259.3 (7.1$\times$) \\
+MI325X & 64, low & 237.0 & fails & 2857.7 (12.1$\times$) & 513.8 (2.2$\times$) \\
+MI325X & 64, moderate & 71.4 & fails & 2871.3 (40.2$\times$) & 535.4 (7.5$\times$) \\
+\midrule
+MI355X & 16, low & 9.7 & 11.8 (1.2$\times$) & 19.6 (2.0$\times$) & 123.4 (12.8$\times$) \\
+MI355X & 16, moderate & 4.4 & 12.4 (2.8$\times$) & 19.9 (4.5$\times$) & 129.9 (29.5$\times$) \\
+MI355X & 32, low & 32.6 & 54.4 (1.7$\times$) & 155.0 (4.8$\times$) & 201.1 (6.2$\times$) \\
+MI355X & 32, moderate & 13.0 & 58.3 (4.5$\times$) & 161.3 (12.4$\times$) & 217.5 (16.7$\times$) \\
+MI355X & 48, low & 59.9 & 179.9 (3.0$\times$) & 757.0 (12.6$\times$) & 281.4 (4.7$\times$) \\
+MI355X & 48, moderate & 21.4 & 190.6 (8.9$\times$) & 760.0 (35.5$\times$) & 307.5 (14.4$\times$) \\
+MI355X & 64, low & 134.5 & 414.2 (3.1$\times$) & 1626.2 (12.1$\times$) & 399.3 (3.0$\times$) \\
+MI355X & 64, moderate & 42.2 & 447.0 (10.6$\times$) & 1628.3 (38.6$\times$) & 438.3 (10.4$\times$) \\
+\bottomrule
+\end{tabular}
+\end{table*}

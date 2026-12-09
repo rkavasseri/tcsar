@@ -1,0 +1,134 @@
+\section{Numerical accuracy and convergence}
+\label{sec:accuracy}
+We distinguish the exact sample covariance $C$, its exact normalization $\Gamma$, the
+computed coherence $\widehat\Gamma$, and the returned Ritz pair
+$(\widehat\lambda,\widehat v)$. Exactness refers to the sample matrix, not the unknown
+population coherence or physical deformation. Reference computations use higher precision.
+
+\subsection{What a residual establishes}
+Normalize $\widehat v$ to unit norm and define the exact residual for the stored matrix
+$r=\widehat\Gamma\widehat v-\widehat\lambda\widehat v$. For Hermitian matrices,
+\begin{equation}
+ \operatorname{dist}(\widehat\lambda,\sigma(\widehat\Gamma))\le\|r\|_2.
+\end{equation}
+This establishes proximity to some eigenvalue, not necessarily the largest. Let
+$E=\widehat\Gamma-\Gamma$ and $q=\|r\|_2+\|E\|_2$. Applying the residual result to
+$\Gamma$ gives distance at most $q$ from its spectrum. If a target simple eigenpair
+$(\lambda_1,v_1)$ is correctly identified and
+$\delta=\min_{j\ne1}|\widehat\lambda-\lambda_j(\Gamma)|>0$, expansion in an orthonormal
+eigenbasis gives
+\begin{equation}
+ \sin\angle(\widehat v,v_1)\le\min(1,q/\delta).
+ \label{eq:residual_angle}
+\end{equation}
+This is the residual/perturbation relationship underlying Davis--Kahan-type
+estimates~\cite{daviskahan1970}. A bound using the true leading eigengap also requires
+control of eigenvalue association and perturbation size.
+
+The kernel monitors $YU-Z\widehat\Lambda$ using rounded products, rather than recomputing
+an exact residual of the returned vector. Its accepted FP32 monitor is therefore not a
+rigorous a posteriori certificate. If its norm is $\widetilde\rho$ and an independently
+justified evaluation allowance is $\eta$, then $\|r\|_2\le\widetilde\rho+\eta$ could be
+used above. We do not establish such a hardware-specific allowance here; the implemented
+tolerances are assessed empirically. Likewise, a small vector angle alone does not bound
+all referenced phases when components are small: after aligning the global phase,
+the first-order phase sensitivity includes both $1/|v_i|$ and $1/|v_0|$.
+
+\subsection{Leading-eigenvalue guard and its margin}
+\label{sec:guard}
+A structured case exposes the fixed-start failure. For $N=16$, choose a unit vector
+$u$ with $|u_i|=1/4$, orthogonal to the initial four-vector basis, and form
+\begin{equation}
+ \Gamma_\alpha=(1-\alpha/16)I+\alpha uu^H.
+\end{equation}
+At $\alpha=0.5$ this positive-definite, unit-diagonal matrix has leading eigenvalue
+1.46875 and other eigenvalues 0.96875. The unguarded solve accepts a non-leading pair
+in two iterations, with residual about $2\times10^{-7}$ and negligible overlap with
+$u$. A small residual and zero iteration-cap count cannot exclude this failure.
+
+The optional guard checks whether the matrix has an eigenvalue above
+$\sigma=\widehat\lambda_1+2^{-10}|\widehat\lambda_1|$. It first uses an $O(N^2)$ norm
+screen. In exact arithmetic, for Hermitian $A$, orthonormal $Q_m$ and ordered
+diagonal Ritz values $\Theta_m$, let
+\begin{align}
+ \rho_m &= \|AQ_m-Q_m\Theta_m\|_F, \\
+ a_m &= \max(0,\|\Theta_m\|_F-\rho_m), \nonumber\\
+ t_m &= \sqrt{\max(0,\|A\|_F^2-a_m^2)}. \nonumber
+\end{align}
+Partitioning $A$ in the basis $[Q_m,Q_m^\perp]$ and applying Weyl's inequality gives
+\begin{equation}
+ \lambda_1(A)\le U_m
+ =\max(\widehat\lambda_1+\rho_m,t_m)+\rho_m.
+ \label{eq:guard_bound}
+\end{equation}
+The implementation reuses the four Ritz residuals, takes the smallest bound over
+$m=1,\ldots,4$, and accepts the screen if $(1+2^{-12})U_m\le\sigma$.
+Otherwise it tests positive definiteness of $\sigma I-\widehat\Gamma$ using an
+unpivoted LDL$^H$ factorization in LDS, restoring the matrix afterward.
+In exact arithmetic, positive pivots establish $\lambda_1(\widehat\Gamma)<\sigma$.
+A failed check triggers a new deterministic start, at most twice.
+
+Both checks are implemented in FP32. Their fixed slack is not a verified rounding-error
+bound, and an eigenvalue margin is not a leading-vector certificate. In particular,
+for $\alpha=5\times10^{-4}$ the non-leading eigenvalue lies within that margin.
+A current-source host probe returns 0.9999690 with the guard flag set, although the
+true leading eigenvalue is 1.00046875 and leading-vector overlap is below $10^{-7}$.
+Thus we call the option a \emph{leading-eigenvalue guard}, despite the API's
+\texttt{certified} field. Equation~\eqref{eq:residual_angle} still requires separation.
+For the original $\alpha=0.5$ case, the guard repairs the failure with one restart and
+34 iterations on the host, with leading-vector overlap one to reported precision.
+The MI300X device tests also recover its leading pair. This is a tested repair of the constructed large-gap failure,
+with the small-gap limitation retained explicitly.
+
+\subsection{Formation and normalization}
+For a scaled component with row maximum $m_i\in[1/2,1)$, rounding the high and low parts
+to FP16, with subnormals preserved, gives the representation estimate
+\begin{equation}
+ |\varepsilon_x|\le2^{-22}|x|+2^{-25}\le4u|x|+um_i.
+\end{equation}
+The real-product approximation omits the low--low term and representation remainders.
+Under a conventional independent, zero-mean rounding model, accumulation error estimates
+scale like $u\sqrt W$ rather than worst-case $uW$~\cite{higham2019probabilistic}.
+Such estimates require their probabilistic assumptions, and an entrywise probability
+does not directly apply to the maximum over a matrix or batch.
+
+Device MFMA accumulation is not ordinary sequential IEEE FP32 summation. CDNA3
+characterization reports internal alignment and directed-rounding stages before final
+rounding~\cite{khattak2026amd}. Our host tile emulator sums in double precision before
+converting the tile result to FP32; it is not bit-accurate hardware emulation. We therefore
+do not claim a hardware-wide FP16x3 formation bound from the conventional model.
+The evidence here is the measured agreement with higher-precision formation on the tested
+workloads, about $2$--$4\times10^{-7}$ for both formation paths. BF16x3 was less accurate,
+about $10^{-5}$, and is not used for the reported AMD timings.
+
+Normalization must be included when relating formation error to phase linking. If
+$\widehat C=C+\Delta C$ and all row powers are positive, the first-order perturbation is
+\begin{multline}
+ \Delta\Gamma_{ij}\approx\frac{\Delta C_{ij}}{\sqrt{C_{ii}C_{jj}}}
+ -\frac{\Gamma_{ij}}2
+ \left(\frac{\Delta C_{ii}}{C_{ii}}+\frac{\Delta C_{jj}}{C_{jj}}\right).
+\end{multline}
+For $|\Delta C_{ij}|\le\alpha\sqrt{C_{ii}C_{jj}}$ and small $\alpha$, exact normalization
+would give $|\Delta\Gamma_{ij}|\lesssim2\alpha$, since $|\Gamma_{ij}|\le1$; the
+implemented FP32 normalization adds rounding. The spectral perturbation in
+Eq.~\eqref{eq:residual_angle} is that of coherence, with
+$\|E\|_2\le N\max_{ij}|E_{ij}|$. Zero-power rows are set to zero by the implementation;
+their phases are not physically defined. Positive-power normalized cases are included
+in the reference tests.
+
+\subsection{Validation evidence and its limits}
+The original suite passes 626 host checks and 305 device checks on each of MI325X and
+MI355X, using a long-double cyclic-Jacobi reference. Cases include exponential
+decorrelation, rank-deficient windows ($W<N$), prescribed positive spectra, 40~dB
+row-power spreads and $N=24$ padded to 32. The updated MI300X suite passes 341 device
+checks, including 36 additional guard checks; its dedicated host guard suite passes
+28 checks. These cover the structured failure and restart, multiple problem slots,
+indefinite spectra and agreement with unguarded outputs when no restart is needed.
+They are empirical checks at specified tolerances, not proofs for arbitrary gaps.
+
+The new synthetic and real-data experiments compare the timed FP16x3 output and
+dolphin directly against the same complex128-formed coherence and
+\texttt{numpy.linalg.eigh}, on the same 4{,}096 interior draws
+(\S\ref{sec:lowcoh}, \S\ref{sec:real}). Their errors measure numerical approximation
+of the sample EVD, not statistical phase estimation error or downstream displacement
+accuracy. Sampled phase agreement also does not certify every timed pixel.

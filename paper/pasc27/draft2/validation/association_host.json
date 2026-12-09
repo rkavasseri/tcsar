@@ -1,0 +1,1 @@
+{"case":"fixed_start_coherence","backend":"host","N":16,"B":4,"expected_leading_lambda":1.46875,"returned_lambda":0.96875017881393433,"converged":true,"iterations":2,"leading_overlap":7.3132969036740561e-08,"residual_norm":1.8222822282674454e-07,"start_projection_max":1.9977362579022379e-07,"diagonal_max_error":0}

@@ -1,0 +1,18 @@
+\begin{table*}[t]
+\centering
+\caption{Compiler resources and measured time relative to register Jacobi with FP32 HERK. Resource ranges cover all $N=16,32,48,64$ on both AMD GPUs. Scratch is bytes per lane; waves are register-resource limits per SIMD, before LDS and other constraints. Time is geometric mean [range] over both coherence levels and all sizes. Tournament Jacobi adds 640 LDS bytes per block.}
+\label{tab:registers}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrcc}
+\toprule
+variant & VGPR/AGPR & scratch B & waves & MI325X & MI355X \\
+\midrule
+register Jacobi, wave target (FP32 HERK) & 198/0 & 176 & 2 & 1 & 1 \\
+\quad + FP16x3 HERK on matrix cores & 198/0 & 176 & 2 & 0.92 [0.86--0.97] & 0.94 [0.88--0.97] \\
+register Jacobi, no wave target & 248/13--16 & 16 & 1 & 1.18 [0.94--1.45] & 1.76 [1.62--1.84] \\
+LDS Jacobi + $2\times2$ HERK tiles & 120/0 & 48--64 & 4 & 1.89 [1.60--2.22] & 1.32 [1.11--1.60] \\
+parallel (tournament) Jacobi & 120/0 & 112 & 4 & 1.87 [1.39--2.72] & 1.09 [0.98--1.31] \\
+\bottomrule
+\end{tabular}
+\end{table*}

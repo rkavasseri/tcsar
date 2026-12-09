@@ -1,0 +1,82 @@
+% PASC27 full paper (ACM sigconf, 10 pages excl. references; +1 page at revision).
+% Deadline: 12 Dec 2026 AoE. Primary domain: Computational Methods and Applied
+% Mathematics; secondary: Climate, Weather, and Earth Sciences.
+% Draft 2: independent revision; build with ./build.sh in this directory.
+% Tables are generated: python3 figures/make_tables.py  (writes generated/*.tex)
+\documentclass[sigconf,pbalance=true]{acmart}
+% PASC27 review is not double-blind: the submission carries author names and may link the
+% repository directly.
+
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{siunitx}
+\usepackage{xspace}
+\usepackage{tikz}
+\usetikzlibrary{positioning,fit,backgrounds,calc}
+% Let long URLs (bibliography) break after any lowercase letter or digit, as well as / - . _
+\makeatletter\g@addto@macro{\UrlBreaks}{\do\a\do\b\do\c\do\d\do\e\do\f\do\g\do\h\do\i\do\j\do\k\do\l\do\m\do\n\do\o\do\p\do\q\do\r\do\s\do\t\do\u\do\v\do\w\do\x\do\y\do\z\do\0\do\1\do\2\do\3\do\4\do\5\do\6\do\7\do\8\do\9}\makeatother
+\Urlmuskip=0mu plus 1mu                   % let URLs absorb line stretch instead of word gaps
+\setlength{\emergencystretch}{3em}        % avoid lines running into the margin
+\newcommand{\tceig}{\texttt{tceig}\xspace}
+
+\setcopyright{rightsretained} % placeholder; set from the ACM rights form
+\acmConference[PASC '27]{Platform for Advanced Scientific Computing Conference}{June 28--30, 2027}{Lugano, Switzerland}
+\acmYear{2027}
+
+\begin{document}
+
+% Title: <= 20 words (portal limit).
+\title{Fused Matrix-Core Phase Linking on AMD Instinct GPUs}
+
+\author{Rajesh Kavasseri}
+\orcid{0000-0002-4444-8136}
+\affiliation{%
+  \institution{South Dakota State University}
+  \city{Brookings}
+  \state{South Dakota}
+  \country{USA}}
+% \email{...}  % optional; add if you want a contact address printed (the portal collects contact details)
+
+\input{sections/abstract}
+
+\begin{CCSXML}
+<ccs2012>
+<concept><concept_id>10010147.10010169.10010170.10010174</concept_id>
+<concept_desc>Computing methodologies~Massively parallel algorithms</concept_desc>
+<concept_significance>500</concept_significance></concept>
+<concept><concept_id>10002950.10003714.10003715.10003719</concept_id>
+<concept_desc>Mathematics of computing~Computations on matrices</concept_desc>
+<concept_significance>500</concept_significance></concept>
+<concept><concept_id>10010405.10010432.10010437</concept_id>
+<concept_desc>Applied computing~Earth and atmospheric sciences</concept_desc>
+<concept_significance>300</concept_significance></concept>
+</ccs2012>
+\end{CCSXML}
+\ccsdesc[500]{Computing methodologies~Massively parallel algorithms}
+\ccsdesc[500]{Mathematics of computing~Computations on matrices}
+\ccsdesc[300]{Applied computing~Earth and atmospheric sciences}
+
+\keywords{batched eigensolver, Hermitian, InSAR, phase linking, matrix cores, mixed precision, GPU, AMD Instinct}
+
+\maketitle
+
+\input{sections/introduction}
+\input{sections/background}
+\input{sections/design}
+\input{sections/accuracy}
+\input{sections/evaluation}
+\input{sections/related}
+\input{sections/discussion}
+\input{sections/conclusion}
+
+\begin{acks}
+Contains modified Copernicus Sentinel-1 data (2024--2025), processed by the European Space Agency (ESA); OPERA CSLC-S1
+products were produced by the NASA/JPL OPERA project and retrieved from the Alaska Satellite
+Facility Distributed Active Archive Center (DAAC). AMD GPU time was provided through the AMD Developer Cloud. % TODO(author): adjust if paid personally; add funding if any
+NVIDIA T4 tests used Google Colab.
+\end{acks}
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{refs}
+
+\end{document}

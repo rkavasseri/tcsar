@@ -1,0 +1,91 @@
+\section{Design}
+\label{sec:design}
+\begin{figure*}[t]
+\centering
+\input{figures/fig_dataflow}
+\Description{One GPU block first scans the window for row maxima and then reads it again
+to stage scaled split-precision operands. Matrix-core covariance formation and coherence
+normalization feed a four-vector subspace iteration, CholQR2, and register Jacobi
+Rayleigh--Ritz extraction. A floating-point residual monitor controls iteration; an optional leading-eigenvalue guard can restart a problem. The
+intermediate matrices remain on chip; phasors and status are written to global memory.}
+\caption{One block per pixel, with a range pass followed by an operand-staging pass.
+Covariance $C$ and coherence $\widehat\Gamma$ remain in LDS. Rayleigh--Ritz Jacobi uses
+registers. The FP32 residual monitor can be followed by an optional norm/factorization guard;
+its margin and finite-precision limits are described in \S\ref{sec:accuracy}.}
+\label{fig:dataflow}
+\end{figure*}
+
+\subsection{Block organization and data movement}
+One block solves one pixel's problem in the benchmarks. The interface also permits $P$ packed
+problems per block; block-wide barriers then couple their schedules. Barrier-separated
+phases execute on HIP and CUDA, or serially over emulated threads on the host. Host
+emulation exercises the same phase logic and 16-bit operand conversion, but uses a
+different accumulation model from the hardware matrix units.
+
+The FP32 vector path stages window samples through LDS and assigns a $4\times4$ upper
+triangle tile to each thread. The FP16x3 path first reads all samples to determine each
+row's largest absolute real or imaginary component. A power-of-two scaling places that
+maximum in $[1/2,1)$ within the supported finite range. A second read stages 16-sample
+chunks, split into high and low real and imaginary parts, in a shared [sample][date]
+layout used for both matrix operands. Temporary staging aliases LDS that is not live
+during formation. This avoids materializing a batch of window matrices in global memory;
+it does not eliminate the range-pass reads or all register scratch traffic.
+
+The covariance $C=ZZ^H/W$ uses upper-triangle $16\times16$ tiles. Each 16-sample step
+requires 12 real matrix multiply-accumulate (MMA) operations per tile: three products for each of
+$Z_rZ_r^T$, $Z_iZ_i^T$, $Z_iZ_r^T$ and $Z_rZ_i^T$. Their sums and differences give the
+real and imaginary parts. Accumulation is FP32; row scaling is reversed on output,
+then the covariance is normalized in place to $\widehat\Gamma$. Power-of-two scaling
+itself is exact when it causes no overflow or underflow; conversion, accumulation,
+division and coherence normalization still round.
+
+\subsection{Partial eigensolve}
+For the evaluated $K=1$, the basis has $B=K+3=4$ columns. Its initial values are a fixed
+deterministic pseudo-random basis, identical across pixels. Each iteration applies
+$Y\leftarrow\widehat\Gamma V$ and orthonormalizes with CholQR2
+\cite{fukaya2014cholqr2}. Columns are pre-scaled; a collapsed column is refilled with
+a deterministic pseudo-random vector depending on the iteration. This supports the
+tested rank-deficient windows, without guaranteeing a correct leading pair for all inputs.
+Every second iteration, cyclic Jacobi diagonalizes the projected $4\times4$ matrix
+$H=V^HY$. This small solve is held in registers.
+
+\paragraph{Per-pixel procedure.}
+\begin{enumerate}
+\item Scan the window for row ranges; reread scaled FP16x3 chunks and accumulate $C$.
+\item Normalize $C$ to $\widehat\Gamma$ in LDS; initialize and orthonormalize $V$.
+\item Form $Y=\widehat\Gamma V$. On alternate iterations, apply CholQR2 and repeat.
+\item Form $H=V^HY$, solve $HU=U\widehat\Lambda$, and form Ritz vectors $Z=VU$.
+\item Monitor the residual using $YU-Z\widehat\Lambda$ in FP32. Accept when the monitored
+      norm is at most $\tau|\widehat\lambda_1|$; otherwise orthonormalize $YU$ and repeat.
+\item If enabled, screen the accepted Ritz value with a norm bound, then a shifted
+      factorization if needed; restart with a new deterministic basis on failure.
+\item Write date-zero-referenced unit phasors, the Ritz value and iteration/guard status.
+\end{enumerate}
+Here $\tau=16u\{4,6,8\}$ for $N\le16$, $N\le36$ and $N\le64$, respectively, with
+$u=2^{-24}$. The matched experiment multiplies this default tolerance by a tested
+factor. A cap of 200 iterations or exhausted guard restarts returns an explicit
+non-convergence flag. The guard is off by default and permits at most two restarts. With
+one problem per block, blocks terminate independently. The residual criterion and the
+independent block schedule are distinct features.
+
+\subsection{Registers, LDS and serial work}
+\label{sec:registers}
+The default register Jacobi configuration requests a minimum-wave target through
+\texttt{amdgpu\_waves\_per\_eu(4)}. This compiler hint affects allocation; it is not a
+guarantee of four resident waves. The original, unguarded measured build uses 198 VGPRs and 176 scratch
+bytes per lane. Table~\ref{tab:registers} includes AGPR allocation and resource ranges
+over all tested sizes. At $N=16,32,48,64$, the default FP16x3 LDS allocations are
+8{,}864, 21{,}344, 28{,}704 and 46{,}304 bytes, respectively. On MI325X, LDS alone limits
+these configurations to 1--1.75 waves per SIMD; on MI355X it allows 2.5--4.5, before
+register and other limits. We did not measure achieved occupancy.
+
+Moving Jacobi into LDS while changing the HERK tile to $2\times2$, or using parallel
+tournament Jacobi, lowers VGPR allocation to 120 but increases elapsed time geometrically
+(Table~\ref{tab:registers}). Tournament Jacobi uses 640 additional LDS bytes per block.
+These variants change more than one resource, so they are not controlled experiments on
+occupancy alone. Removing the minimum-wave target increases VGPR/AGPR allocation and
+slows the kernel by 1.18$\times$ on MI325X and 1.76$\times$ on MI355X geometrically.
+Replacing vector HERK with FP16x3 reduces time by 8\% and 6\%, respectively, while
+retaining the same reported register and LDS allocation. These observations motivate
+keeping implementation variants selectable; they do not isolate a universal bottleneck.
+\input{generated/table_registers}

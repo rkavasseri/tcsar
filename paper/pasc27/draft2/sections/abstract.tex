@@ -1,0 +1,23 @@
+% Portal abstract: <= 250 words.
+\begin{abstract}
+Phase linking estimates a consistent phase history from a stack of synthetic aperture
+radar acquisitions. Its eigenvector-based estimator forms a small complex coherence
+matrix from each pixel's neighborhood and extracts its leading eigenvector, repeated
+over millions of pixels. We present \tceig, a fused graphics processing unit (GPU)
+kernel that forms and normalizes covariance in on-chip memory, then applies four-vector
+subspace iteration with register-resident Rayleigh--Ritz Jacobi. Each pixel terminates
+independently. Three half-precision products approximate each real covariance product
+on AMD matrix cores, with measured formation accuracy comparable to single precision.
+An optional leading-eigenvalue guard combines a quadratic-cost norm screen, shifted
+factorization and deterministic restarts; its numerical margin does not certify
+leading-vector accuracy for arbitrarily small gaps. On AMD Instinct MI325X and MI355X,
+the kernel is 1.06--10.6$\times$ faster than the tested MAGMA Jacobi pipeline where it
+completes; matrix-core formation reduces fused-kernel time by 6--8\% geometrically.
+A separate MI300X experiment compares \tceig and dolphin/JAX on identical inputs
+against a common complex128 reference. Across tested 99th-percentile phase-error budgets,
+the guarded kernel is 1.6--3.4$\times$ faster at low coherence and 1.3--3.6$\times$ faster
+on one real Sentinel-1 stack; dolphin is faster at moderate coherence. At a
+$10^{-3}$-rad budget, real-stack gains are 1.58--2.59$\times$ for 16--64 acquisitions.
+The results establish a workload-dependent advantage for fixed-window eigenvector
+phase linking, with explicit convergence and measurement limits.
+\end{abstract}

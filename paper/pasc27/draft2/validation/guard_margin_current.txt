@@ -1,0 +1,2 @@
+alpha=0.5 expected_largest=1.46875 returned=1.468750238 converged=1 certified=1 restarts=1 iters=34 leading_overlap=1 residual=2.83e-06
+alpha=0.0005 expected_largest=1.00046875 returned=0.9999690056 converged=1 certified=1 restarts=0 iters=2 leading_overlap=3.31e-08 residual=2.56e-07

@@ -1,0 +1,16 @@
+\begin{table*}[t]
+\centering
+\caption{Long Beach real stack on MI300X VF at default residual settings: guarded FP16x3 \tceig ($T$, tolerance multiplier one) and dolphin ($D$, tolerance $10^{-5}$, cap 50). Errors are radians against the same complex128 reference on 4{,}096 interior draws; each draw uses the maximum date-zero-referenced phase error across dates. $n_{>0.1}$ counts sampled draws, not all pixels. Ratios compare these defaults, which have different achieved errors; Table~\ref{tab:matched} applies a common budget.}
+\label{tab:real}
+\small
+\begin{tabular}{rrrrrrr}
+\toprule
+$N$ & $T:\delta\phi_{99}$ & $D:\delta\phi_{99}$ & $D:\max\delta\phi$ & $T:n_{>0.1}$ & $D:n_{>0.1}$ & time ratio $D/T$ \\
+\midrule
+16 & $3.6\times10^{-5}$ & $4.7\times10^{-3}$ & 2.92 & 0 & 10 & 1.16 \\
+32 & $9.5\times10^{-5}$ & $2.4\times10^{-2}$ & 2.40 & 0 & 16 & 1.37 \\
+48 & $1.8\times10^{-4}$ & $7.0\times10^{-2}$ & 3.05 & 0 & 34 & 1.47 \\
+64 & $2.2\times10^{-4}$ & $4.5\times10^{-2}$ & 3.06 & 0 & 27 & 1.20 \\
+\bottomrule
+\end{tabular}
+\end{table*}
