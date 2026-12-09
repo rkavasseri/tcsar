@@ -1,0 +1,1665 @@
+/root/tcsar/tceig/bench/profile_phases.cu:31:5: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   31 |     RT(Malloc)(&st, h.size() * 8); RT(Malloc)(&ph, P * N * 8); RT(Malloc)(&it, P * 4); RT(Malloc)(&lam, P * 4);
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:547:1: note: expanded from here
+  547 | hipMalloc
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:31:36: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   31 |     RT(Malloc)(&st, h.size() * 8); RT(Malloc)(&ph, P * N * 8); RT(Malloc)(&it, P * 4); RT(Malloc)(&lam, P * 4);
+      |                                    ^~~~~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:548:1: note: expanded from here
+  548 | hipMalloc
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:31:64: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   31 |     RT(Malloc)(&st, h.size() * 8); RT(Malloc)(&ph, P * N * 8); RT(Malloc)(&it, P * 4); RT(Malloc)(&lam, P * 4);
+      |                                                                ^~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:549:1: note: expanded from here
+  549 | hipMalloc
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:31:88: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   31 |     RT(Malloc)(&st, h.size() * 8); RT(Malloc)(&ph, P * N * 8); RT(Malloc)(&it, P * 4); RT(Malloc)(&lam, P * 4);
+      |                                                                                        ^~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:550:1: note: expanded from here
+  550 | hipMalloc
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:32:5: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   32 |     RT(Memcpy)(st, h.data(), h.size() * 8, RT(MemcpyHostToDevice));
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:551:1: note: expanded from here
+  551 | hipMemcpy
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:34:5: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   34 |     RT(MemcpyToSymbol)(SYM(tceig::prof_cycles), z, sizeof z);
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:553:1: note: expanded from here
+  553 | hipMemcpyToSymbol
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:36:23: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   36 |     RT(Event_t) a, b; RT(EventCreate)(&a); RT(EventCreate)(&b);
+      |                       ^~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:558:1: note: expanded from here
+  558 | hipEventCreate
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:36:44: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   36 |     RT(Event_t) a, b; RT(EventCreate)(&a); RT(EventCreate)(&b);
+      |                                            ^~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:559:1: note: expanded from here
+  559 | hipEventCreate
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:37:5: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   37 |     RT(EventRecord)(a);
+      |     ^~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:560:1: note: expanded from here
+  560 | hipEventRecord
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:39:5: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   39 |     RT(EventRecord)(b); RT(EventSynchronize)(b);
+      |     ^~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:561:1: note: expanded from here
+  561 | hipEventRecord
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:39:25: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   39 |     RT(EventRecord)(b); RT(EventSynchronize)(b);
+      |                         ^~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:562:1: note: expanded from here
+  562 | hipEventSynchronize
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:40:15: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   40 |     float ms; RT(EventElapsedTime)(&ms, a, b);
+      |               ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:563:1: note: expanded from here
+  563 | hipEventElapsedTime
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:41:5: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   41 |     RT(MemcpyFromSymbol)(z, SYM(tceig::prof_cycles), sizeof z);
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:564:1: note: expanded from here
+  564 | hipMemcpyFromSymbol
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:42:29: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   42 |     std::vector<int> iv(P); RT(Memcpy)(iv.data(), it, P * 4, RT(MemcpyDeviceToHost));
+      |                             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:565:1: note: expanded from here
+  565 | hipMemcpy
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:31:5: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   31 |     RT(Malloc)(&st, h.size() * 8); RT(Malloc)(&ph, P * N * 8); RT(Malloc)(&it, P * 4); RT(Malloc)(&lam, P * 4);
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:547:1: note: expanded from here
+  547 | hipMalloc
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:52:5: note: in instantiation of function template specialization 'run<16U, tceig::FP32>' requested here
+   52 |     run<16>(7, 7, 0.8, 0.2, 6); run<32>(9, 9, 0.8, 0.2, 6); run<64>(11, 15, 0.8, 0.2, 6); run<64>(11, 15, 0.5, 0.0, 2);
+      |     ^
+/root/tcsar/tceig/bench/profile_phases.cu:31:36: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   31 |     RT(Malloc)(&st, h.size() * 8); RT(Malloc)(&ph, P * N * 8); RT(Malloc)(&it, P * 4); RT(Malloc)(&lam, P * 4);
+      |                                    ^~~~~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:548:1: note: expanded from here
+  548 | hipMalloc
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:31:64: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   31 |     RT(Malloc)(&st, h.size() * 8); RT(Malloc)(&ph, P * N * 8); RT(Malloc)(&it, P * 4); RT(Malloc)(&lam, P * 4);
+      |                                                                ^~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:549:1: note: expanded from here
+  549 | hipMalloc
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:31:88: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   31 |     RT(Malloc)(&st, h.size() * 8); RT(Malloc)(&ph, P * N * 8); RT(Malloc)(&it, P * 4); RT(Malloc)(&lam, P * 4);
+      |                                                                                        ^~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:550:1: note: expanded from here
+  550 | hipMalloc
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:32:5: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   32 |     RT(Memcpy)(st, h.data(), h.size() * 8, RT(MemcpyHostToDevice));
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:551:1: note: expanded from here
+  551 | hipMemcpy
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:34:5: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   34 |     RT(MemcpyToSymbol)(SYM(tceig::prof_cycles), z, sizeof z);
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:553:1: note: expanded from here
+  553 | hipMemcpyToSymbol
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:36:23: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   36 |     RT(Event_t) a, b; RT(EventCreate)(&a); RT(EventCreate)(&b);
+      |                       ^~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:558:1: note: expanded from here
+  558 | hipEventCreate
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:36:44: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   36 |     RT(Event_t) a, b; RT(EventCreate)(&a); RT(EventCreate)(&b);
+      |                                            ^~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:559:1: note: expanded from here
+  559 | hipEventCreate
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:37:5: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   37 |     RT(EventRecord)(a);
+      |     ^~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:560:1: note: expanded from here
+  560 | hipEventRecord
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:39:5: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   39 |     RT(EventRecord)(b); RT(EventSynchronize)(b);
+      |     ^~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:561:1: note: expanded from here
+  561 | hipEventRecord
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:39:25: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   39 |     RT(EventRecord)(b); RT(EventSynchronize)(b);
+      |                         ^~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:562:1: note: expanded from here
+  562 | hipEventSynchronize
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:40:15: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   40 |     float ms; RT(EventElapsedTime)(&ms, a, b);
+      |               ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:563:1: note: expanded from here
+  563 | hipEventElapsedTime
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:41:5: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   41 |     RT(MemcpyFromSymbol)(z, SYM(tceig::prof_cycles), sizeof z);
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:564:1: note: expanded from here
+  564 | hipMemcpyFromSymbol
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:42:29: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   42 |     std::vector<int> iv(P); RT(Memcpy)(iv.data(), it, P * 4, RT(MemcpyDeviceToHost));
+      |                             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:565:1: note: expanded from here
+  565 | hipMemcpy
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:31:5: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   31 |     RT(Malloc)(&st, h.size() * 8); RT(Malloc)(&ph, P * N * 8); RT(Malloc)(&it, P * 4); RT(Malloc)(&lam, P * 4);
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:547:1: note: expanded from here
+  547 | hipMalloc
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:52:33: note: in instantiation of function template specialization 'run<32U, tceig::FP32>' requested here
+   52 |     run<16>(7, 7, 0.8, 0.2, 6); run<32>(9, 9, 0.8, 0.2, 6); run<64>(11, 15, 0.8, 0.2, 6); run<64>(11, 15, 0.5, 0.0, 2);
+      |                                 ^
+/root/tcsar/tceig/bench/profile_phases.cu:31:36: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   31 |     RT(Malloc)(&st, h.size() * 8); RT(Malloc)(&ph, P * N * 8); RT(Malloc)(&it, P * 4); RT(Malloc)(&lam, P * 4);
+      |                                    ^~~~~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:548:1: note: expanded from here
+  548 | hipMalloc
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:31:64: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   31 |     RT(Malloc)(&st, h.size() * 8); RT(Malloc)(&ph, P * N * 8); RT(Malloc)(&it, P * 4); RT(Malloc)(&lam, P * 4);
+      |                                                                ^~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:549:1: note: expanded from here
+  549 | hipMalloc
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:31:88: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   31 |     RT(Malloc)(&st, h.size() * 8); RT(Malloc)(&ph, P * N * 8); RT(Malloc)(&it, P * 4); RT(Malloc)(&lam, P * 4);
+      |                                                                                        ^~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:550:1: note: expanded from here
+  550 | hipMalloc
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:32:5: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   32 |     RT(Memcpy)(st, h.data(), h.size() * 8, RT(MemcpyHostToDevice));
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:551:1: note: expanded from here
+  551 | hipMemcpy
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:34:5: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   34 |     RT(MemcpyToSymbol)(SYM(tceig::prof_cycles), z, sizeof z);
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:553:1: note: expanded from here
+  553 | hipMemcpyToSymbol
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:36:23: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   36 |     RT(Event_t) a, b; RT(EventCreate)(&a); RT(EventCreate)(&b);
+      |                       ^~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:558:1: note: expanded from here
+  558 | hipEventCreate
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:36:44: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   36 |     RT(Event_t) a, b; RT(EventCreate)(&a); RT(EventCreate)(&b);
+      |                                            ^~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:559:1: note: expanded from here
+  559 | hipEventCreate
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:37:5: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   37 |     RT(EventRecord)(a);
+      |     ^~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:560:1: note: expanded from here
+  560 | hipEventRecord
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:39:5: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   39 |     RT(EventRecord)(b); RT(EventSynchronize)(b);
+      |     ^~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:561:1: note: expanded from here
+  561 | hipEventRecord
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:39:25: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   39 |     RT(EventRecord)(b); RT(EventSynchronize)(b);
+      |                         ^~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:562:1: note: expanded from here
+  562 | hipEventSynchronize
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:40:15: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   40 |     float ms; RT(EventElapsedTime)(&ms, a, b);
+      |               ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:563:1: note: expanded from here
+  563 | hipEventElapsedTime
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:41:5: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   41 |     RT(MemcpyFromSymbol)(z, SYM(tceig::prof_cycles), sizeof z);
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:564:1: note: expanded from here
+  564 | hipMemcpyFromSymbol
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:42:29: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   42 |     std::vector<int> iv(P); RT(Memcpy)(iv.data(), it, P * 4, RT(MemcpyDeviceToHost));
+      |                             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:565:1: note: expanded from here
+  565 | hipMemcpy
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:31:5: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   31 |     RT(Malloc)(&st, h.size() * 8); RT(Malloc)(&ph, P * N * 8); RT(Malloc)(&it, P * 4); RT(Malloc)(&lam, P * 4);
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:547:1: note: expanded from here
+  547 | hipMalloc
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:52:61: note: in instantiation of function template specialization 'run<64U, tceig::FP32>' requested here
+   52 |     run<16>(7, 7, 0.8, 0.2, 6); run<32>(9, 9, 0.8, 0.2, 6); run<64>(11, 15, 0.8, 0.2, 6); run<64>(11, 15, 0.5, 0.0, 2);
+      |                                                             ^
+/root/tcsar/tceig/bench/profile_phases.cu:31:36: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   31 |     RT(Malloc)(&st, h.size() * 8); RT(Malloc)(&ph, P * N * 8); RT(Malloc)(&it, P * 4); RT(Malloc)(&lam, P * 4);
+      |                                    ^~~~~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:548:1: note: expanded from here
+  548 | hipMalloc
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:31:64: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   31 |     RT(Malloc)(&st, h.size() * 8); RT(Malloc)(&ph, P * N * 8); RT(Malloc)(&it, P * 4); RT(Malloc)(&lam, P * 4);
+      |                                                                ^~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:549:1: note: expanded from here
+  549 | hipMalloc
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:31:88: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   31 |     RT(Malloc)(&st, h.size() * 8); RT(Malloc)(&ph, P * N * 8); RT(Malloc)(&it, P * 4); RT(Malloc)(&lam, P * 4);
+      |                                                                                        ^~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:550:1: note: expanded from here
+  550 | hipMalloc
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:32:5: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   32 |     RT(Memcpy)(st, h.data(), h.size() * 8, RT(MemcpyHostToDevice));
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:551:1: note: expanded from here
+  551 | hipMemcpy
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:34:5: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   34 |     RT(MemcpyToSymbol)(SYM(tceig::prof_cycles), z, sizeof z);
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:553:1: note: expanded from here
+  553 | hipMemcpyToSymbol
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:36:23: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   36 |     RT(Event_t) a, b; RT(EventCreate)(&a); RT(EventCreate)(&b);
+      |                       ^~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:558:1: note: expanded from here
+  558 | hipEventCreate
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:36:44: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   36 |     RT(Event_t) a, b; RT(EventCreate)(&a); RT(EventCreate)(&b);
+      |                                            ^~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:559:1: note: expanded from here
+  559 | hipEventCreate
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:37:5: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   37 |     RT(EventRecord)(a);
+      |     ^~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:560:1: note: expanded from here
+  560 | hipEventRecord
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:39:5: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   39 |     RT(EventRecord)(b); RT(EventSynchronize)(b);
+      |     ^~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:561:1: note: expanded from here
+  561 | hipEventRecord
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:39:25: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   39 |     RT(EventRecord)(b); RT(EventSynchronize)(b);
+      |                         ^~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:562:1: note: expanded from here
+  562 | hipEventSynchronize
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:40:15: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   40 |     float ms; RT(EventElapsedTime)(&ms, a, b);
+      |               ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:563:1: note: expanded from here
+  563 | hipEventElapsedTime
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:41:5: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   41 |     RT(MemcpyFromSymbol)(z, SYM(tceig::prof_cycles), sizeof z);
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:564:1: note: expanded from here
+  564 | hipMemcpyFromSymbol
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:42:29: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   42 |     std::vector<int> iv(P); RT(Memcpy)(iv.data(), it, P * 4, RT(MemcpyDeviceToHost));
+      |                             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:565:1: note: expanded from here
+  565 | hipMemcpy
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:31:5: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   31 |     RT(Malloc)(&st, h.size() * 8); RT(Malloc)(&ph, P * N * 8); RT(Malloc)(&it, P * 4); RT(Malloc)(&lam, P * 4);
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:547:1: note: expanded from here
+  547 | hipMalloc
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:54:5: note: in instantiation of function template specialization 'run<16U, tceig::FP16x3>' requested here
+   54 |     run<16, tceig::FP16x3>(7, 7, 0.8, 0.2, 6); run<64, tceig::FP16x3>(11, 15, 0.8, 0.2, 6);
+      |     ^
+/root/tcsar/tceig/bench/profile_phases.cu:31:36: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   31 |     RT(Malloc)(&st, h.size() * 8); RT(Malloc)(&ph, P * N * 8); RT(Malloc)(&it, P * 4); RT(Malloc)(&lam, P * 4);
+      |                                    ^~~~~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:548:1: note: expanded from here
+  548 | hipMalloc
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:31:64: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   31 |     RT(Malloc)(&st, h.size() * 8); RT(Malloc)(&ph, P * N * 8); RT(Malloc)(&it, P * 4); RT(Malloc)(&lam, P * 4);
+      |                                                                ^~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:549:1: note: expanded from here
+  549 | hipMalloc
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:31:88: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   31 |     RT(Malloc)(&st, h.size() * 8); RT(Malloc)(&ph, P * N * 8); RT(Malloc)(&it, P * 4); RT(Malloc)(&lam, P * 4);
+      |                                                                                        ^~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:550:1: note: expanded from here
+  550 | hipMalloc
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:32:5: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   32 |     RT(Memcpy)(st, h.data(), h.size() * 8, RT(MemcpyHostToDevice));
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:551:1: note: expanded from here
+  551 | hipMemcpy
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:34:5: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   34 |     RT(MemcpyToSymbol)(SYM(tceig::prof_cycles), z, sizeof z);
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:553:1: note: expanded from here
+  553 | hipMemcpyToSymbol
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:36:23: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   36 |     RT(Event_t) a, b; RT(EventCreate)(&a); RT(EventCreate)(&b);
+      |                       ^~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:558:1: note: expanded from here
+  558 | hipEventCreate
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:36:44: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   36 |     RT(Event_t) a, b; RT(EventCreate)(&a); RT(EventCreate)(&b);
+      |                                            ^~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:559:1: note: expanded from here
+  559 | hipEventCreate
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:37:5: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   37 |     RT(EventRecord)(a);
+      |     ^~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:560:1: note: expanded from here
+  560 | hipEventRecord
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:39:5: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   39 |     RT(EventRecord)(b); RT(EventSynchronize)(b);
+      |     ^~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:561:1: note: expanded from here
+  561 | hipEventRecord
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:39:25: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   39 |     RT(EventRecord)(b); RT(EventSynchronize)(b);
+      |                         ^~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:562:1: note: expanded from here
+  562 | hipEventSynchronize
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:40:15: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   40 |     float ms; RT(EventElapsedTime)(&ms, a, b);
+      |               ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:563:1: note: expanded from here
+  563 | hipEventElapsedTime
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:41:5: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   41 |     RT(MemcpyFromSymbol)(z, SYM(tceig::prof_cycles), sizeof z);
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:564:1: note: expanded from here
+  564 | hipMemcpyFromSymbol
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:42:29: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   42 |     std::vector<int> iv(P); RT(Memcpy)(iv.data(), it, P * 4, RT(MemcpyDeviceToHost));
+      |                             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:565:1: note: expanded from here
+  565 | hipMemcpy
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:31:5: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   31 |     RT(Malloc)(&st, h.size() * 8); RT(Malloc)(&ph, P * N * 8); RT(Malloc)(&it, P * 4); RT(Malloc)(&lam, P * 4);
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:547:1: note: expanded from here
+  547 | hipMalloc
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:54:48: note: in instantiation of function template specialization 'run<64U, tceig::FP16x3>' requested here
+   54 |     run<16, tceig::FP16x3>(7, 7, 0.8, 0.2, 6); run<64, tceig::FP16x3>(11, 15, 0.8, 0.2, 6);
+      |                                                ^
+/root/tcsar/tceig/bench/profile_phases.cu:31:36: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   31 |     RT(Malloc)(&st, h.size() * 8); RT(Malloc)(&ph, P * N * 8); RT(Malloc)(&it, P * 4); RT(Malloc)(&lam, P * 4);
+      |                                    ^~~~~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:548:1: note: expanded from here
+  548 | hipMalloc
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:31:64: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   31 |     RT(Malloc)(&st, h.size() * 8); RT(Malloc)(&ph, P * N * 8); RT(Malloc)(&it, P * 4); RT(Malloc)(&lam, P * 4);
+      |                                                                ^~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:549:1: note: expanded from here
+  549 | hipMalloc
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:31:88: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   31 |     RT(Malloc)(&st, h.size() * 8); RT(Malloc)(&ph, P * N * 8); RT(Malloc)(&it, P * 4); RT(Malloc)(&lam, P * 4);
+      |                                                                                        ^~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:550:1: note: expanded from here
+  550 | hipMalloc
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:32:5: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   32 |     RT(Memcpy)(st, h.data(), h.size() * 8, RT(MemcpyHostToDevice));
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:551:1: note: expanded from here
+  551 | hipMemcpy
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:34:5: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   34 |     RT(MemcpyToSymbol)(SYM(tceig::prof_cycles), z, sizeof z);
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:553:1: note: expanded from here
+  553 | hipMemcpyToSymbol
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:36:23: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   36 |     RT(Event_t) a, b; RT(EventCreate)(&a); RT(EventCreate)(&b);
+      |                       ^~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:558:1: note: expanded from here
+  558 | hipEventCreate
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:36:44: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   36 |     RT(Event_t) a, b; RT(EventCreate)(&a); RT(EventCreate)(&b);
+      |                                            ^~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:559:1: note: expanded from here
+  559 | hipEventCreate
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:37:5: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   37 |     RT(EventRecord)(a);
+      |     ^~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:560:1: note: expanded from here
+  560 | hipEventRecord
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:39:5: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   39 |     RT(EventRecord)(b); RT(EventSynchronize)(b);
+      |     ^~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:561:1: note: expanded from here
+  561 | hipEventRecord
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:39:25: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   39 |     RT(EventRecord)(b); RT(EventSynchronize)(b);
+      |                         ^~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:562:1: note: expanded from here
+  562 | hipEventSynchronize
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:40:15: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   40 |     float ms; RT(EventElapsedTime)(&ms, a, b);
+      |               ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:563:1: note: expanded from here
+  563 | hipEventElapsedTime
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:41:5: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   41 |     RT(MemcpyFromSymbol)(z, SYM(tceig::prof_cycles), sizeof z);
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:564:1: note: expanded from here
+  564 | hipMemcpyFromSymbol
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:42:29: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   42 |     std::vector<int> iv(P); RT(Memcpy)(iv.data(), it, P * 4, RT(MemcpyDeviceToHost));
+      |                             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:565:1: note: expanded from here
+  565 | hipMemcpy
+      | ^
+In file included from /root/tcsar/tceig/bench/profile_phases.cu:9:
+/root/tcsar/tceig/include/tceig/kernels.h:75:1: remark: Function Name: _ZN5tceig13matrix_kernelINS_5BlockIJNS_4SizeILj16EEENS_7VectorsILj1EEENS_8HerkPrecINS_4FP32EEEEEEEEvPKN6tccore7complexIfEEmPSC_PfPi [-Rpass-analysis=kernel-resource-usage]
+   75 |               int* __restrict__ iters) {
+      | ^
+/root/tcsar/tceig/include/tceig/kernels.h:75:1: remark:     TotalSGPRs: 102 [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/tceig/include/tceig/kernels.h:75:1: remark:     VGPRs: 126 [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/tceig/include/tceig/kernels.h:75:1: remark:     AGPRs: 0 [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/tceig/include/tceig/kernels.h:75:1: remark:     ScratchSize [bytes/lane]: 376 [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/tceig/include/tceig/kernels.h:75:1: remark:     Dynamic Stack: False [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/tceig/include/tceig/kernels.h:75:1: remark:     Occupancy [waves/SIMD]: 4 [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/tceig/include/tceig/kernels.h:75:1: remark:     SGPRs Spill: 0 [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/tceig/include/tceig/kernels.h:75:1: remark:     VGPRs Spill: 0 [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/tceig/include/tceig/kernels.h:75:1: remark:     LDS Size [bytes/block]: 0 [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/tceig/include/tceig/kernels.h:44:1: remark: Function Name: _ZN5tceig17phase_link_kernelINS_5BlockIJNS_4SizeILj16EEENS_7VectorsILj1EEENS_8HerkPrecINS_4FP32EEEEEEEEvPKN6tccore7complexIfEENS_5imageEjjimmPSC_PfPijf [-Rpass-analysis=kernel-resource-usage]
+   44 |                   int* __restrict__ iters, unsigned max_iter = 200, float tol = 0.0f) {
+      | ^
+/root/tcsar/tceig/include/tceig/kernels.h:44:1: remark:     TotalSGPRs: 102 [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/tceig/include/tceig/kernels.h:44:1: remark:     VGPRs: 126 [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/tceig/include/tceig/kernels.h:44:1: remark:     AGPRs: 0 [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/tceig/include/tceig/kernels.h:44:1: remark:     ScratchSize [bytes/lane]: 376 [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/tceig/include/tceig/kernels.h:44:1: remark:     Dynamic Stack: False [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/tceig/include/tceig/kernels.h:44:1: remark:     Occupancy [waves/SIMD]: 4 [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/tceig/include/tceig/kernels.h:44:1: remark:     SGPRs Spill: 0 [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/tceig/include/tceig/kernels.h:44:1: remark:     VGPRs Spill: 0 [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/tceig/include/tceig/kernels.h:44:1: remark:     LDS Size [bytes/block]: 0 [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/tceig/include/tceig/kernels.h:75:1: remark: Function Name: _ZN5tceig13matrix_kernelINS_5BlockIJNS_4SizeILj32EEENS_7VectorsILj1EEENS_8HerkPrecINS_4FP32EEEEEEEEvPKN6tccore7complexIfEEmPSC_PfPi [-Rpass-analysis=kernel-resource-usage]
+   75 |               int* __restrict__ iters) {
+      | ^
+/root/tcsar/tceig/include/tceig/kernels.h:75:1: remark:     TotalSGPRs: 102 [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/tceig/include/tceig/kernels.h:75:1: remark:     VGPRs: 126 [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/tceig/include/tceig/kernels.h:75:1: remark:     AGPRs: 0 [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/tceig/include/tceig/kernels.h:75:1: remark:     ScratchSize [bytes/lane]: 376 [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/tceig/include/tceig/kernels.h:75:1: remark:     Dynamic Stack: False [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/tceig/include/tceig/kernels.h:75:1: remark:     Occupancy [waves/SIMD]: 4 [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/tceig/include/tceig/kernels.h:75:1: remark:     SGPRs Spill: 0 [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/tceig/include/tceig/kernels.h:75:1: remark:     VGPRs Spill: 0 [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/tceig/include/tceig/kernels.h:75:1: remark:     LDS Size [bytes/block]: 0 [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/tceig/include/tceig/kernels.h:44:1: remark: Function Name: _ZN5tceig17phase_link_kernelINS_5BlockIJNS_4SizeILj32EEENS_7VectorsILj1EEENS_8HerkPrecINS_4FP32EEEEEEEEvPKN6tccore7complexIfEENS_5imageEjjimmPSC_PfPijf [-Rpass-analysis=kernel-resource-usage]
+   44 |                   int* __restrict__ iters, unsigned max_iter = 200, float tol = 0.0f) {
+      | ^
+/root/tcsar/tceig/include/tceig/kernels.h:44:1: remark:     TotalSGPRs: 102 [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/tceig/include/tceig/kernels.h:44:1: remark:     VGPRs: 126 [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/tceig/include/tceig/kernels.h:44:1: remark:     AGPRs: 0 [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/tceig/include/tceig/kernels.h:44:1: remark:     ScratchSize [bytes/lane]: 376 [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/tceig/include/tceig/kernels.h:44:1: remark:     Dynamic Stack: False [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/tceig/include/tceig/kernels.h:44:1: remark:     Occupancy [waves/SIMD]: 4 [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/tceig/include/tceig/kernels.h:44:1: remark:     SGPRs Spill: 0 [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/tceig/include/tceig/kernels.h:44:1: remark:     VGPRs Spill: 0 [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/tceig/include/tceig/kernels.h:44:1: remark:     LDS Size [bytes/block]: 0 [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/tceig/include/tceig/kernels.h:75:1: remark: Function Name: _ZN5tceig13matrix_kernelINS_5BlockIJNS_4SizeILj64EEENS_7VectorsILj1EEENS_8HerkPrecINS_4FP32EEEEEEEEvPKN6tccore7complexIfEEmPSC_PfPi [-Rpass-analysis=kernel-resource-usage]
+   75 |               int* __restrict__ iters) {
+      | ^
+/root/tcsar/tceig/include/tceig/kernels.h:75:1: remark:     TotalSGPRs: 102 [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/tceig/include/tceig/kernels.h:75:1: remark:     VGPRs: 126 [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/tceig/include/tceig/kernels.h:75:1: remark:     AGPRs: 0 [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/tceig/include/tceig/kernels.h:75:1: remark:     ScratchSize [bytes/lane]: 376 [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/tceig/include/tceig/kernels.h:75:1: remark:     Dynamic Stack: False [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/tceig/include/tceig/kernels.h:75:1: remark:     Occupancy [waves/SIMD]: 4 [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/tceig/include/tceig/kernels.h:75:1: remark:     SGPRs Spill: 0 [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/tceig/include/tceig/kernels.h:75:1: remark:     VGPRs Spill: 0 [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/tceig/include/tceig/kernels.h:75:1: remark:     LDS Size [bytes/block]: 0 [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/tceig/include/tceig/kernels.h:44:1: remark: Function Name: _ZN5tceig17phase_link_kernelINS_5BlockIJNS_4SizeILj64EEENS_7VectorsILj1EEENS_8HerkPrecINS_4FP32EEEEEEEEvPKN6tccore7complexIfEENS_5imageEjjimmPSC_PfPijf [-Rpass-analysis=kernel-resource-usage]
+   44 |                   int* __restrict__ iters, unsigned max_iter = 200, float tol = 0.0f) {
+      | ^
+/root/tcsar/tceig/include/tceig/kernels.h:44:1: remark:     TotalSGPRs: 102 [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/tceig/include/tceig/kernels.h:44:1: remark:     VGPRs: 126 [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/tceig/include/tceig/kernels.h:44:1: remark:     AGPRs: 0 [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/tceig/include/tceig/kernels.h:44:1: remark:     ScratchSize [bytes/lane]: 376 [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/tceig/include/tceig/kernels.h:44:1: remark:     Dynamic Stack: False [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/tceig/include/tceig/kernels.h:44:1: remark:     Occupancy [waves/SIMD]: 4 [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/tceig/include/tceig/kernels.h:44:1: remark:     SGPRs Spill: 0 [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/tceig/include/tceig/kernels.h:44:1: remark:     VGPRs Spill: 0 [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/tceig/include/tceig/kernels.h:44:1: remark:     LDS Size [bytes/block]: 0 [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/tceig/include/tceig/kernels.h:75:1: remark: Function Name: _ZN5tceig13matrix_kernelINS_5BlockIJNS_4SizeILj16EEENS_7VectorsILj1EEENS_8HerkPrecINS_6FP16x3EEEEEEEEvPKN6tccore7complexIfEEmPSC_PfPi [-Rpass-analysis=kernel-resource-usage]
+   75 |               int* __restrict__ iters) {
+      | ^
+/root/tcsar/tceig/include/tceig/kernels.h:75:1: remark:     TotalSGPRs: 102 [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/tceig/include/tceig/kernels.h:75:1: remark:     VGPRs: 126 [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/tceig/include/tceig/kernels.h:75:1: remark:     AGPRs: 0 [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/tceig/include/tceig/kernels.h:75:1: remark:     ScratchSize [bytes/lane]: 376 [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/tceig/include/tceig/kernels.h:75:1: remark:     Dynamic Stack: False [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/tceig/include/tceig/kernels.h:75:1: remark:     Occupancy [waves/SIMD]: 4 [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/tceig/include/tceig/kernels.h:75:1: remark:     SGPRs Spill: 0 [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/tceig/include/tceig/kernels.h:75:1: remark:     VGPRs Spill: 0 [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/tceig/include/tceig/kernels.h:75:1: remark:     LDS Size [bytes/block]: 0 [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/tceig/include/tceig/kernels.h:44:1: remark: Function Name: _ZN5tceig17phase_link_kernelINS_5BlockIJNS_4SizeILj16EEENS_7VectorsILj1EEENS_8HerkPrecINS_6FP16x3EEEEEEEEvPKN6tccore7complexIfEENS_5imageEjjimmPSC_PfPijf [-Rpass-analysis=kernel-resource-usage]
+   44 |                   int* __restrict__ iters, unsigned max_iter = 200, float tol = 0.0f) {
+      | ^
+/root/tcsar/tceig/include/tceig/kernels.h:44:1: remark:     TotalSGPRs: 102 [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/tceig/include/tceig/kernels.h:44:1: remark:     VGPRs: 126 [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/tceig/include/tceig/kernels.h:44:1: remark:     AGPRs: 0 [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/tceig/include/tceig/kernels.h:44:1: remark:     ScratchSize [bytes/lane]: 376 [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/tceig/include/tceig/kernels.h:44:1: remark:     Dynamic Stack: False [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/tceig/include/tceig/kernels.h:44:1: remark:     Occupancy [waves/SIMD]: 4 [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/tceig/include/tceig/kernels.h:44:1: remark:     SGPRs Spill: 0 [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/tceig/include/tceig/kernels.h:44:1: remark:     VGPRs Spill: 0 [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/tceig/include/tceig/kernels.h:44:1: remark:     LDS Size [bytes/block]: 0 [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/tceig/include/tceig/kernels.h:75:1: remark: Function Name: _ZN5tceig13matrix_kernelINS_5BlockIJNS_4SizeILj64EEENS_7VectorsILj1EEENS_8HerkPrecINS_6FP16x3EEEEEEEEvPKN6tccore7complexIfEEmPSC_PfPi [-Rpass-analysis=kernel-resource-usage]
+   75 |               int* __restrict__ iters) {
+      | ^
+/root/tcsar/tceig/include/tceig/kernels.h:75:1: remark:     TotalSGPRs: 102 [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/tceig/include/tceig/kernels.h:75:1: remark:     VGPRs: 126 [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/tceig/include/tceig/kernels.h:75:1: remark:     AGPRs: 0 [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/tceig/include/tceig/kernels.h:75:1: remark:     ScratchSize [bytes/lane]: 376 [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/tceig/include/tceig/kernels.h:75:1: remark:     Dynamic Stack: False [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/tceig/include/tceig/kernels.h:75:1: remark:     Occupancy [waves/SIMD]: 4 [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/tceig/include/tceig/kernels.h:75:1: remark:     SGPRs Spill: 0 [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/tceig/include/tceig/kernels.h:75:1: remark:     VGPRs Spill: 0 [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/tceig/include/tceig/kernels.h:75:1: remark:     LDS Size [bytes/block]: 0 [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/tceig/include/tceig/kernels.h:44:1: remark: Function Name: _ZN5tceig17phase_link_kernelINS_5BlockIJNS_4SizeILj64EEENS_7VectorsILj1EEENS_8HerkPrecINS_6FP16x3EEEEEEEEvPKN6tccore7complexIfEENS_5imageEjjimmPSC_PfPijf [-Rpass-analysis=kernel-resource-usage]
+   44 |                   int* __restrict__ iters, unsigned max_iter = 200, float tol = 0.0f) {
+      | ^
+/root/tcsar/tceig/include/tceig/kernels.h:44:1: remark:     TotalSGPRs: 102 [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/tceig/include/tceig/kernels.h:44:1: remark:     VGPRs: 126 [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/tceig/include/tceig/kernels.h:44:1: remark:     AGPRs: 0 [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/tceig/include/tceig/kernels.h:44:1: remark:     ScratchSize [bytes/lane]: 376 [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/tceig/include/tceig/kernels.h:44:1: remark:     Dynamic Stack: False [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/tceig/include/tceig/kernels.h:44:1: remark:     Occupancy [waves/SIMD]: 4 [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/tceig/include/tceig/kernels.h:44:1: remark:     SGPRs Spill: 0 [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/tceig/include/tceig/kernels.h:44:1: remark:     VGPRs Spill: 0 [-Rpass-analysis=kernel-resource-usage]
+/root/tcsar/tceig/include/tceig/kernels.h:44:1: remark:     LDS Size [bytes/block]: 0 [-Rpass-analysis=kernel-resource-usage]
+84 warnings generated when compiling for gfx942.
+/root/tcsar/tceig/bench/profile_phases.cu:31:5: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   31 |     RT(Malloc)(&st, h.size() * 8); RT(Malloc)(&ph, P * N * 8); RT(Malloc)(&it, P * 4); RT(Malloc)(&lam, P * 4);
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:552:1: note: expanded from here
+  552 | hipMalloc
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:31:36: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   31 |     RT(Malloc)(&st, h.size() * 8); RT(Malloc)(&ph, P * N * 8); RT(Malloc)(&it, P * 4); RT(Malloc)(&lam, P * 4);
+      |                                    ^~~~~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:553:1: note: expanded from here
+  553 | hipMalloc
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:31:64: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   31 |     RT(Malloc)(&st, h.size() * 8); RT(Malloc)(&ph, P * N * 8); RT(Malloc)(&it, P * 4); RT(Malloc)(&lam, P * 4);
+      |                                                                ^~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:554:1: note: expanded from here
+  554 | hipMalloc
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:31:88: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   31 |     RT(Malloc)(&st, h.size() * 8); RT(Malloc)(&ph, P * N * 8); RT(Malloc)(&it, P * 4); RT(Malloc)(&lam, P * 4);
+      |                                                                                        ^~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:555:1: note: expanded from here
+  555 | hipMalloc
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:32:5: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   32 |     RT(Memcpy)(st, h.data(), h.size() * 8, RT(MemcpyHostToDevice));
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:556:1: note: expanded from here
+  556 | hipMemcpy
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:34:5: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   34 |     RT(MemcpyToSymbol)(SYM(tceig::prof_cycles), z, sizeof z);
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:558:1: note: expanded from here
+  558 | hipMemcpyToSymbol
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:36:23: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   36 |     RT(Event_t) a, b; RT(EventCreate)(&a); RT(EventCreate)(&b);
+      |                       ^~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:563:1: note: expanded from here
+  563 | hipEventCreate
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:36:44: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   36 |     RT(Event_t) a, b; RT(EventCreate)(&a); RT(EventCreate)(&b);
+      |                                            ^~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:564:1: note: expanded from here
+  564 | hipEventCreate
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:37:5: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   37 |     RT(EventRecord)(a);
+      |     ^~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:565:1: note: expanded from here
+  565 | hipEventRecord
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:39:5: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   39 |     RT(EventRecord)(b); RT(EventSynchronize)(b);
+      |     ^~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:566:1: note: expanded from here
+  566 | hipEventRecord
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:39:25: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   39 |     RT(EventRecord)(b); RT(EventSynchronize)(b);
+      |                         ^~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:567:1: note: expanded from here
+  567 | hipEventSynchronize
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:40:15: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   40 |     float ms; RT(EventElapsedTime)(&ms, a, b);
+      |               ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:568:1: note: expanded from here
+  568 | hipEventElapsedTime
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:41:5: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   41 |     RT(MemcpyFromSymbol)(z, SYM(tceig::prof_cycles), sizeof z);
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:569:1: note: expanded from here
+  569 | hipMemcpyFromSymbol
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:42:29: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   42 |     std::vector<int> iv(P); RT(Memcpy)(iv.data(), it, P * 4, RT(MemcpyDeviceToHost));
+      |                             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:570:1: note: expanded from here
+  570 | hipMemcpy
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:31:5: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   31 |     RT(Malloc)(&st, h.size() * 8); RT(Malloc)(&ph, P * N * 8); RT(Malloc)(&it, P * 4); RT(Malloc)(&lam, P * 4);
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:552:1: note: expanded from here
+  552 | hipMalloc
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:52:5: note: in instantiation of function template specialization 'run<16U, tceig::FP32>' requested here
+   52 |     run<16>(7, 7, 0.8, 0.2, 6); run<32>(9, 9, 0.8, 0.2, 6); run<64>(11, 15, 0.8, 0.2, 6); run<64>(11, 15, 0.5, 0.0, 2);
+      |     ^
+/root/tcsar/tceig/bench/profile_phases.cu:31:36: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   31 |     RT(Malloc)(&st, h.size() * 8); RT(Malloc)(&ph, P * N * 8); RT(Malloc)(&it, P * 4); RT(Malloc)(&lam, P * 4);
+      |                                    ^~~~~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:553:1: note: expanded from here
+  553 | hipMalloc
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:31:64: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   31 |     RT(Malloc)(&st, h.size() * 8); RT(Malloc)(&ph, P * N * 8); RT(Malloc)(&it, P * 4); RT(Malloc)(&lam, P * 4);
+      |                                                                ^~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:554:1: note: expanded from here
+  554 | hipMalloc
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:31:88: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   31 |     RT(Malloc)(&st, h.size() * 8); RT(Malloc)(&ph, P * N * 8); RT(Malloc)(&it, P * 4); RT(Malloc)(&lam, P * 4);
+      |                                                                                        ^~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:555:1: note: expanded from here
+  555 | hipMalloc
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:32:5: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   32 |     RT(Memcpy)(st, h.data(), h.size() * 8, RT(MemcpyHostToDevice));
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:556:1: note: expanded from here
+  556 | hipMemcpy
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:34:5: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   34 |     RT(MemcpyToSymbol)(SYM(tceig::prof_cycles), z, sizeof z);
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:558:1: note: expanded from here
+  558 | hipMemcpyToSymbol
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:36:23: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   36 |     RT(Event_t) a, b; RT(EventCreate)(&a); RT(EventCreate)(&b);
+      |                       ^~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:563:1: note: expanded from here
+  563 | hipEventCreate
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:36:44: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   36 |     RT(Event_t) a, b; RT(EventCreate)(&a); RT(EventCreate)(&b);
+      |                                            ^~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:564:1: note: expanded from here
+  564 | hipEventCreate
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:37:5: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   37 |     RT(EventRecord)(a);
+      |     ^~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:565:1: note: expanded from here
+  565 | hipEventRecord
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:39:5: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   39 |     RT(EventRecord)(b); RT(EventSynchronize)(b);
+      |     ^~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:566:1: note: expanded from here
+  566 | hipEventRecord
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:39:25: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   39 |     RT(EventRecord)(b); RT(EventSynchronize)(b);
+      |                         ^~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:567:1: note: expanded from here
+  567 | hipEventSynchronize
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:40:15: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   40 |     float ms; RT(EventElapsedTime)(&ms, a, b);
+      |               ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:568:1: note: expanded from here
+  568 | hipEventElapsedTime
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:41:5: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   41 |     RT(MemcpyFromSymbol)(z, SYM(tceig::prof_cycles), sizeof z);
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:569:1: note: expanded from here
+  569 | hipMemcpyFromSymbol
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:42:29: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   42 |     std::vector<int> iv(P); RT(Memcpy)(iv.data(), it, P * 4, RT(MemcpyDeviceToHost));
+      |                             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:570:1: note: expanded from here
+  570 | hipMemcpy
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:31:5: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   31 |     RT(Malloc)(&st, h.size() * 8); RT(Malloc)(&ph, P * N * 8); RT(Malloc)(&it, P * 4); RT(Malloc)(&lam, P * 4);
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:552:1: note: expanded from here
+  552 | hipMalloc
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:52:33: note: in instantiation of function template specialization 'run<32U, tceig::FP32>' requested here
+   52 |     run<16>(7, 7, 0.8, 0.2, 6); run<32>(9, 9, 0.8, 0.2, 6); run<64>(11, 15, 0.8, 0.2, 6); run<64>(11, 15, 0.5, 0.0, 2);
+      |                                 ^
+/root/tcsar/tceig/bench/profile_phases.cu:31:36: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   31 |     RT(Malloc)(&st, h.size() * 8); RT(Malloc)(&ph, P * N * 8); RT(Malloc)(&it, P * 4); RT(Malloc)(&lam, P * 4);
+      |                                    ^~~~~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:553:1: note: expanded from here
+  553 | hipMalloc
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:31:64: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   31 |     RT(Malloc)(&st, h.size() * 8); RT(Malloc)(&ph, P * N * 8); RT(Malloc)(&it, P * 4); RT(Malloc)(&lam, P * 4);
+      |                                                                ^~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:554:1: note: expanded from here
+  554 | hipMalloc
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:31:88: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   31 |     RT(Malloc)(&st, h.size() * 8); RT(Malloc)(&ph, P * N * 8); RT(Malloc)(&it, P * 4); RT(Malloc)(&lam, P * 4);
+      |                                                                                        ^~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:555:1: note: expanded from here
+  555 | hipMalloc
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:32:5: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   32 |     RT(Memcpy)(st, h.data(), h.size() * 8, RT(MemcpyHostToDevice));
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:556:1: note: expanded from here
+  556 | hipMemcpy
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:34:5: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   34 |     RT(MemcpyToSymbol)(SYM(tceig::prof_cycles), z, sizeof z);
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:558:1: note: expanded from here
+  558 | hipMemcpyToSymbol
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:36:23: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   36 |     RT(Event_t) a, b; RT(EventCreate)(&a); RT(EventCreate)(&b);
+      |                       ^~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:563:1: note: expanded from here
+  563 | hipEventCreate
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:36:44: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   36 |     RT(Event_t) a, b; RT(EventCreate)(&a); RT(EventCreate)(&b);
+      |                                            ^~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:564:1: note: expanded from here
+  564 | hipEventCreate
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:37:5: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   37 |     RT(EventRecord)(a);
+      |     ^~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:565:1: note: expanded from here
+  565 | hipEventRecord
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:39:5: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   39 |     RT(EventRecord)(b); RT(EventSynchronize)(b);
+      |     ^~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:566:1: note: expanded from here
+  566 | hipEventRecord
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:39:25: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   39 |     RT(EventRecord)(b); RT(EventSynchronize)(b);
+      |                         ^~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:567:1: note: expanded from here
+  567 | hipEventSynchronize
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:40:15: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   40 |     float ms; RT(EventElapsedTime)(&ms, a, b);
+      |               ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:568:1: note: expanded from here
+  568 | hipEventElapsedTime
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:41:5: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   41 |     RT(MemcpyFromSymbol)(z, SYM(tceig::prof_cycles), sizeof z);
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:569:1: note: expanded from here
+  569 | hipMemcpyFromSymbol
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:42:29: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   42 |     std::vector<int> iv(P); RT(Memcpy)(iv.data(), it, P * 4, RT(MemcpyDeviceToHost));
+      |                             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:570:1: note: expanded from here
+  570 | hipMemcpy
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:31:5: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   31 |     RT(Malloc)(&st, h.size() * 8); RT(Malloc)(&ph, P * N * 8); RT(Malloc)(&it, P * 4); RT(Malloc)(&lam, P * 4);
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:552:1: note: expanded from here
+  552 | hipMalloc
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:52:61: note: in instantiation of function template specialization 'run<64U, tceig::FP32>' requested here
+   52 |     run<16>(7, 7, 0.8, 0.2, 6); run<32>(9, 9, 0.8, 0.2, 6); run<64>(11, 15, 0.8, 0.2, 6); run<64>(11, 15, 0.5, 0.0, 2);
+      |                                                             ^
+/root/tcsar/tceig/bench/profile_phases.cu:31:36: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   31 |     RT(Malloc)(&st, h.size() * 8); RT(Malloc)(&ph, P * N * 8); RT(Malloc)(&it, P * 4); RT(Malloc)(&lam, P * 4);
+      |                                    ^~~~~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:553:1: note: expanded from here
+  553 | hipMalloc
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:31:64: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   31 |     RT(Malloc)(&st, h.size() * 8); RT(Malloc)(&ph, P * N * 8); RT(Malloc)(&it, P * 4); RT(Malloc)(&lam, P * 4);
+      |                                                                ^~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:554:1: note: expanded from here
+  554 | hipMalloc
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:31:88: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   31 |     RT(Malloc)(&st, h.size() * 8); RT(Malloc)(&ph, P * N * 8); RT(Malloc)(&it, P * 4); RT(Malloc)(&lam, P * 4);
+      |                                                                                        ^~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:555:1: note: expanded from here
+  555 | hipMalloc
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:32:5: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   32 |     RT(Memcpy)(st, h.data(), h.size() * 8, RT(MemcpyHostToDevice));
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:556:1: note: expanded from here
+  556 | hipMemcpy
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:34:5: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   34 |     RT(MemcpyToSymbol)(SYM(tceig::prof_cycles), z, sizeof z);
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:558:1: note: expanded from here
+  558 | hipMemcpyToSymbol
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:36:23: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   36 |     RT(Event_t) a, b; RT(EventCreate)(&a); RT(EventCreate)(&b);
+      |                       ^~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:563:1: note: expanded from here
+  563 | hipEventCreate
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:36:44: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   36 |     RT(Event_t) a, b; RT(EventCreate)(&a); RT(EventCreate)(&b);
+      |                                            ^~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:564:1: note: expanded from here
+  564 | hipEventCreate
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:37:5: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   37 |     RT(EventRecord)(a);
+      |     ^~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:565:1: note: expanded from here
+  565 | hipEventRecord
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:39:5: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   39 |     RT(EventRecord)(b); RT(EventSynchronize)(b);
+      |     ^~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:566:1: note: expanded from here
+  566 | hipEventRecord
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:39:25: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   39 |     RT(EventRecord)(b); RT(EventSynchronize)(b);
+      |                         ^~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:567:1: note: expanded from here
+  567 | hipEventSynchronize
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:40:15: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   40 |     float ms; RT(EventElapsedTime)(&ms, a, b);
+      |               ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:568:1: note: expanded from here
+  568 | hipEventElapsedTime
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:41:5: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   41 |     RT(MemcpyFromSymbol)(z, SYM(tceig::prof_cycles), sizeof z);
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:569:1: note: expanded from here
+  569 | hipMemcpyFromSymbol
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:42:29: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   42 |     std::vector<int> iv(P); RT(Memcpy)(iv.data(), it, P * 4, RT(MemcpyDeviceToHost));
+      |                             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:570:1: note: expanded from here
+  570 | hipMemcpy
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:31:5: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   31 |     RT(Malloc)(&st, h.size() * 8); RT(Malloc)(&ph, P * N * 8); RT(Malloc)(&it, P * 4); RT(Malloc)(&lam, P * 4);
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:552:1: note: expanded from here
+  552 | hipMalloc
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:54:5: note: in instantiation of function template specialization 'run<16U, tceig::FP16x3>' requested here
+   54 |     run<16, tceig::FP16x3>(7, 7, 0.8, 0.2, 6); run<64, tceig::FP16x3>(11, 15, 0.8, 0.2, 6);
+      |     ^
+/root/tcsar/tceig/bench/profile_phases.cu:31:36: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   31 |     RT(Malloc)(&st, h.size() * 8); RT(Malloc)(&ph, P * N * 8); RT(Malloc)(&it, P * 4); RT(Malloc)(&lam, P * 4);
+      |                                    ^~~~~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:553:1: note: expanded from here
+  553 | hipMalloc
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:31:64: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   31 |     RT(Malloc)(&st, h.size() * 8); RT(Malloc)(&ph, P * N * 8); RT(Malloc)(&it, P * 4); RT(Malloc)(&lam, P * 4);
+      |                                                                ^~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:554:1: note: expanded from here
+  554 | hipMalloc
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:31:88: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   31 |     RT(Malloc)(&st, h.size() * 8); RT(Malloc)(&ph, P * N * 8); RT(Malloc)(&it, P * 4); RT(Malloc)(&lam, P * 4);
+      |                                                                                        ^~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:555:1: note: expanded from here
+  555 | hipMalloc
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:32:5: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   32 |     RT(Memcpy)(st, h.data(), h.size() * 8, RT(MemcpyHostToDevice));
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:556:1: note: expanded from here
+  556 | hipMemcpy
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:34:5: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   34 |     RT(MemcpyToSymbol)(SYM(tceig::prof_cycles), z, sizeof z);
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:558:1: note: expanded from here
+  558 | hipMemcpyToSymbol
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:36:23: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   36 |     RT(Event_t) a, b; RT(EventCreate)(&a); RT(EventCreate)(&b);
+      |                       ^~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:563:1: note: expanded from here
+  563 | hipEventCreate
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:36:44: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   36 |     RT(Event_t) a, b; RT(EventCreate)(&a); RT(EventCreate)(&b);
+      |                                            ^~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:564:1: note: expanded from here
+  564 | hipEventCreate
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:37:5: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   37 |     RT(EventRecord)(a);
+      |     ^~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:565:1: note: expanded from here
+  565 | hipEventRecord
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:39:5: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   39 |     RT(EventRecord)(b); RT(EventSynchronize)(b);
+      |     ^~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:566:1: note: expanded from here
+  566 | hipEventRecord
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:39:25: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   39 |     RT(EventRecord)(b); RT(EventSynchronize)(b);
+      |                         ^~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:567:1: note: expanded from here
+  567 | hipEventSynchronize
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:40:15: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   40 |     float ms; RT(EventElapsedTime)(&ms, a, b);
+      |               ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:568:1: note: expanded from here
+  568 | hipEventElapsedTime
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:41:5: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   41 |     RT(MemcpyFromSymbol)(z, SYM(tceig::prof_cycles), sizeof z);
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:569:1: note: expanded from here
+  569 | hipMemcpyFromSymbol
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:42:29: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   42 |     std::vector<int> iv(P); RT(Memcpy)(iv.data(), it, P * 4, RT(MemcpyDeviceToHost));
+      |                             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:570:1: note: expanded from here
+  570 | hipMemcpy
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:31:5: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   31 |     RT(Malloc)(&st, h.size() * 8); RT(Malloc)(&ph, P * N * 8); RT(Malloc)(&it, P * 4); RT(Malloc)(&lam, P * 4);
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:552:1: note: expanded from here
+  552 | hipMalloc
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:54:48: note: in instantiation of function template specialization 'run<64U, tceig::FP16x3>' requested here
+   54 |     run<16, tceig::FP16x3>(7, 7, 0.8, 0.2, 6); run<64, tceig::FP16x3>(11, 15, 0.8, 0.2, 6);
+      |                                                ^
+/root/tcsar/tceig/bench/profile_phases.cu:31:36: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   31 |     RT(Malloc)(&st, h.size() * 8); RT(Malloc)(&ph, P * N * 8); RT(Malloc)(&it, P * 4); RT(Malloc)(&lam, P * 4);
+      |                                    ^~~~~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:553:1: note: expanded from here
+  553 | hipMalloc
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:31:64: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   31 |     RT(Malloc)(&st, h.size() * 8); RT(Malloc)(&ph, P * N * 8); RT(Malloc)(&it, P * 4); RT(Malloc)(&lam, P * 4);
+      |                                                                ^~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:554:1: note: expanded from here
+  554 | hipMalloc
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:31:88: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   31 |     RT(Malloc)(&st, h.size() * 8); RT(Malloc)(&ph, P * N * 8); RT(Malloc)(&it, P * 4); RT(Malloc)(&lam, P * 4);
+      |                                                                                        ^~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:555:1: note: expanded from here
+  555 | hipMalloc
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:32:5: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   32 |     RT(Memcpy)(st, h.data(), h.size() * 8, RT(MemcpyHostToDevice));
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:556:1: note: expanded from here
+  556 | hipMemcpy
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:34:5: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   34 |     RT(MemcpyToSymbol)(SYM(tceig::prof_cycles), z, sizeof z);
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:558:1: note: expanded from here
+  558 | hipMemcpyToSymbol
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:36:23: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   36 |     RT(Event_t) a, b; RT(EventCreate)(&a); RT(EventCreate)(&b);
+      |                       ^~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:563:1: note: expanded from here
+  563 | hipEventCreate
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:36:44: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   36 |     RT(Event_t) a, b; RT(EventCreate)(&a); RT(EventCreate)(&b);
+      |                                            ^~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:564:1: note: expanded from here
+  564 | hipEventCreate
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:37:5: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   37 |     RT(EventRecord)(a);
+      |     ^~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:565:1: note: expanded from here
+  565 | hipEventRecord
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:39:5: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   39 |     RT(EventRecord)(b); RT(EventSynchronize)(b);
+      |     ^~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:566:1: note: expanded from here
+  566 | hipEventRecord
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:39:25: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   39 |     RT(EventRecord)(b); RT(EventSynchronize)(b);
+      |                         ^~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:567:1: note: expanded from here
+  567 | hipEventSynchronize
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:40:15: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   40 |     float ms; RT(EventElapsedTime)(&ms, a, b);
+      |               ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:568:1: note: expanded from here
+  568 | hipEventElapsedTime
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:41:5: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   41 |     RT(MemcpyFromSymbol)(z, SYM(tceig::prof_cycles), sizeof z);
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:569:1: note: expanded from here
+  569 | hipMemcpyFromSymbol
+      | ^
+/root/tcsar/tceig/bench/profile_phases.cu:42:29: warning: ignoring return value of type 'hipError_t' declared with 'nodiscard' attribute [-Wunused-value]
+   42 |     std::vector<int> iv(P); RT(Memcpy)(iv.data(), it, P * 4, RT(MemcpyDeviceToHost));
+      |                             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/root/tcsar/tceig/bench/profile_phases.cu:11:15: note: expanded from macro 'RT'
+   11 | #define RT(x) hip##x
+      |               ^
+<scratch space>:570:1: note: expanded from here
+  570 | hipMemcpy
+      | ^
+84 warnings generated when compiling for host.

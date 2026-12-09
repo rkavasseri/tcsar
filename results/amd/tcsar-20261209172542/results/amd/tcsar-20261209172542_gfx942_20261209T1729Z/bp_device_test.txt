@@ -1,0 +1,3 @@
+ok   backprojection naive (fp64 geometry)      rel_l2=3.98e-07 (<= 2.0e-06) peaks [20,20] [48,48] [75,30] [30,70] [70,76]
+ok   backprojection tiled (fp32 differential)  rel_l2=2.38e-06 (<= 5.5e-06) peaks [20,20] [48,48] [75,30] [30,70] [70,76]
+2 / 2 passed

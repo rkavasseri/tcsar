@@ -1,0 +1,11 @@
+ok   full_L100      N=1024 fp32   vec rel_l2=1.75e-07 (bound 1.59e-06) peaks=ok
+ok   full_L100      N=1024 fp16x3 mma rel_l2=2.56e-07 (bound 1.59e-06) peaks=ok
+ok   full_L100      N= 256 fp32   vec rel_l2=1.62e-07 (bound 1.35e-06) peaks=ok
+ok   matched_L513   N=1024 fp32   vec rel_l2=1.82e-07 (bound 1.59e-06) peaks=ok
+ok   matched_L513   N=2048 fp32   vec rel_l2=1.87e-07 (bound 1.71e-06) peaks=ok
+ok   matched_L513   N=2048 fp16x3 mma rel_l2=2.65e-07 (bound 1.71e-06) peaks=ok
+ok   matched_L513   N=4096 fp16   mma rel_l2=5.47e-04 (bound 2.93e-03) peaks=ok
+ok   matched_L2048  N=4096 fp32   vec rel_l2=1.99e-07 (bound 1.83e-06) peaks=ok
+ok   matched_L2048  N=4096 fp16x3 mma rel_l2=3.07e-07 (bound 1.83e-06) peaks=ok
+ok   matched_L513   N=2048 bf16x3 mma rel_l2=5.68e-06 (bound 5.08e-05) peaks=ok
+all K3 device checks passed

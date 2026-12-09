@@ -1,0 +1,25 @@
+ok   k4 device/fp64ph n=64   L=6  q=4 r=16 rel_l2=5.39e-04 (k4.0 5.39e-04, ratio 1.00 <= 2) -65.4 dB arith 2.7e-07 focus 3/3
+ok   k4 device==host fp64ph n=64 L=6 q=4 rel_l2=1.91e-07 (<= 1e-5)
+ok   k4 device/offph  n=64   L=6  q=4 r=16 rel_l2=5.33e-04 (k4.0 5.39e-04, ratio 0.99 <= 2) -65.5 dB arith 3.6e-05 focus 3/3
+ok   k4 device==host offph n=64 L=6 q=4 rel_l2=1.08e-06 (<= 1e-5)
+ok   k4 device/fp64ph n=64   L=5  q=5 r=25 rel_l2=8.45e-04 (k4.0 8.45e-04, ratio 1.00 <= 2) -61.5 dB arith 4.3e-07 focus 3/3
+ok   k4 device==host fp64ph n=64 L=5 q=5 rel_l2=2.01e-07 (<= 1e-5)
+ok   k4 device/offph  n=64   L=5  q=5 r=25 rel_l2=8.44e-04 (k4.0 8.45e-04, ratio 1.00 <= 2) -61.5 dB arith 2.1e-05 focus 3/3
+ok   k4 device==host offph n=64 L=5 q=5 rel_l2=2.54e-06 (<= 1e-5)
+ok   k4 device/fp64ph n=64   L=5  q=6 r=36 rel_l2=1.09e-04 (k4.0 1.09e-04, ratio 1.00 <= 2) -79.3 dB arith 3.4e-07 focus 3/3
+ok   k4 device==host fp64ph n=64 L=5 q=6 rel_l2=2.31e-07 (<= 1e-5)
+ok   k4 device/offph  n=64   L=5  q=6 r=36 rel_l2=1.08e-04 (k4.0 1.09e-04, ratio 0.99 <= 2) -79.3 dB arith 1.5e-05 focus 3/3
+ok   k4 device==host offph n=64 L=5 q=6 rel_l2=2.24e-06 (<= 1e-5)
+ok   k4 device/fp64ph n=128  L=7  q=4 r=16 rel_l2=5.65e-04 (k4.0 5.65e-04, ratio 1.00 <= 2) -65.0 dB arith 2.9e-07 focus 3/3
+ok   k4 device==host fp64ph n=128 L=7 q=4 rel_l2=2.44e-07 (<= 1e-5)
+ok   k4 device/offph  n=128  L=7  q=4 r=16 rel_l2=5.62e-04 (k4.0 5.65e-04, ratio 1.00 <= 2) -65.0 dB arith 1.8e-05 focus 3/3
+ok   k4 device==host offph n=128 L=7 q=4 rel_l2=2.36e-06 (<= 1e-5)
+ok   k4 device/fp64ph n=128  L=6  q=5 r=25 rel_l2=1.09e-03 (k4.0 1.09e-03, ratio 1.00 <= 2) -59.3 dB arith 4.6e-07 focus 3/3
+ok   k4 device==host fp64ph n=128 L=6 q=5 rel_l2=2.39e-07 (<= 1e-5)
+ok   k4 device/offph  n=128  L=6  q=5 r=25 rel_l2=1.09e-03 (k4.0 1.09e-03, ratio 1.00 <= 2) -59.3 dB arith 4.4e-05 focus 3/3
+ok   k4 device==host offph n=128 L=6 q=5 rel_l2=2.46e-06 (<= 1e-5)
+ok   k4 device/fp64ph n=128  L=6  q=6 r=36 rel_l2=1.38e-04 (k4.0 1.38e-04, ratio 1.00 <= 2) -77.2 dB arith 4.1e-07 focus 3/3
+ok   k4 device==host fp64ph n=128 L=6 q=6 rel_l2=2.67e-07 (<= 1e-5)
+ok   k4 device/offph  n=128  L=6  q=6 r=36 rel_l2=1.41e-04 (k4.0 1.38e-04, ratio 1.02 <= 2) -77.0 dB arith 2.0e-05 focus 3/3
+ok   k4 device==host offph n=128 L=6 q=6 rel_l2=2.75e-06 (<= 1e-5)
+24 / 24 passed

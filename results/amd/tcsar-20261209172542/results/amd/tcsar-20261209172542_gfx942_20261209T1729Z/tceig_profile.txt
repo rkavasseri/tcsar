@@ -1,0 +1,66 @@
+N=16 P=1 herk=fp32 g0=0.8 no error ms=2.78 iters=6.8  cycles/block=731465
+   solve init       42941 cyc/blk   5.9%
+   W=CV             13416 cyc/blk   1.8%
+   H=V^HW            5774 cyc/blk   0.8%
+   heev            369623 cyc/blk  50.5%
+   Y,Z,res           4284 cyc/blk   0.6%
+   G+conv            7766 cyc/blk   1.1%
+   CholQR2         145984 cyc/blk  20.0%
+   plain step       27756 cyc/blk   3.8%
+   herk final      113922 cyc/blk  15.6%
+   (cholesky)       26624 cyc/blk   3.6%
+N=32 P=1 herk=fp32 g0=0.8 no error ms=2.90 iters=7.4  cycles/block=380469
+   solve init       20060 cyc/blk   5.3%
+   W=CV             21156 cyc/blk   5.6%
+   H=V^HW            6616 cyc/blk   1.7%
+   heev            122070 cyc/blk  32.1%
+   Y,Z,res           3416 cyc/blk   0.9%
+   G+conv            7747 cyc/blk   2.0%
+   CholQR2          72112 cyc/blk  19.0%
+   plain step       34362 cyc/blk   9.0%
+   herk final       92930 cyc/blk  24.4%
+   (cholesky)       27059 cyc/blk   7.1%
+N=64 P=1 herk=fp32 g0=0.8 no error ms=7.13 iters=8.3  cycles/block=405514
+   solve init       20816 cyc/blk   5.1%
+   W=CV             41305 cyc/blk  10.2%
+   H=V^HW           12407 cyc/blk   3.1%
+   heev             57968 cyc/blk  14.3%
+   Y,Z,res           3597 cyc/blk   0.9%
+   G+conv           13484 cyc/blk   3.3%
+   CholQR2          52685 cyc/blk  13.0%
+   plain step       51227 cyc/blk  12.6%
+   herk final      152027 cyc/blk  37.5%
+   (cholesky)       29088 cyc/blk   7.2%
+N=64 P=1 herk=fp32 g0=0.5 no error ms=21.62 iters=36.5  cycles/block=1196146
+   solve init       20680 cyc/blk   1.7%
+   W=CV            181421 cyc/blk  15.2%
+   H=V^HW           54641 cyc/blk   4.6%
+   heev            207117 cyc/blk  17.3%
+   Y,Z,res          15842 cyc/blk   1.3%
+   G+conv           59002 cyc/blk   4.9%
+   CholQR2         280514 cyc/blk  23.5%
+   plain step      225587 cyc/blk  18.9%
+   herk final      151342 cyc/blk  12.7%
+   (cholesky)      128085 cyc/blk  10.7%
+N=16 P=1 herk=mma g0=0.8 no error ms=2.42 iters=6.8  cycles/block=736048
+   solve init       42943 cyc/blk   5.8%
+   W=CV             12543 cyc/blk   1.7%
+   H=V^HW            4685 cyc/blk   0.6%
+   heev            379466 cyc/blk  51.6%
+   Y,Z,res           4622 cyc/blk   0.6%
+   G+conv            8691 cyc/blk   1.2%
+   CholQR2         146970 cyc/blk  20.0%
+   plain step       28965 cyc/blk   3.9%
+   herk final      107164 cyc/blk  14.6%
+   (cholesky)       27121 cyc/blk   3.7%
+N=64 P=1 herk=mma g0=0.8 no error ms=6.16 iters=8.3  cycles/block=350178
+   solve init       20947 cyc/blk   6.0%
+   W=CV             41612 cyc/blk  11.9%
+   H=V^HW           12490 cyc/blk   3.6%
+   heev             58623 cyc/blk  16.7%
+   Y,Z,res           3696 cyc/blk   1.1%
+   G+conv           13612 cyc/blk   3.9%
+   CholQR2          52157 cyc/blk  14.9%
+   plain step       51513 cyc/blk  14.7%
+   herk final       95527 cyc/blk  27.3%
+   (cholesky)       28946 cyc/blk   8.3%

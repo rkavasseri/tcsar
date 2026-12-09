@@ -1,0 +1,29 @@
+ok   counterexample, Certify<false>: limitation reproduced      lambda=0.968750
+ok   counterexample, Certify<true>: detected and repaired       lambda=1.4687501 restarts=1 iters=34 overlap=1.0000000
+ok   counterexample packed P=4 (slot 2)                         certified 4/4 (bound 3) restarts=1 unsound=0 worst dlam=3.0e-07 min ov=1.000000
+ok   counterexample packed P=4: other slots unchanged           bit-identical to Certify<false> on 3 problems without restart
+ok   counterexample weight 0.500000: wrong pair refused, leading pair certified Certify<false> lambda=0.96875 (missed=1); Certify<true> lambda=1.46875 restarts=1
+ok   counterexample weight 5.000000: wrong pair refused, leading pair certified Certify<false> lambda=0.96875 (missed=1); Certify<true> lambda=5.96875 restarts=1
+ok   counterexample weight 50.000000: wrong pair refused, leading pair certified Certify<false> lambda=50.96876 (missed=0); Certify<true> lambda=50.96876 restarts=0
+ok   indefinite spectra N=32                                    certified 24/24 (bound 16) restarts=0 unsound=0 worst dlam=2.4e-07 min ov=1.000000
+ok   zero matrix                                                certified=1
+ok   rank-deficient N=32 W=20                                   certified 16/16 (bound 16) restarts=0 unsound=0 worst dlam=3.4e-07 min ov=1.000000
+ok   near-degenerate top pair N=32                              certified 8/8 (bound 8) restarts=0 unsound=0 worst dlam=1.2e-07 min ov=1.000000
+ok   prescribed spectra N=64                                    certified 16/16 (bound 3) restarts=0 unsound=0 worst dlam=3.6e-07 min ov=1.000000
+ok   N=16 W=49 moderate fp32                                    certified 24/24 (bound 24) restarts=0 unsound=0 worst dlam=2.9e-07 min ov=1.000000
+ok   N=16 W=49 moderate fp32 identity                           bit-identical to Certify<false> on 24 problems without restart
+ok   N=16 W=49 low fp32                                         certified 24/24 (bound 1) restarts=0 unsound=0 worst dlam=3.7e-07 min ov=1.000000
+ok   N=16 W=49 low fp32 identity                                bit-identical to Certify<false> on 24 problems without restart
+ok   N=32 W=81 low fp32                                         certified 24/24 (bound 0) restarts=0 unsound=0 worst dlam=3.7e-07 min ov=1.000000
+ok   N=32 W=81 low fp32 identity                                bit-identical to Certify<false> on 24 problems without restart
+ok   N=48 W=121 moderate fp32                                   certified 24/24 (bound 24) restarts=0 unsound=0 worst dlam=5.1e-07 min ov=1.000000
+ok   N=48 W=121 moderate fp32 identity                          bit-identical to Certify<false> on 24 problems without restart
+ok   N=64 W=165 low fp32                                        certified 24/24 (bound 0) restarts=0 unsound=0 worst dlam=4.7e-07 min ov=1.000000
+ok   N=64 W=165 low fp32 identity                               bit-identical to Certify<false> on 24 problems without restart
+ok   N=16 W=49 low fp16x3                                       certified 24/24 (bound 4) restarts=0 unsound=0 worst dlam=2.8e-07 min ov=1.000000
+ok   N=16 W=49 low fp16x3 identity                              bit-identical to Certify<false> on 24 problems without restart
+ok   N=32 W=81 moderate fp16x3                                  certified 24/24 (bound 24) restarts=0 unsound=0 worst dlam=3.2e-07 min ov=1.000000
+ok   N=32 W=81 moderate fp16x3 identity                         bit-identical to Certify<false> on 24 problems without restart
+ok   N=64 W=165 low fp16x3                                      certified 24/24 (bound 0) restarts=0 unsound=0 worst dlam=3.0e-07 min ov=1.000000
+ok   N=64 W=165 low fp16x3 identity                             bit-identical to Certify<false> on 24 problems without restart
+28 / 28 passed (restarts observed: 4)
