@@ -431,7 +431,9 @@ TCCORE_HD inline void cholesky_rinv(const cf* G, cf* Rinv, float* scale_out, flo
 
 struct result {
     unsigned iterations;
-    bool converged;
+    bool converged;          // residual monitor accepted (see certified)
+    bool certified = false;  // Certify<true>: leading eigenvalue certified (else not checked or failed)
+    unsigned restarts = 0;   // Certify<true>: restarts after a failed certificate
 };
 
 // HERK precision: FP32 on vector units (default), or matrix cores with
@@ -467,6 +469,14 @@ template <unsigned Bytes> struct LdsBudget { using tag = lds_budget_tag; static 
 // Problems solved concurrently by one thread block (one thread group each).
 // Default 1; larger values are supported and tested but did not pay off on T4.
 template <unsigned P> struct ProblemsPerBlock { using tag = problems_tag; static constexpr unsigned value = P; };
+struct certify_tag {};
+// Certify<true>: when the residual monitor accepts, check that no eigenvalue of
+// C exceeds sigma = lambda_1_hat (1 + 2^-10) by an LDL^H elimination of
+// sigma I - C (positive pivots <=> sigma I - C positive definite, Sylvester's
+// law of inertia). On failure, restart from a different start basis (at most
+// certify_restarts times); a problem that never certifies is reported as not
+// converged. Off by default.
+template <bool On> struct Certify { using tag = certify_tag; static constexpr bool value = On; };
 
 namespace detail {
 template <class P> struct herk_traits { static constexpr bool matrix = false; using in = void; static constexpr bool split = false; };
@@ -593,6 +603,9 @@ struct Block {
     static constexpr bool parallel_jacobi = std::is_same<ritz_solver, ParallelJacobi>::value;
     static constexpr bool register_jacobi = std::is_same<ritz_solver, RegisterJacobi>::value && basis <= 4;
     static constexpr bool herk_matrix = htraits::matrix;
+    static constexpr bool certify = detail::find<certify_tag, Certify<false>, Opts...>::type::value;
+    static constexpr unsigned certify_restarts = 2;
+    static constexpr float certify_margin = 1.0f / 1024.0f;
 
     static_assert(size >= 2 && size <= 64, "E1 supports 2 <= N <= 64 (LDS-resident FP32 matrix)");
     static_assert(vectors >= 1 && vectors <= size, "need 1 <= K <= N");
@@ -640,9 +653,11 @@ struct Block {
     static constexpr unsigned jac_bytes = parallel_jacobi ? 4 * Bp * Bp * 8 + 2 * Bp * 8 + Bp * 4 + jac_rounds * jac_pairs * 4 + 8 : 0;
     static constexpr unsigned b_jac = detail::align32(b_V + herk_free_need);
     static constexpr unsigned b_real = detail::align32(b_jac + jac_bytes);
-    // float region: lam[B], sc[N], cs[B], dead[B], res[N*K]; uint rowmax/exp[Np]; ints flags[4]
+    // float region: lam[B], sc[N], cs[B], dead[B], res[N*K]; uint rowmax/exp[Np];
+    // dg[N] (Certify only: saved diagonal of C); ints flags[4]
     static constexpr unsigned off_lam = 0, off_sc = B, off_cs = off_sc + N, off_dead = off_cs + B,
-                              off_res = off_dead + B, off_rexp = off_res + N * K, n_real = off_rexp + Np;
+                              off_res = off_dead + B, off_rexp = off_res + N * K, off_dg = off_rexp + Np,
+                              n_real = off_dg + (certify ? N : 0);
     static constexpr unsigned problem_bytes = detail::align32(b_real + n_real * 4 + 4 * 4);
 
     // ---- packing ------------------------------------------------------------------
@@ -670,9 +685,10 @@ struct Block {
         cf *C, *V, *W, *Y, *Z, *H, *U, *stage;
         float *lam, *sc, *cs, *dead, *res;
         unsigned* rexp;  // row max bits, then row exponents (matrix HERK)
-        int* flag;       // [0] converged/done, [1] iterations
+        int* flag;       // [0] converged/done, [1] iterations, [2] restarts, [3] certificate state
         unsigned char* free_base;  // V..stage, free during HERK
         unsigned char* jac;        // parallel Jacobi workspace
+        float* dg;                 // saved diagonal of C (Certify only)
     };
     TCCORE_HD static view map(void* lds, unsigned p) {
         unsigned char* b = static_cast<unsigned char*>(lds) + std::size_t(p) * problem_bytes;
@@ -681,7 +697,8 @@ struct Block {
                 reinterpret_cast<cf*>(b + b_Y), reinterpret_cast<cf*>(b + b_Z), reinterpret_cast<cf*>(b + b_H),
                 reinterpret_cast<cf*>(b + b_U), reinterpret_cast<cf*>(b + b_stage),
                 r + off_lam, r + off_sc, r + off_cs, r + off_dead, r + off_res,
-                reinterpret_cast<unsigned*>(r + off_rexp), reinterpret_cast<int*>(r + n_real), b + b_V, b + b_jac};
+                reinterpret_cast<unsigned*>(r + off_rexp), reinterpret_cast<int*>(r + n_real), b + b_V, b + b_jac,
+                r + off_dg};
     }
     TCCORE_HD static int* block_flags(void* lds) {
         return reinterpret_cast<int*>(static_cast<unsigned char*>(lds) + std::size_t(problems) * problem_bytes);
@@ -759,7 +776,7 @@ struct Block {
             view v = map(lds, p);
             TCEIG_UNROLL(1)
             for (unsigned e = t; e < N * B; e += TG) v.Y[e] = detail::pseudo_random(e / B, e % B, 0);
-            if (t == 0) { v.flag[0] = p < valid ? 0 : 1; v.flag[1] = 0; }
+            if (t == 0) { v.flag[0] = p < valid ? 0 : 1; v.flag[1] = 0; v.flag[2] = 0; v.flag[3] = 0; }
         });
         gram(lds, sel_Y{});
         orthonormalize(lds, 1);  // Y (Gram in H) -> V
@@ -843,6 +860,7 @@ struct Block {
                     }
                 }
             });
+            if constexpr (certify) certify_accepted(lds);
             // Converged problems copy Z -> V now (flag 2 -> 1).
             bool all = true;
             for (unsigned p = 0; p < problems; ++p) all = all && map(lds, p).flag[0] != 0;
@@ -874,10 +892,93 @@ struct Block {
         }
     }
 
+    // ---- leading-eigenvalue certificate (Certify<true>) ---------------------------
+    // For each problem the monitor just accepted (flag[0] == 2): eliminate
+    // A = sigma I - C, sigma = lambda_1_hat + margin * |lambda_1_hat|, in place on
+    // the lower triangle of C (LDL^H without pivoting, one phase per column).
+    // All pivots positive <=> A positive definite <=> every eigenvalue of C is
+    // below sigma. Then restore C. Certified problems keep flag[0] = 2 and get
+    // flag[3] = 1. Failed ones restart from a new start basis (flag[0] = 0) while
+    // restarts remain, else stay accepted with flag[3] = -1 (reported as not
+    // converged by the kernels).
+    TCCORE_HD static void certify_accepted(void* lds) {
+        bool any = false;
+        for (unsigned p = 0; p < problems; ++p) any = any || map(lds, p).flag[0] == 2;
+        if (!any) return;
+        phase([&](unsigned p, unsigned t) {  // A = sigma I - C (lower triangle), save diag
+            view v = map(lds, p);
+            if (v.flag[0] != 2) return;
+            const float l = v.lam[0], s = detail::abs_(l) > 0.0f ? detail::abs_(l) : 1.0f;
+            const float sigma = l + certify_margin * s;
+            TCEIG_UNROLL(1)
+            for (unsigned e = t; e < N * N; e += TG) {
+                const unsigned i = e / N, j = e % N;
+                if (i < j) continue;
+                if (i == j) {
+                    v.dg[i] = v.C[e].re;
+                    v.C[e] = cf{sigma - v.C[e].re, 0.0f};
+                } else {
+                    v.C[e] = cf{-v.C[e].re, -v.C[e].im};
+                }
+            }
+        });
+        for (unsigned k = 0; k + 1 < N; ++k) {  // eliminate column k
+            phase([&](unsigned p, unsigned t) {
+                view v = map(lds, p);
+                if (v.flag[0] != 2) return;
+                const float d = v.C[k * N + k].re;
+                if (!(d > 0.0f)) return;  // not positive definite: pivot check fails below
+                const float inv = 1.0f / d;
+                const unsigned M = N - 1 - k;
+                TCEIG_UNROLL(1)
+                for (unsigned e = t; e < M * M; e += TG) {
+                    const unsigned i = k + 1 + e / M, j = k + 1 + e % M;
+                    if (i < j) continue;
+                    // A_ij -= A_ik conj(A_jk) / A_kk
+                    const cf aik = v.C[i * N + k], ajk = v.C[j * N + k];
+                    v.C[i * N + j] = v.C[i * N + j] - detail::scale(detail::cmul_conj(ajk, aik), inv);
+                }
+            });
+        }
+        phase([&](unsigned p, unsigned t) {  // pivot test
+            view v = map(lds, p);
+            if (v.flag[0] != 2 || t != 0) return;
+            bool pd = true;
+            for (unsigned k = 0; k < N; ++k) pd = pd && v.C[k * N + k].re > 0.0f;
+            v.flag[3] = pd ? 1 : (v.flag[2] < int(certify_restarts) ? 2 : -1);
+        });
+        bool restart = false;
+        phase([&](unsigned p, unsigned t) {  // restore C; reseed problems that failed
+            view v = map(lds, p);
+            if (v.flag[0] != 2) return;
+            TCEIG_UNROLL(1)
+            for (unsigned e = t; e < N * N; e += TG) {
+                const unsigned i = e / N, j = e % N;
+                if (i == j) v.C[e] = cf{v.dg[i], 0.0f};
+                else if (i > j) v.C[e] = detail::conj(v.C[j * N + i]);
+            }
+            if (v.flag[3] == 2) {
+                const unsigned salt = 0x5EEDu + unsigned(v.flag[2]) + 1u;
+                TCEIG_UNROLL(1)
+                for (unsigned e = t; e < N * B; e += TG) v.Y[e] = detail::pseudo_random(e / B, e % B, salt);
+            }
+        });
+        for (unsigned p = 0; p < problems; ++p) restart = restart || map(lds, p).flag[3] == 2;
+        if (!restart) return;
+        phase([&](unsigned p, unsigned t) {
+            view v = map(lds, p);
+            if (t == 0 && v.flag[0] == 2 && v.flag[3] == 2) { v.flag[0] = 0; v.flag[2] += 1; v.flag[3] = 0; }
+        });
+        gram(lds, sel_Y{});  // Gram of the new start basis (active problems), for orthonormalize
+    }
+
     // ---- results ---------------------------------------------------------------
     TCCORE_HD static result status(const void* lds, unsigned p) {
         const view v = map(const_cast<void*>(lds), p);
-        return {unsigned(v.flag[1]), v.flag[0] == 1};
+        result r{unsigned(v.flag[1]), v.flag[0] == 1};
+        r.certified = certify && v.flag[3] == 1;
+        r.restarts = unsigned(v.flag[2]);
+        return r;
     }
     TCCORE_HD static float eigenvalue(const void* lds, unsigned p, unsigned k) {
         return map(const_cast<void*>(lds), p).lam[k];

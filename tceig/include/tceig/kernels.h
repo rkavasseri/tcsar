@@ -36,11 +36,12 @@ constexpr std::size_t blocks_for(std::size_t batch) {
 // EIG::problems pixels per block; window wr x wc, clamped inside the image.
 // phases[pixel * N + date] = exp(j phi_date) (phi_0 = 0); lam[pixel] = lambda_1;
 // iters[pixel] = iterations (negative if not converged). lam/iters may be null.
+// max_iter / tol (tol <= 0: EIG::default_tol) are for accuracy sweeps.
 template <class EIG>
 __global__ void TCEIG_BOUNDS(EIG)
 phase_link_kernel(const cf* __restrict__ stack, image img, unsigned wr, unsigned wc, int coherence,
                   std::size_t first_pixel, std::size_t pixels, cf* __restrict__ phases, float* __restrict__ lam,
-                  int* __restrict__ iters) {
+                  int* __restrict__ iters, unsigned max_iter = 200, float tol = 0.0f) {
     extern __shared__ __attribute__((aligned(32))) unsigned char lds[];
     constexpr unsigned P = EIG::problems;
     const std::size_t p0 = std::size_t(blockIdx.x) * P;
@@ -55,13 +56,14 @@ phase_link_kernel(const cf* __restrict__ stack, image img, unsigned wr, unsigned
     };
     EIG::herk(lds, load, wr * wc, valid);
     if (coherence) EIG::normalize_coherence(lds);
-    EIG::solve(lds, 200, EIG::default_tol, valid);
+    EIG::solve(lds, max_iter, tol > 0.0f ? tol : EIG::default_tol, valid);
     EIG::store_phases(lds, phases + p0 * EIG::size, valid);
     const unsigned p = threadIdx.x / EIG::group_threads, t = threadIdx.x % EIG::group_threads;
     if (t == 0 && p < valid) {
         const result res = EIG::status(lds, p);
         if (lam) lam[p0 + p] = EIG::eigenvalue(lds, p, 0);
-        if (iters) iters[p0 + p] = res.converged ? int(res.iterations) : -int(res.iterations);
+        const bool ok = res.converged && (!EIG::certify || res.certified);
+        if (iters) iters[p0 + p] = ok ? int(res.iterations) : -int(res.iterations);
     }
 }
 
@@ -84,7 +86,8 @@ matrix_kernel(const cf* __restrict__ A, std::size_t batch, cf* __restrict__ vecs
         if (t < K) vals[(b0 + p) * K + t] = EIG::eigenvalue(lds, p, t);
         if (t == 0 && iters) {
             const result res = EIG::status(lds, p);
-            iters[b0 + p] = res.converged ? int(res.iterations) : -int(res.iterations);
+            const bool ok = res.converged && (!EIG::certify || res.certified);
+            iters[b0 + p] = ok ? int(res.iterations) : -int(res.iterations);
         }
     }
 }

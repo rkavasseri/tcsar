@@ -9,6 +9,7 @@
 #include <vector>
 
 #include "checks.h"
+#include "counterexample.h"
 
 #if defined(TCCORE_BACKEND_HIP)
 #define RT(x) hip##x
@@ -104,6 +105,30 @@ static void matrices() {
     case_matrices<E>("spectra", As);
 }
 
+// Leading-eigenvalue certificate (Certify<true>) on the device: the fixed-start
+// counterexample, alone and in a packed block with ordinary matrices. The
+// reference check fails if the non-leading pair is returned (as it is without
+// the certificate), so passing here means the restart found the leading pair.
+template <unsigned N, unsigned K, unsigned P>
+static void certified_matrices() {
+    using E = tceig::Block<tceig::Size<N>, tceig::Vectors<K>, tceig::ProblemsPerBlock<P>, tceig::Certify<true>>;
+    std::vector<mat> As;
+    for (unsigned b = 0; b < 12; ++b) {
+        if (N == 16 && b % 4 == 2) {  // counterexample in slot 2 of each block of 4
+            const std::vector<tceig::cf> c = counterexample();
+            mat A(16);
+            for (unsigned i = 0; i < 256; ++i) A.a[i] = cl(c[i].re, c[i].im);
+            As.push_back(A);
+            continue;
+        }
+        std::vector<ld> lam(N, 0);
+        const ld r = 0.5L + 0.4L * ld(b % 5) / 4;
+        for (unsigned i = 0; i < N; ++i) lam[i] = std::pow(r, ld(i));
+        As.push_back(float_hermitian<N>(lam, 7000 * N + b));
+    }
+    case_matrices<E>("certified", As);
+}
+
 // Fused phase linking on a synthetic image: every pixel in a tile of
 // rows x cols draws its own stack; the window covers exactly one tile, so each
 // pixel's covariance has a direct reference.
@@ -189,6 +214,9 @@ int main() {
     matrices<48, 1>();
     matrices<64, 1>();
     matrices<64, 2>();
+    certified_matrices<16, 1, 1>();
+    certified_matrices<16, 1, 4>();
+    certified_matrices<64, 1, 1>();
     phase_link<16>(7, 7, 0.8L, 0.2L, 6);
     phase_link<32>(9, 9, 0.7L, 0.1L, 4);
     phase_link<48>(11, 11, 0.9L, 0.3L, 10);
