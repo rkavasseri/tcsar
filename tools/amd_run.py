@@ -226,12 +226,12 @@ def fetch(ip=None):
     return dest
 
 
-def go(minutes, jobs):
+def go(minutes, jobs, data=None):
     launch(minutes)
-    run(jobs)
+    run(jobs, data)
 
 
-def run(jobs):
+def run(jobs, data=None):
     try:
         ip = wait_ssh()
         log("reachable", ip)
@@ -243,6 +243,10 @@ def run(jobs):
         ssh(ip, "mkdir -p /root/tcsar && cd /root/tcsar && tar xzf /root/tcsar-source.tar.gz && "
                 f"echo {commit} > SOURCE_COMMIT && git init -q && git add -A >/dev/null && "
                 f"git -c user.name=run -c user.email=run@local commit -qm 'tcsar {commit}'")
+        if data:  # a data file only (e.g. the real SLC stack); never credentials
+            ssh(ip, "mkdir -p /root/tcsar/data")
+            upload(ip, data, "/root/tcsar/data/stack.bin")
+            log("uploaded data", data)
         # One job at a time: refuse if one is running; clear earlier results (keeps .venv).
         busy = ssh(ip, "pgrep -f '[a]md_remote.sh' || true", capture=True).stdout
         if any(x.strip().isdigit() for x in busy.splitlines()):
@@ -282,14 +286,15 @@ if __name__ == "__main__":
     ap.add_argument("action", choices=("go", "up", "run", "status", "delete", "fetch", "watchdog"))
     ap.add_argument("--minutes", type=int, default=150)
     ap.add_argument("--jobs", default="gpu matched-low matched-moderate")
+    ap.add_argument("--data", help="raw complex64 stack [64][512][1024] for the 'real' job")
     a = ap.parse_args()
     if a.action == "go":
-        go(a.minutes, a.jobs)
+        go(a.minutes, a.jobs, a.data)
     elif a.action == "up":  # launch and wait; the watchdog still enforces the deadline
         launch(a.minutes)
         log("reachable", wait_ssh())
     elif a.action == "run":  # upload + run + fetch + delete on the recorded machine
-        run(a.jobs)
+        run(a.jobs, a.data)
     elif a.action == "watchdog":
         watchdog()
     elif a.action == "fetch":
