@@ -135,11 +135,12 @@ static sound soundness(const mat& C, float lam, const tceig::cf* v, const tceig:
 template <class EIG>
 static void check_all(const std::string& name, const run_out& r, bool expect_all_certified) {
     constexpr unsigned N = EIG::size;
-    unsigned cert = 0, rs = 0, bad = 0;
+    unsigned cert = 0, rs = 0, bad = 0, fast = 0;
     ld worst_lam = 0, worst_ov = 1;
     for (std::size_t p = 0; p < r.lam.size(); ++p) {
         const sound s = soundness<EIG>(r.C[p], r.lam[p], &r.vec[p * N], r.st[p]);
         cert += r.st[p].certified;
+        fast += r.st[p].certified_by_bound;
         rs += r.st[p].restarts;
         if (!s.ok) ++bad;
         if (r.st[p].certified) { worst_lam = std::max(worst_lam, s.lam_rel); if (s.gap_rel > 8 * ld(EIG::certify_margin)) worst_ov = std::min(worst_ov, s.overlap); }
@@ -147,8 +148,8 @@ static void check_all(const std::string& name, const run_out& r, bool expect_all
     restarts_seen += int(rs);
     const bool ok = bad == 0 && (!expect_all_certified || cert == r.lam.size());
     char buf[200];
-    std::snprintf(buf, sizeof buf, "certified %u/%zu restarts=%u unsound=%u worst dlam=%.1Le min overlap=%.6Lf", cert,
-                  r.lam.size(), rs, bad, worst_lam, worst_ov);
+    std::snprintf(buf, sizeof buf, "certified %u/%zu (bound %u) restarts=%u unsound=%u worst dlam=%.1Le min ov=%.6Lf",
+                  cert, r.lam.size(), fast, rs, bad, worst_lam, worst_ov);
     report(ok, name, buf);
 }
 
@@ -230,6 +231,36 @@ static void test_stacks(unsigned W, ld g0, ld ginf, ld tau, const char* label, u
     check_identical<EOn, EOff>(name + " identity", on, off);
 }
 
+// Fast-path soundness: the hidden leading eigenvalue always contributes to
+// ||C||_F, so the O(N^2) bound must refuse the wrong pair and the LDL^H test
+// must catch it, however dominant the hidden eigenvalue is.
+static void test_fast_path() {
+    for (long double w : {0.5L, 5.0L, 50.0L}) {
+        const run_out off = solve_matrices<Off<16>>({counterexample(w)});
+        const run_out on = solve_matrices<On<16>>({counterexample(w)});
+        const ld want = 0.96875L + w;
+        const bool missed = std::fabs(ld(off.lam[0]) - want) > 1e-3L * want;
+        // A restart means the first certificate failed: the bound refused the wrong
+        // pair and so did LDL^H. After the restart the bound may certify the right one.
+        const bool ok = on.st[0].certified && (!missed || on.st[0].restarts >= 1) &&
+                        std::fabs(ld(on.lam[0]) - want) <= 1e-5L * want;
+        char buf[160];
+        std::snprintf(buf, sizeof buf, "Certify<false> lambda=%.5f (missed=%d); Certify<true> lambda=%.5f restarts=%u",
+                      off.lam[0], int(missed), on.lam[0], on.st[0].restarts);
+        report(ok, "counterexample weight " + std::to_string(double(w)) + ": wrong pair refused, leading pair certified", buf);
+        restarts_seen += int(on.st[0].restarts);
+    }
+    // Indefinite Hermitian matrices: the bound needs no definiteness.
+    std::mt19937_64 rng(31);
+    std::vector<std::vector<tceig::cf>> A;
+    for (unsigned c = 0; c < 24; ++c) {
+        std::vector<ld> lam(32);
+        for (unsigned i = 0; i < 32; ++i) lam[i] = i == 0 ? 4.0L : (c % 3 == 0 ? -3.5L : 1.0L) * std::pow(0.85L, ld(i)) * (i % 2 ? -1 : 1);
+        A.push_back(to_flat(with_spectrum(lam, rng)));
+    }
+    check_all<On<32>>("indefinite spectra N=32", solve_matrices<On<32>>(A), false);
+}
+
 static void test_edges() {
     // Zero matrix: certifies trivially, no NaN.
     {
@@ -272,6 +303,7 @@ static void test_edges() {
 
 int main() {
     test_counterexample();
+    test_fast_path();
     test_edges();
     for (int h = 0; h < 2; ++h) {
         const unsigned cnt = 24;

@@ -12,7 +12,7 @@
 
 namespace tceig_test {
 
-// The fixed-start counterexample: Gamma = 0.96875 I + 0.5 u u^H, |u_i| = 1/4,
+// The fixed-start counterexample: Gamma = 0.96875 I + weight u u^H (weight 0.5 in the review), |u_i| = 1/4,
 // u orthogonal to the default start basis (draft-2 validation vector).
 inline const double kCounterU[16][2] = {
     {-4.308970457119537523e-02, -2.462585579425963789e-01}, {-1.618545409454894557e-01, 1.905337439282734635e-01},
@@ -24,12 +24,12 @@ inline const double kCounterU[16][2] = {
     {4.350998713106272314e-02, 2.461846482213193577e-01},   {2.324944570659285281e-01, 9.190390325562412810e-02},
     {2.027079357576532792e-01, -1.463198304430097241e-01},  {9.394033393425119116e-02, 2.316791178771219761e-01}};
 
-inline std::vector<tceig::cf> counterexample() {
+inline std::vector<tceig::cf> counterexample(long double weight = 0.5L) {
     std::vector<tceig::cf> A(256);
     for (unsigned i = 0; i < 16; ++i)
         for (unsigned j = 0; j < 16; ++j) {
             const std::complex<long double> ui(kCounterU[i][0], kCounterU[i][1]), uj(kCounterU[j][0], kCounterU[j][1]);
-            const std::complex<long double> x = std::complex<long double>(i == j ? 0.96875L : 0.0L) + 0.5L * ui * std::conj(uj);
+            const std::complex<long double> x = std::complex<long double>(i == j ? 0.96875L : 0.0L) + weight * ui * std::conj(uj);
             A[i * 16 + j] = {float(x.real()), float(x.imag())};
         }
     return A;

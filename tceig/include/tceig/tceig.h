@@ -434,6 +434,7 @@ struct result {
     bool converged;          // residual monitor accepted (see certified)
     bool certified = false;  // Certify<true>: leading eigenvalue certified (else not checked or failed)
     unsigned restarts = 0;   // Certify<true>: restarts after a failed certificate
+    bool certified_by_bound = false;  // Certify<true>: certified by the O(N^2) Frobenius bound (no LDL^H)
 };
 
 // HERK precision: FP32 on vector units (default), or matrix cores with
@@ -657,7 +658,7 @@ struct Block {
     // dg[N] (Certify only: saved diagonal of C); ints flags[4]
     static constexpr unsigned off_lam = 0, off_sc = B, off_cs = off_sc + N, off_dead = off_cs + B,
                               off_res = off_dead + B, off_rexp = off_res + N * K, off_dg = off_rexp + Np,
-                              n_real = off_dg + (certify ? N : 0);
+                              n_real = off_dg + (certify ? N + B : 0);
     static constexpr unsigned problem_bytes = detail::align32(b_real + n_real * 4 + 4 * 4);
 
     // ---- packing ------------------------------------------------------------------
@@ -688,7 +689,7 @@ struct Block {
         int* flag;       // [0] converged/done, [1] iterations, [2] restarts, [3] certificate state
         unsigned char* free_base;  // V..stage, free during HERK
         unsigned char* jac;        // parallel Jacobi workspace
-        float* dg;                 // saved diagonal of C (Certify only)
+        float* dg;                 // Certify only: N row norms / saved diagonal of C, then B residuals
     };
     TCCORE_HD static view map(void* lds, unsigned p) {
         unsigned char* b = static_cast<unsigned char*>(lds) + std::size_t(p) * problem_bytes;
@@ -901,13 +902,61 @@ struct Block {
     // flag[3] = 1. Failed ones restart from a new start basis (flag[0] = 0) while
     // restarts remain, else stay accepted with flag[3] = -1 (reported as not
     // converged by the kernels).
+    //
+    // Fast path first (O(N^2)), the LDL^H test only where it fails. With Z_m the
+    // first m Ritz vectors, Theta_m their Ritz values and rho_m = ||C Z_m -
+    // Z_m Theta_m||_F, write C in the basis [Z_m, Z_perp]: Weyl's inequality and
+    // ||C||_F^2 = ||A||_F^2 + 2||E||_F^2 + ||C22||_F^2 give
+    //   lambda_1(C) <= max(theta_1 + rho_m, sqrt(||C||_F^2 - (||Theta_m||_F - rho_m)^2)) + rho_m,
+    // for Hermitian C (no definiteness needed). If the best bound over m = 1..B
+    // (with 2^-12 relative slack for rounding and Z's orthonormality) is below
+    // sigma, lambda_1 is certified exactly as by the LDL^H test (flag[3] = 4).
     TCCORE_HD static void certify_accepted(void* lds) {
         bool any = false;
         for (unsigned p = 0; p < problems; ++p) any = any || map(lds, p).flag[0] == 2;
         if (!any) return;
-        phase([&](unsigned p, unsigned t) {  // A = sigma I - C (lower triangle), save diag
+        phase([&](unsigned p, unsigned t) {  // ||C||_F^2 by rows; residual of each Ritz vector
             view v = map(lds, p);
             if (v.flag[0] != 2) return;
+            TCEIG_UNROLL(1)
+            for (unsigned i = t; i < N; i += TG) {
+                float f = 0.0f;
+                for (unsigned j = 0; j < N; ++j) f += detail::norm2(v.C[i * N + j]);
+                v.dg[i] = f;
+            }
+            TCEIG_UNROLL(1)
+            for (unsigned b = t; b < B; b += TG) {
+                float r = 0.0f;
+                for (unsigned i = 0; i < N; ++i)
+                    r += detail::norm2(v.Y[i * B + b] - detail::scale(v.Z[i * B + b], v.lam[b]));
+                v.dg[N + b] = r;
+            }
+        });
+        phase([&](unsigned p, unsigned t) {  // bound; flag[3] = 4 (certified) or 3 (needs LDL^H)
+            view v = map(lds, p);
+            if (v.flag[0] != 2 || t != 0) return;
+            float f2 = 0.0f;
+            for (unsigned i = 0; i < N; ++i) f2 += v.dg[i];
+            const float l = v.lam[0], s = detail::abs_(l) > 0.0f ? detail::abs_(l) : 1.0f;
+            const float sigma = l + certify_margin * s;
+            float best = 3.0e38f, r2 = 0.0f, t2 = 0.0f;
+            for (unsigned m = 0; m < B; ++m) {
+                r2 += v.dg[N + m];
+                t2 += v.lam[m] * v.lam[m];
+                const float rho = detail::sqrt_(r2);
+                const float a = detail::sqrt_(t2) - rho > 0.0f ? detail::sqrt_(t2) - rho : 0.0f;
+                const float tail = f2 - a * a > 0.0f ? detail::sqrt_(f2 - a * a) : 0.0f;
+                const float bound = (l + rho > tail ? l + rho : tail) + rho;
+                best = bound < best ? bound : best;
+            }
+            v.flag[3] = (l > 0.0f && best * (1.0f + 1.0f / 4096.0f) <= sigma) ? 4 : 3;
+        });
+        any = false;
+        for (unsigned p = 0; p < problems; ++p) any = any || (map(lds, p).flag[0] == 2 && map(lds, p).flag[3] == 3);
+        if (!any) return;
+        phase([&](unsigned p, unsigned t) {  // A = sigma I - C (lower triangle), save diag
+            view v = map(lds, p);
+            if (v.flag[0] != 2 || v.flag[3] != 3) return;
             const float l = v.lam[0], s = detail::abs_(l) > 0.0f ? detail::abs_(l) : 1.0f;
             const float sigma = l + certify_margin * s;
             TCEIG_UNROLL(1)
@@ -925,7 +974,7 @@ struct Block {
         for (unsigned k = 0; k + 1 < N; ++k) {  // eliminate column k
             phase([&](unsigned p, unsigned t) {
                 view v = map(lds, p);
-                if (v.flag[0] != 2) return;
+                if (v.flag[0] != 2 || v.flag[3] != 3) return;
                 const float d = v.C[k * N + k].re;
                 if (!(d > 0.0f)) return;  // not positive definite: pivot check fails below
                 const float inv = 1.0f / d;
@@ -942,7 +991,7 @@ struct Block {
         }
         phase([&](unsigned p, unsigned t) {  // pivot test
             view v = map(lds, p);
-            if (v.flag[0] != 2 || t != 0) return;
+            if (v.flag[0] != 2 || v.flag[3] != 3 || t != 0) return;
             bool pd = true;
             for (unsigned k = 0; k < N; ++k) pd = pd && v.C[k * N + k].re > 0.0f;
             v.flag[3] = pd ? 1 : (v.flag[2] < int(certify_restarts) ? 2 : -1);
@@ -950,7 +999,7 @@ struct Block {
         bool restart = false;
         phase([&](unsigned p, unsigned t) {  // restore C; reseed problems that failed
             view v = map(lds, p);
-            if (v.flag[0] != 2) return;
+            if (v.flag[0] != 2 || v.flag[3] == 4) return;  // fast-path problems never touched C
             TCEIG_UNROLL(1)
             for (unsigned e = t; e < N * N; e += TG) {
                 const unsigned i = e / N, j = e % N;
@@ -976,7 +1025,8 @@ struct Block {
     TCCORE_HD static result status(const void* lds, unsigned p) {
         const view v = map(const_cast<void*>(lds), p);
         result r{unsigned(v.flag[1]), v.flag[0] == 1};
-        r.certified = certify && v.flag[3] == 1;
+        r.certified = certify && (v.flag[3] == 1 || v.flag[3] == 4);
+        r.certified_by_bound = certify && v.flag[3] == 4;
         r.restarts = unsigned(v.flag[2]);
         return r;
     }
