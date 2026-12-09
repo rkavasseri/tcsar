@@ -58,8 +58,14 @@ def phase_errs(v, vref):
     return np.abs(np.angle(a * np.conj(b))).max(axis=-1)
 
 
+TAILS = (1e-2, 1e-1, 1.0)  # rad: tail failure counts reported alongside p99
+
+
 def summary(d):
-    return {"p50": float(np.median(d)), "p99": float(np.quantile(d, 0.99)), "max": float(d.max())}
+    out = {"p50": float(np.median(d)), "p99": float(np.quantile(d, 0.99)), "max": float(d.max())}
+    for t in TAILS:
+        out[f"n_gt_{t:g}"] = int((d > t).sum())
+    return out
 
 
 def load_meta(d):
@@ -121,6 +127,8 @@ def timed(fn, reps):
 
 
 def cmd_dolphin(a):
+    """One dolphin setting in this process (a crash then loses only this setting):
+    --setting check | default | <cap>:<tol>."""
     meta = load_meta(a.dir)
     n = a.n
     wr, wc = WINDOWS[n]
@@ -137,9 +145,7 @@ def cmd_dolphin(a):
     del full
     idx = np.fromfile(os.path.join(a.dir, "samples.u32"), dtype=np.uint32).astype(np.int64)
     vref = np.load(os.path.join(a.dir, f"ref_N{n}.npy"))
-    Cref = np.load(os.path.join(a.dir, f"refC_N{n}.npy"))
     hw, st = HalfWindow(y=wr // 2, x=wc // 2), Strides(y=1, x=1)
-    out = open(os.path.join(a.dir, f"dolphin_N{n}.jsonl"), "a")
     base = {"bench": "matched", "impl": "dolphin", "N": n, "window": f"{wr}x{wc}", "pixels": rows * cols,
             "device": str(jax.devices()[0]), "jax": jax.__version__, "gdal_stubbed": stubbed}
     try:
@@ -151,36 +157,81 @@ def cmd_dolphin(a):
     def emit(rec):
         line = json.dumps({**base, **rec})
         print(line, flush=True)
-        out.write(line + "\n")
-        out.flush()
+        with open(os.path.join(a.dir, f"dolphin_N{n}.jsonl"), "a") as out:
+            out.write(line + "\n")
 
-    # Same problem? dolphin's matrices at the sample pixels vs the reference coherence.
-    try:
-        cov = jax.jit(lambda s: covariance.estimate_stack_covariance(s, hw, st))
-        C = np.asarray(cov(slc)).reshape(-1, n, n)[idx]
-        emit({"variant": "input_check", "max_abs_C_minus_ref": float(np.abs(C - Cref).max())})
-        del C
-    except Exception as e:
-        emit({"variant": "input_check", "error": f"{type(e).__name__}: {str(e)[:160]}"})
-
-    def one(name, f, extra):
+    if a.setting == "check":  # same problem? dolphin's matrices vs the reference coherence
+        Cref = np.load(os.path.join(a.dir, f"refC_N{n}.npy"))
         try:
-            rec = timed(lambda: f(slc), a.reps)
-            _, v = f(slc)
-            vd = np.asarray(v).reshape(rows * cols, n)[idx].astype(np.complex128)
-            rec.update({f"dphi_{k}": x for k, x in summary(phase_errs(vd, vref)).items()})
-            emit({"variant": name, **extra, **rec})
-            del v
-        except Exception as e:  # e.g. out of memory: record and continue
-            emit({"variant": name, **extra, "error": f"{type(e).__name__}: {str(e)[:160]}"})
-
-    # Default EVD path as shipped (eigh_largest_stack), then the grid. Every
-    # setting is one jitted function from the stack: covariance + power iteration.
-    one("default", jax.jit(lambda s: eigh_largest_stack(covariance.estimate_stack_covariance(s, hw, st))), {})
-    for cap, tol in DOLPHIN_GRID:
-        f = jax.jit(lambda s, cap=cap, tol=tol: jax.vmap(jax.vmap(
+            cov = jax.jit(lambda s: covariance.estimate_stack_covariance(s, hw, st))
+            C = np.asarray(cov(slc)).reshape(-1, n, n)[idx]
+            emit({"variant": "input_check", "max_abs_C_minus_ref": float(np.abs(C - Cref).max())})
+        except Exception as e:
+            emit({"variant": "input_check", "error": f"{type(e).__name__}: {str(e)[:160]}"})
+        return 0
+    if a.setting == "default":  # EVD path as shipped
+        name, extra = "default", {}
+        f = jax.jit(lambda s: eigh_largest_stack(covariance.estimate_stack_covariance(s, hw, st)))
+    else:
+        cap, tol = int(a.setting.split(":")[0]), float(a.setting.split(":")[1])
+        name, extra = f"cap{cap}_tol{tol:g}", {"max_iters": cap, "tol": tol}
+        f = jax.jit(lambda s: jax.vmap(jax.vmap(
             lambda M: power_iteration(M, tol=tol, max_iters=cap)))(covariance.estimate_stack_covariance(s, hw, st)))
-        one(f"cap{cap}_tol{tol:g}", f, {"max_iters": cap, "tol": tol})
+    try:
+        rec = timed(lambda: f(slc), a.reps)
+        _, v = f(slc)
+        vd = np.asarray(v).reshape(rows * cols, n)[idx].astype(np.complex128)
+        rec.update({f"dphi_{k}": x for k, x in summary(phase_errs(vd, vref)).items()})
+        emit({"variant": name, **extra, **rec})
+    except Exception as e:  # e.g. out of memory
+        emit({"variant": name, **extra, "error": f"{type(e).__name__}: {str(e)[:160]}"})
+    return 0
+
+
+def cmd_dolphin_sweep(a):
+    """Coarse grid, then per-target bisection of the cap (tol 1e-7) until
+    adjacent caps differ by < 10%. Each setting runs in its own process; a
+    crash (e.g. segfault) is recorded as crashed, never as 'not met'."""
+    import subprocess
+    n, path = a.n, os.path.join(a.dir, f"dolphin_N{a.n}.jsonl")
+
+    def run(setting):
+        r = subprocess.run([sys.executable, os.path.abspath(__file__), "dolphin", "--dir", a.dir, "--n", str(n),
+                            "--setting", setting, "--reps", str(a.reps)], capture_output=True, text=True)
+        if r.returncode != 0:  # crashed before emitting: record it
+            name = setting if setting in ("check", "default") else \
+                f"cap{int(setting.split(':')[0])}_tol{float(setting.split(':')[1]):g}"
+            rec = {"bench": "matched", "impl": "dolphin", "N": n, "variant": name, "crashed": True,
+                   "returncode": r.returncode, "stderr_tail": r.stderr[-300:]}
+            if ":" in setting:
+                rec.update({"max_iters": int(setting.split(":")[0]), "tol": float(setting.split(":")[1])})
+            with open(path, "a") as f:
+                f.write(json.dumps(rec) + "\n")
+            print(f"setting {setting}: crashed rc={r.returncode}", flush=True)
+        else:
+            print(r.stdout.strip().splitlines()[-1][:200] if r.stdout.strip() else setting, flush=True)
+
+    run("check")
+    run("default")
+    for cap, tol in DOLPHIN_GRID:
+        run(f"{cap}:{tol:g}")
+    # Bisection on the cap for each target (tol 1e-7: the cap stops it).
+    for tgt in TARGETS:
+        for _ in range(12):
+            done = [r for r in read_jsonl([path]) if r.get("tol") == 1e-7 and "max_iters" in r]
+            ok = sorted(r["max_iters"] for r in done if "dphi_p99" in r and r["dphi_p99"] <= tgt)
+            bad = sorted(r["max_iters"] for r in done if "dphi_p99" in r and r["dphi_p99"] > tgt)
+            crashed = {r["max_iters"] for r in done if r.get("crashed") or "error" in r}
+            if not ok:
+                break  # no tested cap meets it (see crashed settings in the report)
+            hi = ok[0]
+            lo = max([c for c in bad if c < hi], default=None)
+            if lo is None or hi <= lo * 1.1 or hi - lo <= 1:
+                break
+            mid = int(round((lo * hi) ** 0.5))
+            if mid in crashed or mid in (lo, hi):
+                break
+            run(f"{mid}:1e-07")
     return 0
 
 
@@ -195,11 +246,20 @@ def read_jsonl(paths):
 def cmd_report(a):
     meta = load_meta(a.dir)
     idx_n = meta["samples"]
+    gpu = "unknown"
+    envf = os.path.join(a.dir, "env.txt")
+    if os.path.exists(envf):
+        for l in open(envf):
+            if l.startswith("gpu:"):
+                gpu = l.split(":", 1)[1].strip()
     rows_out, lines = {}, []
-    lines.append(f"# Matched-accuracy report\n\nsource: `{json.dumps(meta['source'])}`, "
+    lines.append(f"# Matched-accuracy report\n\nGPU: **{gpu}**. source: `{json.dumps(meta['source'])}`, "
                  f"{meta['rows']}x{meta['cols']} pixels, {idx_n} common sample pixels, complex128 eigh reference.\n"
-                 "Error: per-pixel max over dates of |phase error| (rad, date 0 reference); p99 over samples.\n"
-                 "Time: complete pipeline from the stack in device memory, median (p10-p90) over repetitions.\n")
+                 "Error: per-pixel max over dates of |phase error| (rad, date 0 reference); p99 over samples; "
+                 "n>x = sample pixels with error above x rad.\n"
+                 "Time: complete pipeline from the stack in device memory, median (p10-p90) over repetitions.\n"
+                 "'not met' = no *tested, completed* setting met the target; crashed settings are listed.\n")
+    tails = [f"n_gt_{t:g}" for t in TAILS]
     for n in WINDOWS:
         if f"N{n}" not in meta:
             continue
@@ -212,49 +272,64 @@ def cmd_report(a):
             v = np.fromfile(fn, dtype=np.complex64).reshape(idx_n, n).astype(np.complex128)
             r.update({f"dphi_{k}": x for k, x in summary(phase_errs(v, vref)).items()})
             cands.append(r)
-        cands += [r for r in read_jsonl(glob.glob(os.path.join(a.dir, f"dolphin_N{n}.jsonl")))
-                  if "dphi_p99" in r]
-        checks = [r for r in read_jsonl(glob.glob(os.path.join(a.dir, f"dolphin_N{n}.jsonl")))
-                  if r.get("variant") == "input_check"]
-        res = {"settings": cands, "input_check": checks, "targets": []}
+        drecs = read_jsonl(glob.glob(os.path.join(a.dir, f"dolphin_N{n}.jsonl")))
+        cands += [r for r in drecs if "dphi_p99" in r]
+        failed = [r for r in drecs if r.get("crashed") or ("error" in r and r.get("variant") != "input_check")]
+        checks = [r for r in drecs if r.get("variant") == "input_check"]
+        res = {"settings": cands, "failed_dolphin_settings": failed, "input_check": checks, "targets": {}}
         lines.append(f"\n## N = {n} (window {WINDOWS[n][0]}x{WINDOWS[n][1]}, "
                      f"median relative gap {meta[f'N{n}']['rel_gap_median']:.3f})\n")
         if checks:
             lines.append(f"dolphin input vs reference coherence, max |dC| on samples: "
                          f"{checks[-1].get('max_abs_C_minus_ref', checks[-1].get('error'))}\n")
-        lines.append("| setting | p50 | p99 | max | ms (p10-p90) | non-conv |\n|---|---|---|---|---|---|")
+        if failed:
+            lines.append("**dolphin settings that did not complete:** " + ", ".join(
+                f"{r['variant']} ({'crashed rc=' + str(r.get('returncode')) if r.get('crashed') else r.get('error', '')[:40]})"
+                for r in failed) + "\n")
+        lines.append("| setting | p50 | p99 | max | n>0.01 | n>0.1 | n>1 | ms (p10-p90) | non-conv |\n"
+                     "|---|---|---|---|---|---|---|---|---|")
         for r in sorted(cands, key=lambda r: (r["impl"], r["ms"])):
             lines.append(f"| {r['impl']} {r['variant']} | {r['dphi_p50']:.2e} | {r['dphi_p99']:.2e} | "
-                         f"{r['dphi_max']:.2e} | {r['ms']:.3f} ({r['ms_p10']:.3f}-{r['ms_p90']:.3f}) | "
-                         f"{r.get('nonconverged', '')} |")
-        lines.append("\n| p99 target (rad) | fastest tceig | ms | fastest certified tceig | ms | fastest dolphin | ms "
-                     "| dolphin/tceig | dolphin/certified |\n|---|---|---|---|---|---|---|---|---|")
-        for tgt in TARGETS:
-            def fastest(pred):
-                ok = [r for r in cands if pred(r) and r["dphi_p99"] <= tgt and not r.get("nonconverged")]
-                return min(ok, key=lambda r: r["ms"]) if ok else None
-            t = fastest(lambda r: r["impl"] == "tceig")
-            tc = fastest(lambda r: r["impl"] == "tceig" and "_cert1_" in r["variant"])
-            d = fastest(lambda r: r["impl"] == "dolphin")
+                         f"{r['dphi_max']:.2e} | " + " | ".join(str(r.get(f"dphi_{t}", "")) for t in tails) +
+                         f" | {r['ms']:.3f} ({r['ms_p10']:.3f}-{r['ms_p90']:.3f}) | {r.get('nonconverged', '')} |")
+        criteria = {"p99": lambda r, tgt: r["dphi_p99"] <= tgt,
+                    "p99_and_no_pixel_over_0.1rad": lambda r, tgt: r["dphi_p99"] <= tgt and r["dphi_n_gt_0.1"] == 0}
+        for cname, crit in criteria.items():
+            res["targets"][cname] = []
+            lines.append(f"\n**Selection: {cname}.** slack = target / achieved p99 (1 = just meets it).\n")
+            lines.append("| target (rad) | fastest tceig (slack, n>0.1) | ms | fastest certified tceig (slack, n>0.1) "
+                         "| ms | fastest dolphin (slack, n>0.1) | ms | dolphin/tceig | dolphin/certified |\n"
+                         "|---|---|---|---|---|---|---|---|---|")
+            for tgt in TARGETS:
+                def fastest(pred):
+                    ok = [r for r in cands if pred(r) and crit(r, tgt) and not r.get("nonconverged")]
+                    return min(ok, key=lambda r: r["ms"]) if ok else None
+                t = fastest(lambda r: r["impl"] == "tceig")
+                tc = fastest(lambda r: r["impl"] == "tceig" and "_cert1_" in r["variant"])
+                d = fastest(lambda r: r["impl"] == "dolphin")
 
-            def ratio(x):
-                if not (x and d and x["ms"] > 0 and x["ms_p90"] > 0):
-                    return None, None
-                # Conservative ratio: dolphin's fast end against tceig's slow end.
-                return d["ms"] / x["ms"], d["ms_p10"] / x["ms_p90"]
-            r1, r1lo = ratio(t)
-            r2, r2lo = ratio(tc)
-            res["targets"].append({"target_p99": tgt, "tceig": t and t["variant"], "tceig_ms": t and t["ms"],
-                                   "tceig_certified": tc and tc["variant"], "tceig_certified_ms": tc and tc["ms"],
-                                   "dolphin": d and d["variant"], "dolphin_ms": d and d["ms"],
-                                   "speedup": r1, "speedup_conservative": r1lo,
-                                   "speedup_certified": r2, "speedup_certified_conservative": r2lo})
-            fmt = lambda r: f"{r['variant']} | {r['ms']:.3f}" if r else "not met | -"
-            fr = lambda a, b: "%.2fx (>= %.2fx)" % (a, b) if a else "-"
-            lines.append(f"| {tgt:.0e} | {fmt(t)} | {fmt(tc)} | {fmt(d)} | {fr(r1, r1lo)} | {fr(r2, r2lo)} |")
+                def ratio(x):
+                    if not (x and d and x["ms"] > 0 and x["ms_p90"] > 0):
+                        return None, None
+                    return d["ms"] / x["ms"], d["ms_p10"] / x["ms_p90"]  # conservative: dolphin fast vs tceig slow
+                r1, r1lo = ratio(t)
+                r2, r2lo = ratio(tc)
+                res["targets"][cname].append({
+                    "target": tgt, "tceig": t and t["variant"], "tceig_ms": t and t["ms"],
+                    "tceig_certified": tc and tc["variant"], "tceig_certified_ms": tc and tc["ms"],
+                    "dolphin": d and d["variant"], "dolphin_ms": d and d["ms"],
+                    "dolphin_slack": d and tgt / max(d["dphi_p99"], 1e-30),
+                    "speedup": r1, "speedup_conservative": r1lo,
+                    "speedup_certified": r2, "speedup_certified_conservative": r2lo,
+                    "dolphin_not_completed": [r["variant"] for r in failed]})
+                nm = "not met (tested)" + (f"; {len(failed)} crashed" if failed else "")
+                fmt = lambda r, miss="not met": (f"{r['variant']} ({tgt / max(r['dphi_p99'], 1e-30):.1f}x, "
+                                                 f"{r['dphi_n_gt_0.1']}) | {r['ms']:.3f}") if r else f"{miss} | -"
+                fr = lambda a, b: "%.2fx (>= %.2fx)" % (a, b) if a else "-"
+                lines.append(f"| {tgt:.0e} | {fmt(t)} | {fmt(tc)} | {fmt(d, nm)} | {fr(r1, r1lo)} | {fr(r2, r2lo)} |")
         rows_out[f"N{n}"] = res
     with open(os.path.join(a.dir, "report.json"), "w") as f:
-        json.dump({"meta": meta, "results": rows_out}, f, indent=1)
+        json.dump({"meta": meta, "gpu": gpu, "results": rows_out}, f, indent=1)
     with open(os.path.join(a.dir, "report.md"), "w") as f:
         f.write("\n".join(lines) + "\n")
     print("\n".join(lines))
@@ -276,11 +351,17 @@ def main():
     d = sp.add_parser("dolphin")
     d.add_argument("--dir", required=True)
     d.add_argument("--n", type=int, required=True, choices=sorted(WINDOWS))
+    d.add_argument("--setting", required=True)
     d.add_argument("--reps", type=int, default=11)
+    ds = sp.add_parser("dolphin-sweep")
+    ds.add_argument("--dir", required=True)
+    ds.add_argument("--n", type=int, required=True, choices=sorted(WINDOWS))
+    ds.add_argument("--reps", type=int, default=11)
     r = sp.add_parser("report")
     r.add_argument("--dir", required=True)
     a = ap.parse_args()
-    return {"make": cmd_make, "dolphin": cmd_dolphin, "report": cmd_report}[a.cmd](a)
+    return {"make": cmd_make, "dolphin": cmd_dolphin, "dolphin-sweep": cmd_dolphin_sweep,
+            "report": cmd_report}[a.cmd](a)
 
 
 if __name__ == "__main__":

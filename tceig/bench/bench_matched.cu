@@ -111,16 +111,15 @@ using B = tceig::Block<X...>;
 template <unsigned N>
 static void sweep(const ctx& c) {
     namespace t = tceig;
-    // Tolerance multipliers on EIG::default_tol, so both codes are swept toward
-    // common targets. Host emulation: 1/16 still converges everywhere (about 10x
-    // smaller error than the default for ~25% more iterations); 1/64 reaches the
-    // FP32 floor and some pixels stop at the cap (reported as non-converged).
-    const float mults[] = {0.0625f, 0.25f, 1.0f, 4.0f, 16.0f, 64.0f};
+    // Tolerance multipliers on EIG::default_tol (factor-2 steps), the same grid for
+    // every variant, certified or not, so both codes are tuned toward common targets.
+    // 1/16 is near the FP32 floor (some pixels may stop at the cap; reported).
+    const float mults[] = {0.0625f, 0.125f, 0.25f, 0.5f, 1.0f, 2.0f, 4.0f, 8.0f, 16.0f, 32.0f, 64.0f};
     for (float m : mults) run<B<t::Size<N>, t::Vectors<1>>>(c, "fp32", m);
-    for (float m : {0.0625f, 1.0f}) run<B<t::Size<N>, t::Vectors<1>, t::Certify<true>>>(c, "fp32", m);
+    for (float m : mults) run<B<t::Size<N>, t::Vectors<1>, t::Certify<true>>>(c, "fp32", m);
 #if !defined(TCEIG_NO_MATRIX)
     for (float m : mults) run<B<t::Size<N>, t::Vectors<1>, t::HerkPrec<t::FP16x3>>>(c, "fp16x3", m);
-    for (float m : {0.0625f, 1.0f}) run<B<t::Size<N>, t::Vectors<1>, t::HerkPrec<t::FP16x3>, t::Certify<true>>>(c, "fp16x3", m);
+    for (float m : mults) run<B<t::Size<N>, t::Vectors<1>, t::HerkPrec<t::FP16x3>, t::Certify<true>>>(c, "fp16x3", m);
 #endif
 }
 

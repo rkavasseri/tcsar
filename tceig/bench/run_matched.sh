@@ -25,6 +25,12 @@ mkdir -p "$out"
 {
   echo "label: $label"; echo "arch: $arch"; date -u
   echo "git: $(git -C "$root" rev-parse HEAD) $(git -C "$root" status --porcelain | wc -l | tr -d ' ') uncommitted"
+  echo "source: $(cat "$root/SOURCE_COMMIT" 2>/dev/null || echo unknown)"
+  if [ "$backend" = amd ]; then
+    echo "gpu: $(rocminfo 2>/dev/null | grep -m1 -oE 'AMD Instinct[^ ]* [A-Za-z0-9 ]+' | sed 's/ *$//') ($arch)"
+  else
+    echo "gpu: $(nvidia-smi --query-gpu=name --format=csv,noheader | head -1) ($arch)"
+  fi
   python3 -c "import jax, dolphin; print('jax', jax.__version__, 'dolphin', dolphin.__version__, jax.devices())" 2>&1
 } > "$out/env.txt"
 cat "$out/env.txt"
@@ -54,7 +60,8 @@ for n in 16 32 48 64; do
   "$out/bench_matched" "$out/stack.bin" "$dates" "$rows" "$cols" "$out/samples.u32" "$n" "$out/tceig" 31 \
     | tee "$out/tceig_N$n.jsonl"
   echo "== N=$n dolphin"
-  python3 "$root/tceig/bench/matched_accuracy.py" dolphin --dir "$out" --n "$n" || echo "dolphin N=$n exited rc=$? (partial results kept)"
+  # One process per setting: a crash loses only that setting and is reported as crashed.
+  python3 "$root/tceig/bench/matched_accuracy.py" dolphin-sweep --dir "$out" --n "$n"
 done
 
 # 4. report
