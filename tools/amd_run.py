@@ -231,7 +231,7 @@ def go(minutes, jobs, data=None):
     run(jobs, data)
 
 
-def run(jobs, data=None):
+def run(jobs, data=None, keep=False):
     try:
         ip = wait_ssh()
         log("reachable", ip)
@@ -273,6 +273,9 @@ def run(jobs, data=None):
                 break
         fetch(ip)
     finally:
+        if keep:  # leave it up for another 'run'; the watchdog still enforces the deadline
+            log("keeping the machine;", json.dumps(status()))
+            return
         log("delete:", json.dumps(delete()))
         for _ in range(30):
             if status()["status"] == "deleted":
@@ -286,6 +289,7 @@ if __name__ == "__main__":
     ap.add_argument("action", choices=("go", "up", "run", "status", "delete", "fetch", "watchdog"))
     ap.add_argument("--minutes", type=int, default=150)
     ap.add_argument("--jobs", default="gpu matched-low matched-moderate")
+    ap.add_argument("--keep", action="store_true", help="run: do not delete the machine afterwards")
     ap.add_argument("--data", help="raw complex64 stack [64][512][1024] for the 'real' job")
     a = ap.parse_args()
     if a.action == "go":
@@ -294,7 +298,7 @@ if __name__ == "__main__":
         launch(a.minutes)
         log("reachable", wait_ssh())
     elif a.action == "run":  # upload + run + fetch + delete on the recorded machine
-        run(a.jobs, a.data)
+        run(a.jobs, a.data, a.keep)
     elif a.action == "watchdog":
         watchdog()
     elif a.action == "fetch":
