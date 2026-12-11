@@ -49,7 +49,8 @@ with `tceig/bench/fetch_cslc_stack.py` (needs a free NASA Earthdata login).
 ## Citing
 
 See [CITATION.cff](CITATION.cff) (GitHub shows a "Cite this repository" button). Software DOI (all versions):
-[10.5281/zenodo.24686297](https://doi.org/10.5281/zenodo.24686297); v0.1.0:
+[10.5281/zenodo.24686297](https://doi.org/10.5281/zenodo.24686297); v0.2.0 (PASC27 submission):
+[10.5281/zenodo.25092942](https://doi.org/10.5281/zenodo.25092942); v0.1.0:
 [10.5281/zenodo.24686298](https://doi.org/10.5281/zenodo.24686298).
 
 ## License
