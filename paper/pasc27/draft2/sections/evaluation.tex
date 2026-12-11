@@ -72,9 +72,8 @@ settings; these are empirical common-budget comparisons, not globally optimal tu
 
 \paragraph{Use of AI tools.} Anthropic Claude assisted kernel development (including
 the leading-eigenvalue guard), tests, benchmarks, the common-budget harness, cloud
-orchestration, analysis and literature search. OpenAI Codex assisted the
-technical review, manuscript revision, additional host stress case and integration of
-the new results. Recorded host/device suites and raw GPU results provide the stated
+orchestration, analysis and literature search. OpenAI Codex assisted manuscript revision for clarity, an additional
+host stress case and the integration of the new results. Recorded host/device suites and raw GPU results provide the stated
 validation evidence; the author is responsible for verifying code, analysis and claims.
 
 \subsection{Library pipeline comparisons}
@@ -140,6 +139,9 @@ tradeoff depends on the workload.
 We use 64 OPERA coregistered single-look complex Sentinel-1 products
 (CSLC-S1)~\cite{operacslc} for burst T071\_151230\_IW2, 30 Aug 2024--29 Dec 2025,
 over Long Beach and the Wilmington oil field, California.
+These are the 64 most recent acquisitions available for the burst when the stack was
+assembled, not a selected interval. The crop covers urban and harbor areas, so
+coherence varies widely within one scene (\S\ref{sec:discussion}).
 The $512\times1024$ crop contains 524{,}288 problems, about $5\times5$~km at
 $10\times5$~m posting. The new stack was rebuilt from the same dates and crop.
 Each run takes the $N$ most recent dates and the corresponding benchmark window.

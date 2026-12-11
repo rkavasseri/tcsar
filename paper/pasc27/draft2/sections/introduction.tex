@@ -30,10 +30,8 @@ single-precision (FP32) product, with FP32 accumulation. A four-vector subspace 
 uses Rayleigh--Ritz extraction and a register-resident Jacobi solve. Each block stops on
 its own floating-point residual monitor. An optional leading-eigenvalue guard checks accepted pairs and restarts suspicious
 problems. Its fixed numerical margin and leading-vector implications are examined
-in \S\ref{sec:accuracy}.
-
-Our contributions are:
-\begin{enumerate}
+in \S\ref{sec:accuracy}. The contributions of this paper are as follows:
+\begin{enumerate}[topsep=2pt,partopsep=0pt,itemsep=1pt,parsep=0pt]
 \item A fused kernel for matrix-core covariance formation, coherence normalization and
       partial EVD phase linking, with one source for AMD HIP and NVIDIA CUDA
       (\S\ref{sec:design}).
@@ -51,5 +49,4 @@ Our contributions are:
 \end{enumerate}
 The contribution is the combination of matrix-core window formation and a fused partial
 EVD on AMD CDNA GPUs, rather than a new phase estimator or eigensolver algorithm.
-The original benchmark release is archived~\cite{tcsar}; the new guard and common-budget
-campaign are identified separately in the artifact description.
+Code, raw results and generators are archived~\cite{tcsar}.

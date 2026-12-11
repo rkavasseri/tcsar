@@ -25,6 +25,66 @@ Whether it enables useful longer stacks, larger windows or repeated estimates de
 on estimator quality and integration costs. Statistical phase accuracy and displacement
 accuracy were not measured.
 
+\paragraph{Possible extensions within InSAR (not evaluated).} Several extensions keep
+the block structure. The weighted variant that dolphin's EVD path solves,
+$\Gamma\circ|\Gamma|$~\cite{dolphin}, adds one elementwise operation on the matrix
+already in LDS. Adaptive windows from statistically homogeneous pixel selection make
+$W$ vary per pixel; one problem per block permits this, although formation loops and
+load balance would change. The API already returns $K>1$ vectors, as multi-component
+estimators need, but no performance result here covers $K>1$. EMI~\cite{ansari2018emi}
+requires forming and regularizing $|\Gamma|^{-1}\circ\Gamma$ and a smallest-eigenpair
+solve; Moraine's block-local GPU solver~\cite{morainegpu} shows that EMI fits on chip,
+and combining it with matrix-core formation is a natural next step. At $N=128$ the
+FP32 coherence matrix alone occupies 128~KiB, beyond CDNA3's LDS but within CDNA4's,
+so longer stacks need packed storage or CDNA4. Cheaper per-pixel solves could also make
+resampling estimates of phase uncertainty affordable, subject to the integration costs
+above. Production use further needs policies for invalid and zero-power pixels.
+
+\paragraph{Other applications with the same structure (not evaluated).} Forming a small
+covariance matrix from a local window and extracting a few leading eigenpairs, for very
+many windows, recurs outside InSAR (Table~\ref{tab:domains}). The table records what
+would carry over and what would change; we make no performance claim for these fields.
+Matrices much smaller than those tested, such as $3\times3$ polarimetric coherency
+matrices, or larger than $N=64$, fall outside our measurements.
+
+\begin{table}[t]
+\caption{Computations sharing the structure of phase linking. None was evaluated here;
+the last column is a design assessment, not a measurement.}
+\label{tab:domains}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.22\columnwidth}>{\raggedright\arraybackslash}p{0.33\columnwidth}>{\raggedright\arraybackslash}p{0.37\columnwidth}@{}}
+\toprule
+Field & Per-window computation & What carries over; what changes \\
+\midrule
+Array signal processing~\cite{schmidt1986music} & Complex covariance across sensors
+from snapshots, per range or frequency bin; signal subspace & Complex formation and
+partial iteration; $K>1$, and noise-subspace methods use the complement \\
+\addlinespace
+Multi-baseline SAR~\cite{fornaro2015caesar} & Complex covariance across acquisitions
+per pixel; leading components & Nearly the present kernel, with $K>1$ \\
+\addlinespace
+3D seismic coherence~\cite{gersztenkorn1999eigen} & Real covariance of neighboring
+traces over a short time window per voxel; $\lambda_1/\operatorname{tr}C$ &
+Formation (3 of 12 matrix products per tile for real data) and the leading eigenvalue
+only; small trace counts need padding \\
+\addlinespace
+Ensemble data assimilation~\cite{hunt2007letkf,hasegawa2023eigengbatched} & Symmetric
+matrix of ensemble size per grid point; full eigendecomposition & Block-local formation
+only; needs a full-spectrum solver, so the partial iteration does not apply \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Two observations from this study may apply to any batched iterative eigensolver.
+First, when one iteration count serves the whole batch, the slowest problems set its
+cost. The real stack's median relative gaps (0.75--0.82) resemble the moderate
+synthetic case, but its 10th-percentile gaps (0.32--0.34, versus 0.59--0.64) are
+lower, and dolphin needed 47--150 iterations at the tested budgets, versus 10--15 at
+moderate coherence. Per-problem termination is one response; we did not isolate its
+contribution. Second, a deterministic start shared by every problem can miss the
+leading pair on structured inputs (\S\ref{sec:guard}), so such solvers need a guard or
+per-problem starts.
+
 \paragraph{Remaining limits.} The study covers $K=1$, $N\le64$, four coupled choices
 of $N$ and window size, three AMD GPU models and limited T4 checks, with one real
 urban/harbor crop. Common budgets are selected on the same finite sample used to
@@ -33,8 +93,3 @@ generalization. Peak memory, hardware traffic and achieved occupancy remain unme
 The timing/output asymmetry and small-size harness discrepancy limit interpretation
 of absolute performance. The strict-tail search and eigenvalue guard each have the
 specific limits described above.
-
-Production integration also needs invalid/zero-power pixel policies and statistically
-homogeneous sample selection. EMI requires forming and regularizing
-$|\Gamma|^{-1}\circ\Gamma$, plus a smallest-eigenpair solver with different storage and
-numerical considerations. It is a substantive extension of the present estimator.
